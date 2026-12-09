@@ -87,34 +87,34 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 **Goal:** every source ingested, normalized, deduped, salaries in USD and INR, dbt tests green.
 
 ### 2A. Sources
-- [ ] **2.1** `ats_clients.py`: add SmartRecruiters, Workable, Recruitee, with fixtures and tests.
-- [ ] **2.2** `board_clients.py`: Himalayas, Remotive (one call a day, keep attribution data), Adzuna IN/US (skipped when there's no key; keep `salary_is_predicted`). Get an Adzuna key and add `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` secrets. Fixtures and tests.
-- [ ] **2.3** Pay fields into `salary_raw` (JSON): Greenhouse `pay_transparency=true` (check which endpoint accepts it; if it's per job, fetch only target-role postings), Lever `salaryRange`, Ashby compensation.
-- [ ] **2.4** Grow the registry to ~120+ companies, prioritizing ones that hire in India.
-- [ ] **2.5** `pipeline/ingestion/check_registry.py`: flag tokens returning 404 or 0 jobs; write the result into `sync_meta.json`.
-- [ ] **2.6** Run-failure rule: store daily totals in state; fail only if every source failed or total rows < 50% of the trailing 7-day median.
+- [x] **2.1** `ats_clients.py`: add SmartRecruiters, Workable, Recruitee, with fixtures and tests.
+- [x] **2.2** `board_clients.py`: Himalayas, Remotive (one call a day, keep attribution data), Adzuna IN/US (skipped when there's no key; keep `salary_is_predicted`). Get an Adzuna key and add `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` secrets. Fixtures and tests.
+- [x] **2.3** Pay fields into `salary_raw` (JSON): Greenhouse `pay_transparency=true` (check which endpoint accepts it; if it's per job, fetch only target-role postings), Lever `salaryRange`, Ashby compensation.
+- [x] **2.4** Grow the registry to ~120+ companies, prioritizing ones that hire in India.
+- [x] **2.5** `pipeline/ingestion/check_registry.py`: flag tokens returning 404 or 0 jobs; write the result into `sync_meta.json`.
+- [x] **2.6** Run-failure rule: store daily totals in state; fail only if every source failed or total rows < 50% of the trailing 7-day median.
 
 ### 2B. Normalization
-- [ ] **2.7** dbt seeds: `role_family_patterns.csv`, `seniority_patterns.csv`, `location_aliases.csv`, `fx_fallback.csv`.
-- [ ] **2.8** `stg_jobs` adds `role_family`, `seniority`, `country`, `city`, `work_mode`, `remote_eligible_india`. Unit tests on ~50 real titles and locations taken from Bronze (e.g. "Remote - US only" -> false, "Remote (APAC)" -> true, "Bangalore" -> Bengaluru).
+- [x] **2.7** dbt seeds: `role_family_patterns.csv`, `seniority_patterns.csv`, `location_aliases.csv`, `fx_fallback.csv`.
+- [x] **2.8** `stg_jobs` adds `role_family`, `seniority`, `country`, `city`, `work_mode`, `remote_eligible_india`. Unit tests on ~50 real titles and locations taken from Bronze (e.g. "Remote - US only" -> false, "Remote (APAC)" -> true, "Bangalore" -> Bengaluru).
 
 ### 2C. History, dedupe, salary
-- [ ] **2.9** `int_job_history`: add `closed_at`, `is_open`, `days_open`, `edit_count`; `first_seen_at` uses `source_posted_at` when it's earlier.
-- [ ] **2.10** `int_deduped_jobs`: `cross_source_key`; drop board copies of ATS jobs (ATS wins); repost = new `source_job_id` with the same key within 60 days of a previous close.
-- [ ] **2.11** `int_salaries_fx` as a dbt Python model; the parser is a plain function so `tests/unit/test_salary_parser.py` can test it: structured pay first, then text (`12-18 LPA`, `₹15,00,000`, `$120k-$150k`, hourly, monthly). Drop Adzuna predicted salaries; add `salary_source`.
-- [ ] **2.12** `enrichment_clients.py`: Frankfurter daily rates, falling back to the `fx_fallback` seed. Compute `salary_mid_usd`, `salary_mid_inr`; outlier bounds `<$3k` / `>$1.5M`.
+- [x] **2.9** `int_job_history`: add `closed_at`, `is_open`, `days_open`, `edit_count`; `first_seen_at` uses `source_posted_at` when it's earlier.
+- [x] **2.10** `int_deduped_jobs`: `cross_source_key`; drop board copies of ATS jobs (ATS wins); repost = new `source_job_id` with the same key within 60 days of a previous close.
+- [x] **2.11** `int_salaries_fx` as a dbt Python model; the parser is a plain function so `tests/unit/test_salary_parser.py` can test it: structured pay first, then text (`12-18 LPA`, `₹15,00,000`, `$120k-$150k`, hourly, monthly). Drop Adzuna predicted salaries; add `salary_source`.
+- [x] **2.12** `enrichment_clients.py`: Frankfurter daily rates, falling back to the `fx_fallback` seed. Compute `salary_mid_usd`, `salary_mid_inr`; outlier bounds `<$3k` / `>$1.5M`.
 
 ### 2D. Quality & marts
-- [ ] **2.13** dbt tests: unique + not_null on the job key, accepted_values for `role_family` / `seniority` / `work_mode`, history invariants (`first_seen_at <= last_seen_at`, one row per job), salary bounds.
-- [ ] **2.14** `mart_market_pulse`: add median USD/INR, `n_salaries`, `disclosure_rate`, `remote_eligible_india` share; mask segments below `MIN_SEGMENT_N`.
-- [ ] **2.15** Measure the salary disclosure rate by region and record it in a new `docs/architecture.md`.
-- [ ] **2.16** Attribution: `source` + `apply_url` on every exported row; list of sources that need a link back (Himalayas, Remotive) for the UI footer.
+- [x] **2.13** dbt tests: unique + not_null on the job key, accepted_values for `role_family` / `seniority` / `work_mode`, history invariants (`first_seen_at <= last_seen_at`, one row per job), salary bounds.
+- [x] **2.14** `mart_market_pulse`: add median USD/INR, `n_salaries`, `disclosure_rate`, `remote_eligible_india` share; mask segments below `MIN_SEGMENT_N`.
+- [x] **2.15** Measure the salary disclosure rate by region and record it in a new `docs/architecture.md`.
+- [x] **2.16** Attribution: `source` + `apply_url` on every exported row; list of sources that need a link back (Himalayas, Remotive) for the UI footer.
 
 ### Gate 2
-- [ ] `dbt build` passes with zero errors or warnings.
-- [ ] Parser, seniority and location unit tests pass.
-- [ ] `sync_meta.json` shows per-source counts for all 9 sources (Adzuna may be skipped locally).
-- [ ] Disclosure rate by region is written in `docs/architecture.md`.
+- [x] `dbt build` passes with zero errors or warnings.
+- [x] Parser, seniority and location unit tests pass.
+- [x] `sync_meta.json` shows per-source counts for all 9 sources (Adzuna may be skipped locally).
+- [x] Disclosure rate by region is written in `docs/architecture.md`.
 
 ---
 

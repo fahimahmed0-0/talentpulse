@@ -1,0 +1,419 @@
+{
+  "list": {
+    "offset": 0,
+    "limit": 2,
+    "totalFound": 38,
+    "content": [
+      {
+        "id": "6000000001639019",
+        "name": "Senior Security Engineer - Incident Response (Open to remote across ANZ)",
+        "uuid": "f6a2b95d-9550-4500-aebe-aa88530bf69d",
+        "jobAdId": "5249f836-02c1-4ceb-b0d2-7c5575a99f74",
+        "defaultJobAd": true,
+        "refNumber": "R103101",
+        "company": {
+          "identifier": "Canva",
+          "name": "Canva"
+        },
+        "releasedDate": "2026-12-09T02:44:04.252Z",
+        "location": {
+          "city": "Sydney",
+          "region": "NSW",
+          "country": "au",
+          "remote": false,
+          "hybrid": true,
+          "fullLocation": "Sydney, NSW, Australia"
+        },
+        "industry": {
+          "id": "computer_software",
+          "label": "Computer Software"
+        },
+        "department": {},
+        "function": {
+          "id": "information_technology",
+          "label": "Information Technology"
+        },
+        "typeOfEmployment": {
+          "id": "permanent",
+          "label": "Full-time"
+        },
+        "experienceLevel": {
+          "id": "mid_senior_level",
+          "label": "Mid-Senior Level"
+        },
+        "customField": [
+          {
+            "fieldId": "651ba0114967807d2e86fe5a",
+            "fieldLabel": "Team",
+            "valueId": "b045378a098910017449cddfebd20000",
+            "valueLabel": "Detection Engineering, Tooling & Automation"
+          },
+          {
+            "fieldId": "651ba508aac0da4b9cbd91cb",
+            "fieldLabel": "Worker type",
+            "valueId": "d588c41a446c11de98360015c5e6daf6",
+            "valueLabel": "Employee"
+          },
+          {
+            "fieldId": "651ba0b93066d20abe11145b",
+            "fieldLabel": "Specialty",
+            "valueId": "220b5c7e743d0198d58fd8a7b8007b13",
+            "valueLabel": "Technology"
+          },
+          {
+            "fieldId": "651ba171eec5b66729429433",
+            "fieldLabel": "Subspecialty",
+            "valueId": "220b5c7e743d01c6441f02f4b700b712",
+            "valueLabel": "Security Engineering"
+          },
+          {
+            "fieldId": "COUNTRY",
+            "fieldLabel": "Country/Region",
+            "valueId": "au",
+            "valueLabel": "Australia"
+          },
+          {
+            "fieldId": "6514d94a9c140e09b2e649f5",
+            "fieldLabel": "Brands",
+            "valueId": "default",
+            "valueLabel": "Canva"
+          },
+          {
+            "fieldId": "651ba22058759b40ab8abd46",
+            "fieldLabel": "Time type",
+            "valueId": "2ca83e80de45013371c1658ff3029500",
+            "valueLabel": "Full time"
+          },
+          {
+            "fieldId": "67db425d21ec03315da962cb",
+            "fieldLabel": "Org",
+            "valueId": "d7055559fd68100169cce9e25c3d0000",
+            "valueLabel": "Security, Trust & IT"
+          },
+          {
+            "fieldId": "651b8b8aaac0da4b9cbd91c9",
+            "fieldLabel": "Recruitment type",
+            "valueId": "2c2d396a-3d34-4286-8196-61a215221fd5",
+            "valueLabel": "Permanent"
+          },
+          {
+            "fieldId": "651b8bc23066d20abe111459",
+            "fieldLabel": "Supergroup",
+            "valueId": "560e41ade9330100d7e173192cd60000",
+            "valueLabel": "Security & Trust"
+          },
+          {
+            "fieldId": "651ba1c7aac0da4b9cbd91ca",
+            "fieldLabel": "Role level",
+            "valueId": "B3",
+            "valueLabel": "B3"
+          },
+          {
+            "fieldId": "651b99e25ddc3c31d9224321",
+            "fieldLabel": "Group",
+            "valueId": "6076a7ba6b8a01966939b232ce001c03",
+            "valueLabel": "Security"
+          },
+          {
+            "fieldId": "651b8a7b58759b40ab8abd45",
+            "fieldLabel": "Employment type",
+            "valueId": "01ca83be4eaa01d34208432ca5005301",
+            "valueLabel": "Permanent"
+          },
+          {
+            "fieldId": "651b8e51da1ddb62f488492c",
+            "fieldLabel": "Subgroup",
+            "valueId": "b045378a098910017418cc06ab920000",
+            "valueLabel": "Detection & Response"
+          }
+        ],
+        "visibility": "PUBLIC",
+        "ref": "https://api.smartrecruiters.com/v1/companies/Canva/postings/6000000001639019",
+        "language": {
+          "code": "en",
+          "label": "English",
+          "labelNative": "English (US)"
+        }
+      },
+      {
+        "id": "6000000001633970",
+        "name": "Business Development Representative",
+        "uuid": "bde403bc-a336-44f4-afc9-bfc3fde6eae8",
+        "jobAdId": "724252d3-4883-491b-9929-bd2a4056f1a1",
+        "defaultJobAd": true,
+        "refNumber": "R103195",
+        "company": {
+          "identifier": "Canva",
+          "name": "Canva"
+        },
+        "releasedDate": "2026-12-07T21:49:40.575Z",
+        "location": {
+          "city": "Sydney",
+          "region": "NSW",
+          "country": "au",
+          "remote": false,
+          "hybrid": false,
+          "fullLocation": "Sydney, NSW, Australia"
+        },
+        "industry": {
+          "id": "computer_software",
+          "label": "Computer Software"
+        },
+        "department": {},
+        "function": {
+          "id": "sales",
+          "label": "Sales"
+        },
+        "typeOfEmployment": {
+          "id": "permanent",
+          "label": "Full-time"
+        },
+        "experienceLevel": {
+          "id": "not_applicable",
+          "label": "Not Applicable"
+        },
+        "customField": [
+          {
+            "fieldId": "651ba508aac0da4b9cbd91cb",
+            "fieldLabel": "Worker type",
+            "valueId": "d588c41a446c11de98360015c5e6daf6",
+            "valueLabel": "Employee"
+          },
+          {
+            "fieldId": "67db425d21ec03315da962cb",
+            "fieldLabel": "Org",
+            "valueId": "552b243cafd4100169ad594c750c0000",
+            "valueLabel": "Go To Market"
+          },
+          {
+            "fieldId": "651b8b8aaac0da4b9cbd91c9",
+            "fieldLabel": "Recruitment type",
+            "valueId": "2c2d396a-3d34-4286-8196-61a215221fd5",
+            "valueLabel": "Permanent"
+          },
+          {
+            "fieldId": "651ba0b93066d20abe11145b",
+            "fieldLabel": "Specialty",
+            "valueId": "220b5c7e743d01c7acafdaa7b8008513",
+            "valueLabel": "Sales & Success"
+          },
+          {
+            "fieldId": "651b8bc23066d20abe111459",
+            "fieldLabel": "Supergroup",
+            "valueId": "d7055559fd68100169cd0af372c80000",
+            "valueLabel": "Sales & Success"
+          },
+          {
+            "fieldId": "651ba1c7aac0da4b9cbd91ca",
+            "fieldLabel": "Role level",
+            "valueId": "E2",
+            "valueLabel": "E2"
+          },
+          {
+            "fieldId": "651b99e25ddc3c31d9224321",
+            "fieldLabel": "Group",
+            "valueId": "d72904e5618a1000e76b300305890000",
+            "valueLabel": "APJ Sales"
+          },
+          {
+            "fieldId": "651ba171eec5b66729429433",
+            "fieldLabel": "Subspecialty",
+            "valueId": "fd36754183bc01ad6bbeba539b013a2e",
+            "valueLabel": "Business Development"
+          },
+          {
+            "fieldId": "COUNTRY",
+            "fieldLabel": "Country/Region",
+            "valueId": "au",
+            "valueLabel": "Australia"
+          },
+          {
+            "fieldId": "6514d94a9c140e09b2e649f5",
+            "fieldLabel": "Brands",
+            "valueId": "default",
+            "valueLabel": "Canva"
+          },
+          {
+            "fieldId": "651b8a7b58759b40ab8abd45",
+            "fieldLabel": "Employment type",
+            "valueId": "01ca83be4eaa01d34208432ca5005301",
+            "valueLabel": "Permanent"
+          },
+          {
+            "fieldId": "651ba22058759b40ab8abd46",
+            "fieldLabel": "Time type",
+            "valueId": "2ca83e80de45013371c1658ff3029500",
+            "valueLabel": "Full time"
+          }
+        ],
+        "visibility": "PUBLIC",
+        "ref": "https://api.smartrecruiters.com/v1/companies/Canva/postings/6000000001633970",
+        "language": {
+          "code": "en",
+          "label": "English",
+          "labelNative": "English (US)"
+        }
+      }
+    ]
+  },
+  "detail": {
+    "6000000001639019": {
+      "id": "6000000001639019",
+      "name": "Senior Security Engineer - Incident Response (Open to remote across ANZ)",
+      "uuid": "f6a2b95d-9550-4500-aebe-aa88530bf69d",
+      "jobId": "a53b586a-2dc8-49d7-8e23-3b1f7400a736",
+      "jobAdId": "5249f836-02c1-4ceb-b0d2-7c5575a99f74",
+      "defaultJobAd": true,
+      "refNumber": "R103101",
+      "company": {
+        "name": "Canva",
+        "identifier": "Canva"
+      },
+      "location": {
+        "city": "Sydney",
+        "region": "NSW",
+        "country": "au",
+        "remote": false,
+        "hybrid": true,
+        "fullLocation": "Sydney, NSW, Australia"
+      },
+      "customField": [
+        {
+          "fieldId": "651ba0114967807d2e86fe5a",
+          "fieldLabel": "Team",
+          "valueId": "b045378a098910017449cddfebd20000",
+          "valueLabel": "Detection Engineering, Tooling & Automation"
+        },
+        {
+          "fieldId": "651ba508aac0da4b9cbd91cb",
+          "fieldLabel": "Worker type",
+          "valueId": "d588c41a446c11de98360015c5e6daf6",
+          "valueLabel": "Employee"
+        },
+        {
+          "fieldId": "67db425d21ec03315da962cb",
+          "fieldLabel": "Org",
+          "valueId": "d7055559fd68100169cce9e25c3d0000",
+          "valueLabel": "Security, Trust & IT"
+        },
+        {
+          "fieldId": "651b8b8aaac0da4b9cbd91c9",
+          "fieldLabel": "Recruitment type",
+          "valueId": "2c2d396a-3d34-4286-8196-61a215221fd5",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "651ba0b93066d20abe11145b",
+          "fieldLabel": "Specialty",
+          "valueId": "220b5c7e743d0198d58fd8a7b8007b13",
+          "valueLabel": "Technology"
+        },
+        {
+          "fieldId": "651b8bc23066d20abe111459",
+          "fieldLabel": "Supergroup",
+          "valueId": "560e41ade9330100d7e173192cd60000",
+          "valueLabel": "Security & Trust"
+        },
+        {
+          "fieldId": "651ba1c7aac0da4b9cbd91ca",
+          "fieldLabel": "Role level",
+          "valueId": "B3",
+          "valueLabel": "B3"
+        },
+        {
+          "fieldId": "651b99e25ddc3c31d9224321",
+          "fieldLabel": "Group",
+          "valueId": "6076a7ba6b8a01966939b232ce001c03",
+          "valueLabel": "Security"
+        },
+        {
+          "fieldId": "651ba171eec5b66729429433",
+          "fieldLabel": "Subspecialty",
+          "valueId": "220b5c7e743d01c6441f02f4b700b712",
+          "valueLabel": "Security Engineering"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "au",
+          "valueLabel": "Australia"
+        },
+        {
+          "fieldId": "6514d94a9c140e09b2e649f5",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Canva"
+        },
+        {
+          "fieldId": "651b8a7b58759b40ab8abd45",
+          "fieldLabel": "Employment type",
+          "valueId": "01ca83be4eaa01d34208432ca5005301",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "651b8e51da1ddb62f488492c",
+          "fieldLabel": "Subgroup",
+          "valueId": "b045378a098910017418cc06ab920000",
+          "valueLabel": "Detection & Response"
+        },
+        {
+          "fieldId": "651ba22058759b40ab8abd46",
+          "fieldLabel": "Time type",
+          "valueId": "2ca83e80de45013371c1658ff3029500",
+          "valueLabel": "Full time"
+        }
+      ],
+      "releasedDate": "2026-12-09T02:44:04.252Z",
+      "creator": {
+        "name": "",
+        "avatarUrl": ""
+      },
+      "postingUrl": "https://jobs.smartrecruiters.com/Canva/6000000001639019-senior-security-engineer-incident-response-open-to-remote-across-anz-",
+      "applyUrl": "https://jobs.smartrecruiters.com/Canva/6000000001639019-senior-security-engineer-incident-response-open-to-remote-across-anz-?oga=true",
+      "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/Canva/publication/f6a2b95d-9550-4500-aebe-aa88530bf69d?dcr_ci=Canva",
+      "jobAd": {
+        "sections": {
+          "companyDescription": {
+            "title": "Company Description",
+            "text": "<p>Hey, g'day, mabuhay, kia ora, \u4f60\u597d, hallo, v\u00edtejte!</p><p>Thanks for stopping by. We know job hunting can be a little time consuming and you're probably keen to find out what's on offer, so we'll get straight to the point.<br>\n<br>\nWhere and how you can work</p><p>Our flagship campus is in Sydney. We also have a campus in Melbourne and co-working spaces in Brisbane, Perth and Adelaide. But you have choice in where and how you work, we trust our Canvanauts to choose the balance that empowers them and their team to achieve their goals.</p>"
+          },
+          "jobDescription": {
+            "title": "Job Description",
+            "text": "<p><strong>What you\u2019d be doing in this role</strong></p><p>As Canva scales, change continues to be part of our DNA. But we like to think that's all part of the fun. So this will give you the flavour of the type of things you'll be working on when you start, but this will likely evolve.</p><p>At the moment, this role is focused on:</p><ul><li><p>Acting as an escalation point and incident coordinator for security incidents across Canva's systems.</p></li><li><p>Actively responding to security events from detection through to resolution, including the rollout of solutions and mitigations to prevent a recurrence.</p></li><li><p>Monitoring Canva's internal and production systems for possible attacks and intrusions.</p></li><li><p>Contributing to the knowledge and experience of your peers on the security team</p></li><li><p>Proactively run threat detection exercises and search for anomalous behaviour.</p></li><li><p>Building out and developing the tools and foundations for security incident alerting, management, communication, and response.</p></li><li><p>Maintaining incident response documentation, participating in post-incident reviews, and contributing to incident reports.</p></li><li><p>Participating in the on-call roster for security incident response.</p></li><li><p>Identifying trends, research, new technologies, and emerging threats models, which may impact the business.</p></li></ul><p><strong>You're probably a match if you</strong></p><ul><li><p>You have strong experience in security incident response and coordinating complex investigations.</p></li><li><p>You\u2019re confident in building and maintaining security tooling and infrastructure.</p></li><li><p>You love mentoring and developing others and have experience leading small technical teams.</p></li><li><p>You're passionate about improving systems and processes to prevent future incidents.</p></li><li><p>You\u2019re comfortable working with cross-functional teams and communicating clearly under pressure.</p></li><li><p>You bring empathy, humility, and generosity to everything you do.</p></li></ul><p><br>\n<strong>About the Group</strong></p><p><strong>About the Security Group</strong></p><p>Canva's goal is to create the world's most trusted platform, which makes security a top priority. The Detection &amp; Response (D&amp;R) team plays a critical role in safeguarding Canva's systems, data, and the information our users entrust to us. The D&amp;R Team's is mission to prevent, detect and respond to cyber attacks against Canva, Canvanauts and Canva users. We engage in both proactive and reactive activities to prevent, detect, and respond to security threats.</p><p>We are seeking an experienced incident responder to join the D&amp;R Team. In addition to the technical aspects of the role, you will play a pivotal part in shaping the future of our D&amp;R team, providing technical investigation and incident coordination experience, and contributing to a culture where we work with empathy, humility, and generosity. As a Senior Security Engineer, you will have the opportunity to collaborate with some of the brightest minds in the industry, driving initiatives that enhance Canva's security posture and the Incident Response team's capabilities.</p><p>The Security Group, under which Detection &amp; Response sits, is responsible for protecting Canva systems and data from information security threats. Our teams work together and with other groups to deliver preventative and detective controls and processes that reduce security risk across the business. The group runs programmes across Internal Corporate Security, Identity and Access Management, Application Security, Risk Management, Threat Intelligence, Red Team, and Threat Detection and Response domains.</p>"
+          },
+          "qualifications": {
+            "title": "Qualifications",
+            "text": ""
+          },
+          "additionalInformation": {
+            "title": "Additional Information",
+            "text": "<p>What's in it for you?</p><p>Achieving our crazy big goals motivates us to work hard - and we do - but you'll experience lots of moments of magic, connectivity and fun woven throughout life at Canva, too. We also offer a range of benefits to set you up for every success in and outside of work.</p><p>Here's a taste of what's on offer:</p><ul><li><p>Equity packages - we want our success to be yours too</p></li><li><p>Inclusive parental leave policy that supports all parents &amp; carers</p></li><li><p>An annual Vibe &amp; Thrive allowance to support your wellbeing, social connection, office setup &amp; more</p></li><li><p>Flexible leave options that empower you to be a force for good, take time to recharge and supports you personally</p></li></ul><p>Check out lifeatcanva.com for more info.</p><p>Other stuff to know</p><p>We see AI as a powerful amplifier of creativity and technology at Canva. We\u2019re evolving how we assess AI skills in our Technology hiring experience - you\u2019ll tackle interactive, real-time challenges that reflect the kind of work we do. In some interviews, you may also be asked to solve a problem using an AI tool to show how you approach challenges with tech by your side. Your recruitment partner will walk you through what to expect.</p><p>We make hiring decisions based on your experience, skills and passion, as well as how you can enhance Canva and our culture. When you apply, please tell us the pronouns you use and any reasonable adjustments you may need during the interview process.</p><p>We celebrate all types of skills and backgrounds at Canva so even if you don\u2019t feel like your skills quite match what\u2019s listed above - we still want to hear from you!</p><p>Please note that interviews are conducted virtually.</p>"
+          }
+        }
+      },
+      "active": true,
+      "visibility": "PUBLIC",
+      "industry": {
+        "id": "computer_software",
+        "label": "Computer Software"
+      },
+      "function": {
+        "id": "information_technology",
+        "label": "Information Technology"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    }
+  }
+}

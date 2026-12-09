@@ -1,4 +1,4 @@
-"""State store for persistent job history and description deduplication.
+"""State store for persistent job history, descriptions, and daily ingestion totals.
 
 In CI (when HF_TOKEN and HF_STATE_REPO are set), pull() downloads previous
 Parquet state from a private Hugging Face Dataset into data/state/prev/, and
@@ -21,28 +21,40 @@ from config.settings import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
-STATE_FILES = ("job_history.parquet", "job_descriptions.parquet")
+STATE_FILES = (
+    "job_history.parquet",
+    "job_descriptions.parquet",
+    "daily_totals.parquet",
+)
 
-_JOB_HISTORY_DDL = """
-SELECT
-    CAST(NULL AS VARCHAR) AS source,
-    CAST(NULL AS VARCHAR) AS source_job_id,
-    CAST(NULL AS VARCHAR) AS company_raw,
-    CAST(NULL AS VARCHAR) AS company_domain,
-    CAST(NULL AS VARCHAR) AS region,
-    CAST(NULL AS VARCHAR) AS role_family,
-    CAST(NULL AS VARCHAR) AS title_raw,
-    CAST(NULL AS VARCHAR) AS location_raw,
-    CAST(NULL AS BOOLEAN) AS remote_flag,
-    CAST(NULL AS VARCHAR) AS apply_url,
-    CAST(NULL AS VARCHAR) AS salary_raw,
-    CAST(NULL AS TIMESTAMPTZ) AS source_posted_at,
-    CAST(NULL AS VARCHAR) AS content_hash,
-    CAST(NULL AS DATE) AS first_seen_at,
-    CAST(NULL AS DATE) AS last_seen_at,
-    CAST(NULL AS BOOLEAN) AS is_open
-WHERE 1 = 0
-"""
+_JOB_HISTORY_COLUMNS: list[tuple[str, str]] = [
+    ("source", "VARCHAR"),
+    ("source_job_id", "VARCHAR"),
+    ("company_raw", "VARCHAR"),
+    ("company_domain", "VARCHAR"),
+    ("region", "VARCHAR"),
+    ("country", "VARCHAR"),
+    ("city", "VARCHAR"),
+    ("work_mode", "VARCHAR"),
+    ("remote_eligible_india", "VARCHAR"),
+    ("role_family", "VARCHAR"),
+    ("seniority", "VARCHAR"),
+    ("title_raw", "VARCHAR"),
+    ("location_raw", "VARCHAR"),
+    ("remote_flag", "BOOLEAN"),
+    ("apply_url", "VARCHAR"),
+    ("salary_raw", "VARCHAR"),
+    ("source_posted_at", "TIMESTAMPTZ"),
+    ("content_hash", "VARCHAR"),
+    ("cross_source_key", "VARCHAR"),
+    ("first_seen_at", "DATE"),
+    ("last_seen_at", "DATE"),
+    ("closed_at", "DATE"),
+    ("is_open", "BOOLEAN"),
+    ("days_open", "INTEGER"),
+    ("edit_count", "INTEGER"),
+    ("repost_count", "INTEGER"),
+]
 
 _JOB_DESCRIPTIONS_DDL = """
 SELECT
@@ -52,6 +64,21 @@ SELECT
     CAST(NULL AS DATE) AS first_captured_date
 WHERE 1 = 0
 """
+
+_DAILY_TOTALS_DDL = """
+SELECT
+    CAST(NULL AS DATE) AS run_date,
+    CAST(NULL AS BIGINT) AS total_bronze_rows,
+    CAST(NULL AS BIGINT) AS total_open_jobs
+WHERE 1 = 0
+"""
+
+
+def _job_history_ddl() -> str:
+    cols = ",\n    ".join(
+        f"CAST(NULL AS {dtype}) AS {name}" for name, dtype in _JOB_HISTORY_COLUMNS
+    )
+    return f"SELECT\n    {cols}\nWHERE 1 = 0"
 
 
 def _write_empty_parquet(path: Path, query: str) -> None:
@@ -64,15 +91,60 @@ def _write_empty_parquet(path: Path, query: str) -> None:
         con.close()
 
 
+def _upgrade_history_schema_if_needed(history_path: Path) -> None:
+    """Backfill newly added columns with typed NULL/0 defaults on older state files."""
+    con = duckdb.connect(":memory:")
+    try:
+        existing_cols = {
+            row[0]
+            for row in con.execute(
+                f"DESCRIBE SELECT * FROM read_parquet('{history_path.as_posix()}')"
+            ).fetchall()
+        }
+        missing = [c for c, _ in _JOB_HISTORY_COLUMNS if c not in existing_cols]
+        if not missing:
+            return
+        select_exprs: list[str] = []
+        for name, dtype in _JOB_HISTORY_COLUMNS:
+            if name in existing_cols:
+                select_exprs.append(f"CAST({name} AS {dtype}) AS {name}")
+            elif name in {"edit_count", "repost_count"}:
+                select_exprs.append(f"CAST(0 AS {dtype}) AS {name}")
+            elif name == "days_open":
+                select_exprs.append(f"CAST(0 AS {dtype}) AS {name}")
+            elif name == "cross_source_key":
+                select_exprs.append(
+                    "md5(lower(regexp_replace(coalesce(company_raw, ''), '[^a-zA-Z0-9]', '', 'g'))"
+                    " || '|' || "
+                    "lower(regexp_replace(trim(coalesce(title_raw, '')), '\\s+', ' ', 'g'))"
+                    " || '|unknown') AS cross_source_key"
+                )
+            else:
+                select_exprs.append(f"CAST(NULL AS {dtype}) AS {name}")
+        tmp_path = history_path.with_suffix(".tmp.parquet")
+        sql = f"SELECT {', '.join(select_exprs)} FROM read_parquet('{history_path.as_posix()}')"
+        con.execute(f"COPY ({sql}) TO '{tmp_path.as_posix()}' (FORMAT PARQUET)")
+        tmp_path.replace(history_path)
+    finally:
+        con.close()
+
+
 def ensure_prev_schemas(prev_dir: Path) -> None:
-    """Ensure typed empty Parquet files exist in prev_dir on a fresh first run."""
+    """Ensure typed Parquet files exist in prev_dir on a fresh or upgraded run."""
     prev_dir.mkdir(parents=True, exist_ok=True)
     history_path = prev_dir / "job_history.parquet"
     desc_path = prev_dir / "job_descriptions.parquet"
+    totals_path = prev_dir / "daily_totals.parquet"
+
     if not history_path.exists():
-        _write_empty_parquet(history_path, _JOB_HISTORY_DDL)
+        _write_empty_parquet(history_path, _job_history_ddl())
+    else:
+        _upgrade_history_schema_if_needed(history_path)
+
     if not desc_path.exists():
         _write_empty_parquet(desc_path, _JOB_DESCRIPTIONS_DDL)
+    if not totals_path.exists():
+        _write_empty_parquet(totals_path, _DAILY_TOTALS_DDL)
 
 
 def _has_hf_credentials(settings: Settings) -> bool:
@@ -123,13 +195,17 @@ def push_state(
     next_dir = cfg.state_next_dir
     prev_dir = cfg.state_prev_dir
 
-    for filename in STATE_FILES:
+    for filename in ("job_history.parquet", "job_descriptions.parquet"):
         if not (next_dir / filename).exists():
             raise FileNotFoundError(f"Expected updated state file missing: {next_dir / filename}")
 
+    files_to_push = [
+        filename for filename in STATE_FILES if (next_dir / filename).exists()
+    ]
+
     if _has_hf_credentials(cfg):
         api = hf_api or HfApi(token=cfg.HF_TOKEN)
-        for filename in STATE_FILES:
+        for filename in files_to_push:
             api.upload_file(
                 path_or_fileobj=str((next_dir / filename).resolve()),
                 path_in_repo=f"state/{filename}",
@@ -142,7 +218,7 @@ def push_state(
         return next_dir
 
     prev_dir.mkdir(parents=True, exist_ok=True)
-    for filename in STATE_FILES:
+    for filename in files_to_push:
         shutil.copy2(next_dir / filename, prev_dir / filename)
     logger.info("Copied local state next/ -> prev/ (%s)", prev_dir)
     return prev_dir

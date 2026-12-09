@@ -349,7 +349,13 @@ export function MarketPulseDashboard({
                   </p>
                 </div>
                 <Badge
-                  variant={info.status === "ok" ? "secondary" : "destructive"}
+                  variant={
+                    info.status === "ok"
+                      ? "secondary"
+                      : info.status === "skipped"
+                        ? "outline"
+                        : "destructive"
+                  }
                   className="uppercase"
                 >
                   {info.status}
@@ -357,12 +363,32 @@ export function MarketPulseDashboard({
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Scope note: India coverage currently reflects global companies&apos;
-            Indian engineering offices plus VC-funded Indian tech startups on public
-            ATS boards. Salary normalization, deduplication, and skill extraction
-            arrive in Phases 2–3.
-          </p>
+          <div className="mt-4 flex flex-col gap-1.5 text-xs text-muted-foreground">
+            <p>
+              Scope note: India coverage reflects global companies&apos; Indian
+              engineering offices plus VC-funded Indian tech startups on public ATS
+              boards. Salary medians mask segments under{" "}
+              {pulse.min_segment_n ?? 30} disclosed postings.
+            </p>
+            {syncMeta.attributions && syncMeta.attributions.length > 0 && (
+              <p>
+                Remote board feeds attributed to:{" "}
+                {syncMeta.attributions.map((attr, idx) => (
+                  <span key={attr.name}>
+                    {idx > 0 ? " · " : ""}
+                    <a
+                      href={attr.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline hover:text-foreground"
+                    >
+                      {attr.name}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
         </CardContent>
       </Card>
     </main>

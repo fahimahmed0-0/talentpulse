@@ -4,42 +4,25 @@ WITH registry AS (
         CAST(name AS VARCHAR) AS company_name,
         CAST(company_domain AS VARCHAR) AS registry_domain,
         CAST(region AS VARCHAR) AS registry_region
-    FROM read_json_auto('{{ var("registry_path") }}')
+    FROM read_json(
+        '{{ var("registry_path") }}',
+        format='array',
+        columns={'ats': 'VARCHAR', 'name': 'VARCHAR', 'company_domain': 'VARCHAR', 'region': 'VARCHAR'}
+    )
 ),
-parsed AS (
+base AS (
     SELECT
         b.source,
         b.source_job_id,
         b.company_raw,
-        coalesce(r.registry_domain, b.company_domain) AS company_domain,
-        CASE
-            WHEN coalesce(r.registry_region, b.region_hint) = 'India' THEN 'India'
-            WHEN regexp_matches(
-                lower(coalesce(b.location_raw, '')),
-                '\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|chennai|delhi|ncr|gurgaon|gurugram|noida|kolkata)\b'
-            ) THEN 'India'
-            ELSE 'Global'
-        END AS region,
-        CASE
-            WHEN regexp_matches(
-                lower(coalesce(b.title_raw, '')),
-                '\b(ai|ml|machine learning|deep learning|llm|nlp|computer vision|generative|research scientist|research engineer|applied scientist|data scientist|artificial intelligence)\b'
-            ) THEN 'AI / ML'
-            WHEN regexp_matches(
-                lower(coalesce(b.title_raw, '')),
-                '\b(data engineer|analytics engineer|data analyst|business intelligence|bi engineer|devops|sre|site reliability|platform engineer|cloud engineer|infrastructure|mlops|kubernetes|database|data platform)\b'
-            ) THEN 'Data / Cloud'
-            WHEN regexp_matches(
-                lower(coalesce(b.title_raw, '')),
-                '\b(software|developer|frontend|front-end|backend|back-end|full[- ]?stack|mobile|ios|android|react|node|python|java|golang|rust|typescript|web|api|systems engineer|embedded|security engineer|solutions engineer|product engineer|forward deployed|qa|sdet|test engineer|engineering manager|tech lead|staff engineer|principal engineer)\b'
-            ) THEN 'SWE / Full-Stack'
-            ELSE NULL
-        END AS role_family,
+        coalesce(nullif(r.registry_domain, ''), nullif(b.company_domain, ''), '') AS company_domain,
+        coalesce(r.registry_region, b.region_hint, 'Global') AS hint_region,
         b.title_raw,
-        b.location_raw,
+        coalesce(b.location_raw, '') AS location_raw,
+        lower(coalesce(b.location_raw, '')) AS lower_loc,
         coalesce(
             b.remote_flag,
-            regexp_matches(lower(coalesce(b.location_raw, '')), '\bremote\b')
+            regexp_matches(lower(coalesce(b.location_raw, '')), '\b(remote|work from home|wfh|distributed|anywhere)\b')
         ) AS remote_flag,
         b.description_html,
         trim(
@@ -60,28 +43,141 @@ parsed AS (
     LEFT JOIN registry AS r
         ON lower(b.source) = r.ats
         AND b.company_raw = r.company_name
+    QUALIFY row_number() OVER (
+        PARTITION BY b.source, b.source_job_id
+        ORDER BY try_cast(b.ingested_at AS TIMESTAMPTZ) DESC NULLS LAST, b.content_hash ASC
+    ) = 1
+),
+role_match AS (
+    SELECT
+        base.source,
+        base.source_job_id,
+        rf.role_family
+    FROM base
+    JOIN {{ ref('role_family_patterns') }} AS rf
+        ON regexp_matches(lower(coalesce(base.title_raw, '')), rf.pattern)
+    QUALIFY row_number() OVER (
+        PARTITION BY base.source, base.source_job_id
+        ORDER BY rf.priority ASC
+    ) = 1
+),
+seniority_match AS (
+    SELECT
+        base.source,
+        base.source_job_id,
+        sp.seniority
+    FROM base
+    JOIN {{ ref('seniority_patterns') }} AS sp
+        ON regexp_matches(lower(coalesce(base.title_raw, '')), sp.pattern)
+    QUALIFY row_number() OVER (
+        PARTITION BY base.source, base.source_job_id
+        ORDER BY sp.priority ASC
+    ) = 1
+),
+location_match AS (
+    SELECT
+        base.source,
+        base.source_job_id,
+        la.canonical_city,
+        la.country AS alias_country,
+        la.region AS alias_region
+    FROM base
+    JOIN {{ ref('location_aliases') }} AS la
+        ON regexp_matches(base.lower_loc, '\b' || la.alias || '\b')
+    QUALIFY row_number() OVER (
+        PARTITION BY base.source, base.source_job_id
+        ORDER BY
+            strpos(base.lower_loc, la.alias) ASC,
+            length(la.alias) DESC
+    ) = 1
+),
+enriched AS (
+    SELECT
+        b.*,
+        rm.role_family,
+        coalesce(sm.seniority, 'unknown') AS seniority,
+        lm.canonical_city AS city,
+        coalesce(
+            lm.alias_country,
+            CASE
+                WHEN regexp_matches(b.lower_loc, '\b(india|telangana|karnataka|maharashtra|tamil nadu|uttar pradesh|haryana|gujarat|kerala)\b') THEN 'India'
+                WHEN regexp_matches(b.lower_loc, '\b(united states|usa|u\.s\.|us|sf|california|new york|texas|washington|massachusetts|colorado|illinois|florida|virginia|georgia|oregon|arizona|north carolina|amer)\b')
+                  OR regexp_matches(b.lower_loc, ',\s*(ca|ny|wa|tx|ma|il|co|fl|ga|va|nc|or|az|nj|pa|md|oh|mn|ut|tn)\b') THEN 'United States'
+                WHEN regexp_matches(b.lower_loc, '\b(united kingdom|uk|england|scotland)\b') THEN 'United Kingdom'
+                WHEN regexp_matches(b.lower_loc, '\b(canada|ontario|british columbia|quebec|alberta)\b') THEN 'Canada'
+                WHEN regexp_matches(b.lower_loc, '\bgermany\b') THEN 'Germany'
+                WHEN regexp_matches(b.lower_loc, '\bfrance\b') THEN 'France'
+                WHEN regexp_matches(b.lower_loc, '\bnetherlands\b') THEN 'Netherlands'
+                WHEN regexp_matches(b.lower_loc, '\bsingapore\b') THEN 'Singapore'
+                WHEN regexp_matches(b.lower_loc, '\baustralia\b') THEN 'Australia'
+                WHEN regexp_matches(b.lower_loc, '\bjapan\b') THEN 'Japan'
+                WHEN regexp_matches(b.lower_loc, '\b(emea|europe)\b') THEN 'Europe'
+                WHEN regexp_matches(b.lower_loc, '\b(worldwide|global|anywhere)\b') THEN 'Global'
+                ELSE NULL
+            END
+        ) AS country,
+        CASE
+            WHEN regexp_matches(b.lower_loc, '\bhybrid\b') THEN 'hybrid'
+            WHEN b.remote_flag THEN 'remote'
+            ELSE 'onsite'
+        END AS work_mode,
+        lm.alias_region
+    FROM base AS b
+    INNER JOIN role_match AS rm
+        ON b.source = rm.source AND b.source_job_id = rm.source_job_id
+    LEFT JOIN seniority_match AS sm
+        ON b.source = sm.source AND b.source_job_id = sm.source_job_id
+    LEFT JOIN location_match AS lm
+        ON b.source = lm.source AND b.source_job_id = lm.source_job_id
+),
+final AS (
+    SELECT
+        source,
+        source_job_id,
+        company_raw,
+        company_domain,
+        CASE
+            WHEN country = 'India' THEN 'India'
+            WHEN country IS NULL AND alias_region = 'India' THEN 'India'
+            WHEN country IS NULL AND trim(location_raw) = '' AND hint_region = 'India' THEN 'India'
+            ELSE 'Global'
+        END AS region,
+        country,
+        city,
+        work_mode,
+        CASE
+            WHEN work_mode <> 'remote' THEN 'false'
+            WHEN regexp_matches(
+                lower_loc,
+                '\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|chennai|delhi|ncr|gurgaon|gurugram|noida|kolkata|apac|asia|worldwide|global|anywhere)\b'
+            ) THEN 'true'
+            WHEN regexp_matches(
+                lower_loc,
+                '\b(us|usa|u\.s\.|united states|us only|amer|north america|canada|latam|emea|europe|uk|united kingdom|germany|france|japan|australia|new zealand|singapore|brazil|mexico|california|new york|texas|washington|massachusetts|florida|illinois|colorado|virginia|ontario)\b'
+            ) THEN 'false'
+            WHEN hint_region = 'India' THEN 'true'
+            ELSE 'unknown'
+        END AS remote_eligible_india,
+        role_family,
+        seniority,
+        title_raw,
+        location_raw,
+        (work_mode = 'remote') AS remote_flag,
+        description_html,
+        description_text,
+        salary_raw,
+        source_posted_at,
+        apply_url,
+        ingested_at,
+        run_date,
+        content_hash,
+        md5(
+            lower(regexp_replace(coalesce(company_raw, ''), '[^a-zA-Z0-9]', '', 'g'))
+            || '|'
+            || lower(regexp_replace(trim(coalesce(title_raw, '')), '\s+', ' ', 'g'))
+            || '|'
+            || lower(coalesce(nullif(city, ''), nullif(country, ''), 'unknown'))
+        ) AS cross_source_key
+    FROM enriched
 )
-SELECT
-    source,
-    source_job_id,
-    company_raw,
-    company_domain,
-    region,
-    role_family,
-    title_raw,
-    location_raw,
-    remote_flag,
-    description_html,
-    description_text,
-    salary_raw,
-    source_posted_at,
-    apply_url,
-    ingested_at,
-    run_date,
-    content_hash
-FROM parsed
-WHERE role_family IS NOT NULL
-QUALIFY row_number() OVER (
-    PARTITION BY source, source_job_id
-    ORDER BY ingested_at DESC NULLS LAST, content_hash ASC
-) = 1
+SELECT * FROM final

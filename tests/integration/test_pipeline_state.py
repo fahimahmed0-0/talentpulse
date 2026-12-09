@@ -99,8 +99,7 @@ def _read_history(parquet_path: Path) -> list[tuple]:
 
 def _read_descriptions(parquet_path: Path) -> list[tuple]:
     return duckdb.sql(
-        "SELECT content_hash, description_text "
-        f"FROM read_parquet('{parquet_path.as_posix()}')"
+        f"SELECT content_hash, description_text FROM read_parquet('{parquet_path.as_posix()}')"
     ).fetchall()
 
 
@@ -133,6 +132,7 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
             registry_path=registry,
             public_data_dir=public_data_dir,
             run_date="2026-12-09",
+            sources=("greenhouse", "ashby"),
             client=client,
         )
 
@@ -143,8 +143,9 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
         # Account Executive filtered out -> 3 tech jobs remain
         assert len(hist_1) == 3
         assert len(desc_1) == 3
+        # Phase 2.9: first_seen_at uses earlier source_posted_at (2026-12-08)
         assert all(
-            row[2] == "2026-12-09" and row[3] == "2026-12-09" and row[4] for row in hist_1
+            row[2] == "2026-12-08" and row[3] == "2026-12-09" and row[4] for row in hist_1
         )
 
         # Day 1 - Run 2 (must produce identical state & mart output)
@@ -153,6 +154,7 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
             registry_path=registry,
             public_data_dir=public_data_dir,
             run_date="2026-12-09",
+            sources=("greenhouse", "ashby"),
             client=client,
         )
         assert _read_history(hist_parquet) == hist_1
@@ -182,20 +184,19 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
             registry_path=registry,
             public_data_dir=public_data_dir,
             run_date="2026-12-10",
+            sources=("greenhouse", "ashby"),
             client=client,
         )
 
-        hist_day2 = {
-            (r[0], r[1]): (r[2], r[3], r[4]) for r in _read_history(hist_parquet)
-        }
+        hist_day2 = {(r[0], r[1]): (r[2], r[3], r[4]) for r in _read_history(hist_parquet)}
         desc_day2 = _read_descriptions(desc_parquet)
         pulse_day2 = json.loads(pulse_file.read_text("utf-8"))
 
-        # Existing open jobs keep first_seen_at=2026-12-09 and advance last_seen_at=2026-12-10
-        assert hist_day2[("greenhouse", "101")] == ("2026-12-09", "2026-12-10", True)
-        assert hist_day2[("ashby", "ai-1")] == ("2026-12-09", "2026-12-10", True)
+        # Existing open jobs keep first_seen_at=2026-12-08 and advance last_seen_at=2026-12-10
+        assert hist_day2[("greenhouse", "101")] == ("2026-12-08", "2026-12-10", True)
+        assert hist_day2[("ashby", "ai-1")] == ("2026-12-08", "2026-12-10", True)
         # Closed job keeps last_seen_at=2026-12-09 and flips is_open=False
-        assert hist_day2[("ashby", "de-1")] == ("2026-12-09", "2026-12-09", False)
+        assert hist_day2[("ashby", "de-1")] == ("2026-12-08", "2026-12-09", False)
         # Newly opened job gets first_seen_at=last_seen_at=2026-12-10
         assert hist_day2[("ashby", "swe-2")] == ("2026-12-10", "2026-12-10", True)
         # Descriptions accumulated without duplicating the 3 existing hashes

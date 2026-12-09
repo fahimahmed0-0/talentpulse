@@ -1,0 +1,4 @@
+role_family,priority,pattern
+AI / ML,1,\b(ai|ml|machine learning|deep learning|llm|nlp|computer vision|generative|research scientist|research engineer|applied scientist|data scientist|artificial intelligence)\b
+Data / Cloud,2,\b(data engineer|analytics engineer|data analyst|business intelligence|bi engineer|devops|sre|site reliability|platform engineer|core platform|cloud platform|cloud engineer|infrastructure|mlops|kubernetes|database|data platform)\b
+SWE / Full-Stack,3,\b(software|developer|frontend|front-end|backend|back-end|full[- ]?stack|mobile|ios|android|react|node|python|java|golang|rust|typescript|web|api|systems engineer|embedded|security engineer|solutions engineer|product engineer|forward deployed|qa|sdet|test engineer|engineering manager|tech lead|staff engineer|principal engineer|(?:director|head|vp)\s+of\s+engineering)\b

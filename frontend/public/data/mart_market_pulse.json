@@ -1,37 +1,62 @@
 {
   "run_date": "2026-12-09",
   "history_start_date": "2026-12-09",
+  "min_segment_n": 30,
   "summary": {
-    "total_open_jobs": 2651,
-    "remote_jobs": 778,
-    "companies_count": 33,
+    "total_open_jobs": 6017,
+    "remote_jobs": 1902,
+    "companies_count": 200,
+    "n_salaries": 3985,
+    "disclosure_rate": 0.6623,
+    "median_salary_usd": 217550.0,
+    "median_salary_inr": 20132077.0,
     "by_role_family": [
       {
         "role_family": "SWE / Full-Stack",
-        "open_jobs": 1606,
-        "remote_jobs": 442
+        "open_jobs": 3623,
+        "remote_jobs": 1112,
+        "n_salaries": 2404,
+        "disclosure_rate": 0.6635,
+        "median_salary_usd": 213025.0,
+        "median_salary_inr": 19713333.5
       },
       {
         "role_family": "AI / ML",
-        "open_jobs": 693,
-        "remote_jobs": 210
+        "open_jobs": 1572,
+        "remote_jobs": 509,
+        "n_salaries": 1076,
+        "disclosure_rate": 0.6845,
+        "median_salary_usd": 236000.0,
+        "median_salary_inr": 21839440.0
       },
       {
         "role_family": "Data / Cloud",
-        "open_jobs": 352,
-        "remote_jobs": 126
+        "open_jobs": 822,
+        "remote_jobs": 281,
+        "n_salaries": 505,
+        "disclosure_rate": 0.6144,
+        "median_salary_usd": 206500.0,
+        "median_salary_inr": 19109510.0
       }
     ],
     "by_region": [
       {
         "region": "Global",
-        "open_jobs": 2423,
-        "remote_jobs": 761
+        "open_jobs": 5563,
+        "remote_jobs": 1855,
+        "n_salaries": 3970,
+        "disclosure_rate": 0.7136,
+        "median_salary_usd": 218160.5,
+        "median_salary_inr": 20188572.67
       },
       {
         "region": "India",
-        "open_jobs": 228,
-        "remote_jobs": 17
+        "open_jobs": 454,
+        "remote_jobs": 47,
+        "n_salaries": 15,
+        "disclosure_rate": 0.033,
+        "median_salary_usd": null,
+        "median_salary_inr": null
       }
     ]
   },
@@ -40,49 +65,79 @@
       "metric_date": "2026-12-09",
       "role_family": "AI / ML",
       "region": "Global",
-      "open_jobs": 644,
-      "remote_jobs": 203,
-      "companies_count": 26
+      "open_jobs": 1481,
+      "remote_jobs": 496,
+      "companies_count": 115,
+      "n_salaries": 1074,
+      "disclosure_rate": 0.7252,
+      "median_salary_usd": 236075.0,
+      "median_salary_inr": 21846380.5,
+      "remote_eligible_india_share": 0.0121
     },
     {
       "metric_date": "2026-12-09",
       "role_family": "AI / ML",
       "region": "India",
-      "open_jobs": 49,
-      "remote_jobs": 7,
-      "companies_count": 12
+      "open_jobs": 91,
+      "remote_jobs": 13,
+      "companies_count": 29,
+      "n_salaries": 2,
+      "disclosure_rate": 0.022,
+      "median_salary_usd": null,
+      "median_salary_inr": null,
+      "remote_eligible_india_share": 1.0
     },
     {
       "metric_date": "2026-12-09",
       "role_family": "Data / Cloud",
       "region": "Global",
-      "open_jobs": 317,
-      "remote_jobs": 125,
-      "companies_count": 25
+      "open_jobs": 754,
+      "remote_jobs": 279,
+      "companies_count": 105,
+      "n_salaries": 503,
+      "disclosure_rate": 0.6671,
+      "median_salary_usd": 206500.0,
+      "median_salary_inr": 19109510.0,
+      "remote_eligible_india_share": 0.043
     },
     {
       "metric_date": "2026-12-09",
       "role_family": "Data / Cloud",
       "region": "India",
-      "open_jobs": 35,
-      "remote_jobs": 1,
-      "companies_count": 14
+      "open_jobs": 68,
+      "remote_jobs": 2,
+      "companies_count": 28,
+      "n_salaries": 2,
+      "disclosure_rate": 0.0294,
+      "median_salary_usd": null,
+      "median_salary_inr": null,
+      "remote_eligible_india_share": 1.0
     },
     {
       "metric_date": "2026-12-09",
       "role_family": "SWE / Full-Stack",
       "region": "Global",
-      "open_jobs": 1462,
-      "remote_jobs": 433,
-      "companies_count": 27
+      "open_jobs": 3328,
+      "remote_jobs": 1080,
+      "companies_count": 143,
+      "n_salaries": 2393,
+      "disclosure_rate": 0.7191,
+      "median_salary_usd": 213500.0,
+      "median_salary_inr": 19757290.0,
+      "remote_eligible_india_share": 0.0167
     },
     {
       "metric_date": "2026-12-09",
       "role_family": "SWE / Full-Stack",
       "region": "India",
-      "open_jobs": 144,
-      "remote_jobs": 9,
-      "companies_count": 13
+      "open_jobs": 295,
+      "remote_jobs": 32,
+      "companies_count": 38,
+      "n_salaries": 11,
+      "disclosure_rate": 0.0373,
+      "median_salary_usd": null,
+      "median_salary_inr": null,
+      "remote_eligible_india_share": 1.0
     }
   ]
 }

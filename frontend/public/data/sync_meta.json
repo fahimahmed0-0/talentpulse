@@ -1,23 +1,91 @@
 {
   "run_date": "2026-12-09",
-  "ingested_at": "2026-12-09T07:29:26.671554+00:00",
+  "ingested_at": "2026-12-09T10:10:16.948429+00:00",
   "history_start_date": "2026-12-09",
-  "total_bronze_rows": 7593,
-  "total_open_target_jobs": 2651,
+  "total_bronze_rows": 17267,
+  "total_open_target_jobs": 6017,
+  "fx": {
+    "source": "frankfurter",
+    "date": "2026-12-08",
+    "inr_per_usd": 92.54
+  },
+  "registry_health": {
+    "total_boards": 123,
+    "ok_boards": 120,
+    "dead_tokens": [],
+    "zero_job_tokens": [
+      {
+        "name": "Skroutz",
+        "ats": "workable",
+        "token": "skroutz"
+      },
+      {
+        "name": "Persado",
+        "ats": "workable",
+        "token": "persado"
+      },
+      {
+        "name": "Blueground",
+        "ats": "workable",
+        "token": "blueground"
+      }
+    ],
+    "error_tokens": []
+  },
+  "attributions": [
+    {
+      "name": "Himalayas",
+      "url": "https://himalayas.app"
+    },
+    {
+      "name": "Remotive",
+      "url": "https://remotive.com"
+    }
+  ],
   "sources": {
     "greenhouse": {
       "status": "ok",
-      "row_count": 4885,
+      "row_count": 11201,
       "error_count": 0
     },
     "lever": {
       "status": "ok",
-      "row_count": 859,
+      "row_count": 1848,
       "error_count": 0
     },
     "ashby": {
       "status": "ok",
-      "row_count": 1849,
+      "row_count": 3411,
+      "error_count": 0
+    },
+    "recruitee": {
+      "status": "ok",
+      "row_count": 29,
+      "error_count": 0
+    },
+    "smartrecruiters": {
+      "status": "ok",
+      "row_count": 258,
+      "error_count": 0
+    },
+    "workable": {
+      "status": "ok",
+      "row_count": 7,
+      "error_count": 0
+    },
+    "himalayas": {
+      "status": "ok",
+      "row_count": 500,
+      "error_count": 0
+    },
+    "remotive": {
+      "status": "ok",
+      "row_count": 13,
+      "error_count": 0
+    },
+    "adzuna": {
+      "status": "skipped",
+      "row_count": 0,
       "error_count": 0
     }
   }

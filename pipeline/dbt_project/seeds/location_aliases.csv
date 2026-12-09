@@ -1,0 +1,48 @@
+alias,canonical_city,country,region
+bengaluru,Bengaluru,India,India
+bangalore,Bengaluru,India,India
+hyderabad,Hyderabad,India,India
+mumbai,Mumbai,India,India
+pune,Pune,India,India
+chennai,Chennai,India,India
+gurugram,Gurugram,India,India
+gurgaon,Gurugram,India,India
+new delhi,Delhi NCR,India,India
+noida,Delhi NCR,India,India
+delhi,Delhi NCR,India,India
+kolkata,Kolkata,India,India
+ahmedabad,Ahmedabad,India,India
+aligarh,Aligarh,India,India
+san francisco,San Francisco,United States,Global
+sf,San Francisco,United States,Global
+san mateo,San Mateo,United States,Global
+menlo park,Menlo Park,United States,Global
+sunnyvale,Sunnyvale,United States,Global
+santa clara,Santa Clara,United States,Global
+redwood city,Redwood City,United States,Global
+new york,New York,United States,Global
+seattle,Seattle,United States,Global
+austin,Austin,United States,Global
+boston,Boston,United States,Global
+chicago,Chicago,United States,Global
+los angeles,Los Angeles,United States,Global
+mountain view,Mountain View,United States,Global
+palo alto,Palo Alto,United States,Global
+london,London,United Kingdom,Global
+berlin,Berlin,Germany,Global
+munich,Munich,Germany,Global
+amsterdam,Amsterdam,Netherlands,Global
+dublin,Dublin,Ireland,Global
+paris,Paris,France,Global
+madrid,Madrid,Spain,Global
+zurich,Zurich,Switzerland,Global
+stockholm,Stockholm,Sweden,Global
+toronto,Toronto,Canada,Global
+vancouver,Vancouver,Canada,Global
+singapore,Singapore,Singapore,Global
+tokyo,Tokyo,Japan,Global
+sydney,Sydney,Australia,Global
+melbourne,Melbourne,Australia,Global
+seoul,Seoul,South Korea,Global
+dubai,Dubai,UAE,Global
+abu dhabi,Abu Dhabi,UAE,Global

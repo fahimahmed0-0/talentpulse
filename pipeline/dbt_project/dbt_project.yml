@@ -1,5 +1,5 @@
 name: talentpulse
-version: "0.1.0"
+version: "0.2.0"
 config-version: 2
 
 profile: talentpulse
@@ -19,6 +19,8 @@ vars:
   registry_path: "../../config/companies_registry.json"
   state_prev_dir: "../../data/state/prev"
   state_next_dir: "../../data/state/next"
+  fx_rates_path: "../../data/fx_rates.json"
+  min_segment_n: 30
   run_date: "2026-12-09"
 
 models:

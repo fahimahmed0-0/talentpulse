@@ -4,7 +4,12 @@ SELECT
     CAST(company_raw AS VARCHAR) AS company_raw,
     CAST(company_domain AS VARCHAR) AS company_domain,
     CAST(region AS VARCHAR) AS region,
+    CAST(country AS VARCHAR) AS country,
+    CAST(city AS VARCHAR) AS city,
+    CAST(work_mode AS VARCHAR) AS work_mode,
+    CAST(remote_eligible_india AS VARCHAR) AS remote_eligible_india,
     CAST(role_family AS VARCHAR) AS role_family,
+    CAST(seniority AS VARCHAR) AS seniority,
     CAST(title_raw AS VARCHAR) AS title_raw,
     CAST(location_raw AS VARCHAR) AS location_raw,
     CAST(remote_flag AS BOOLEAN) AS remote_flag,
@@ -12,7 +17,12 @@ SELECT
     CAST(salary_raw AS VARCHAR) AS salary_raw,
     CAST(source_posted_at AS TIMESTAMPTZ) AS source_posted_at,
     CAST(content_hash AS VARCHAR) AS content_hash,
+    CAST(cross_source_key AS VARCHAR) AS cross_source_key,
     CAST(first_seen_at AS DATE) AS first_seen_at,
     CAST(last_seen_at AS DATE) AS last_seen_at,
-    CAST(is_open AS BOOLEAN) AS is_open
+    CAST(closed_at AS DATE) AS closed_at,
+    CAST(is_open AS BOOLEAN) AS is_open,
+    CAST(days_open AS INTEGER) AS days_open,
+    CAST(edit_count AS INTEGER) AS edit_count,
+    CAST(repost_count AS INTEGER) AS repost_count
 FROM read_parquet('{{ var("state_prev_dir") }}/job_history.parquet')

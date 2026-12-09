@@ -1,0 +1,109 @@
+{
+  "list": {
+    "jobs": [
+      {
+        "title": "Engineering Team Lead",
+        "shortcode": "3324557935",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "department": "Engineering",
+        "url": "https://apply.workable.com/j/3324557935",
+        "shortlink": "https://apply.workable.com/j/3324557935",
+        "application_url": "https://apply.workable.com/j/3324557935/apply",
+        "published_on": "2026-11-27",
+        "created_at": "2026-11-27",
+        "country": "Greece",
+        "city": "Athens",
+        "state": "Attica",
+        "education": "",
+        "experience": "",
+        "function": "Engineering",
+        "industry": "Computer Software",
+        "locations": [
+          {
+            "country": "Greece",
+            "countryCode": "GR",
+            "city": "Athens",
+            "region": "Attica",
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "title": "Engineering Team Lead",
+        "shortcode": "3324557935",
+        "code": "",
+        "employment_type": "Full-time",
+        "telecommuting": false,
+        "department": "Engineering",
+        "url": "https://apply.workable.com/j/3324557935",
+        "shortlink": "https://apply.workable.com/j/3324557935",
+        "application_url": "https://apply.workable.com/j/3324557935/apply",
+        "published_on": "2026-11-27",
+        "created_at": "2026-11-27",
+        "country": "Greece",
+        "city": "Heraklion",
+        "state": "Crete",
+        "education": "",
+        "experience": "",
+        "function": "Engineering",
+        "industry": "Computer Software",
+        "locations": [
+          {
+            "country": "Greece",
+            "countryCode": "GR",
+            "city": "Heraklion",
+            "region": "Crete",
+            "hidden": false
+          }
+        ]
+      }
+    ]
+  },
+  "detail": {
+    "3324557935": {
+      "id": 6299403,
+      "shortcode": "3324557935",
+      "title": "Engineering Team Lead",
+      "remote": false,
+      "location": {
+        "city": "Athens",
+        "country": "Greece",
+        "countryCode": "GR",
+        "region": "Attica"
+      },
+      "locations": [
+        {
+          "city": "Athens",
+          "country": "Greece",
+          "countryCode": "GR",
+          "hidden": false,
+          "region": "Attica"
+        },
+        {
+          "city": "Heraklion",
+          "country": "Greece",
+          "countryCode": "GR",
+          "hidden": false,
+          "region": "Crete"
+        }
+      ],
+      "state": "published",
+      "isInternal": false,
+      "code": "",
+      "published": "2026-11-27T00:00:00.000Z",
+      "type": "full",
+      "language": "en",
+      "department": [
+        "Engineering"
+      ],
+      "accountUid": "133a970a-71c9-4d5f-beff-6264094c07be",
+      "approvalStatus": "approved",
+      "workplace": "hybrid",
+      "description": "<p>At Epignosis our mission is simple yet bold: To make learning technologies accessible to every business, regardless of geography, sector, or company size. And we\u2019ve been doing just that for more than two decades, empowering millions of people to grow, learn, and thrive through technology that\u2019s both powerful and affordable.</p><p>We\u2019re rapidly becoming one of Greece\u2019s largest SaaS companies, serving 12,000+ companies and 22+ million learners worldwide with solutions like TalentLMS (an award-winning cloud LMS built for simplicity), eFront (an enterprise LMS), TalentCards (a mobile app for deskless training), and TalentHR (a lightweight HRIS for people operations).</p><p>Our success is built on a team that believes that work should matter: not only to you, but to the world around you. We\u2019re looking for people who light up when solving hard problems, who care deeply about their craft, and who want to build something that genuinely helps people grow.</p><p>We are looking for an Engineering Team Lead to lead a single engineering team and provide architectural guidance for its systems. This is our first formal managerial level: you stay close to day-to-day engineering execution while growing into a people leader who coaches engineers, clarifies priorities, and resolves blockers.</p><p>Your team will be a stream-aligned team: aligned to a single flow of work and owning it end to end, from idea to production. You\u2019ll make sure the team delivers secure, scalable solutions with clean interfaces, while helping each engineer on the team grow.</p><p>This role is a good fit for a strong Senior Software Engineer who is ready to move into leadership, or for an engineering lead who wants to keep one foot firmly in the technical work.</p><p></p><h3>Responsibilities</h3><p>As an Engineering Team Lead, you will:</p><ul><li>Plan how your time divides between delivery, architectural guidance, and people leadership, and adjust that plan, when demands change.</li><li>Translate team priorities into a delivery plan, track progress against it, and raise delivery, scope, and dependency risks early.</li><li>Provide architectural guidance for the team\u2019s own systems, deciding the design and implementation approach for its most significant technical work.</li><li>Coordinate work assignment, sequencing, and dependencies, removing day-to-day blockers or escalating them when they require action outside the team.</li><li>Maintain consistent development, review, and testing practices, and lead release risk and rollback discussions. This includes setting sensible practices for AI-assisted development so that what reaches production stays safe.</li><li>Make sure the team\u2019s work meets agreed quality, security, and operational expectations.</li><li>Coordinate incident response, and completion of postmortem actions for team-owned systems.</li><li>Hold regular one-to-ones and coach engineers on execution, technical growth, and day-to-day effectiveness.</li><li>Give timely feedback, and escalate sustained performance concerns to your manager.</li><li>Communicate team status, risks, and trade-offs clearly to your manager, Product, and other stakeholders.</li></ul><p></p><p>What success looks like in your first year:</p><ul><li>Team commitments are completed within agreed scope and timing, with work sequenced, assigned, and unblocked before avoidable delays accumulate.</li><li>The team\u2019s most significant technical decisions are guided to sound, consistent outcomes.</li><li>Team releases and production systems meet agreed quality, security, and operational targets.</li><li>Engineers receive regular feedback, coaching, and follow-up on agreed development actions.</li><li>Team status, trade-offs, and material risks are communicated before they affect committed work.</li></ul>",
+      "requirements": "<p>To be successful as an Engineering Team Lead you should:</p><ul><li>Have strong engineering experience building production software, typically at senior level, with leadership readiness you can point to (for example, leading projects, mentoring, or acting as a tech lead).</li><li>Be comfortable owning technical direction for a team\u2019s systems and making design decisions that other engineers can build on.</li><li>Have solid code review and quality instincts, and use delivery and engineering health data to improve how the team works.</li><li>Think about security by habit, including attack surface and blast radius, and hold the team to a clear security bar.</li><li>Be able to coach engineers at different levels, give timely and kind feedback, and raise performance concerns early.</li><li>Communicate in a collaborative, direct, and kind way, and explain trade-offs clearly to engineers, Product, and non-engineers alike.</li><li>Bring a pragmatic, language-agnostic mindset. Our primary backend is modern PHP today. Fluency helps, but we hire for engineering capability and judgment over single-language dogma.</li><li>Be hands-on with AI-assisted development tools and able to set practical guardrails so the team uses them productively and safely.</li></ul><p></p><p>It would be a great plus if you have:</p><ul><li>Knowledge of Domain Driven Design principles.</li><li>Experience with multi-tenant SaaS architecture, including tenant isolation and shared services.</li><li>Experience leading or supporting the merging of separate products into a unified suite, including shared services and migration work.</li><li>Experience with internal platform or paved-road tooling, such as CI/CD, infrastructure as code, and observability.</li><li>Familiarity with platform-team operating models, such as Team Topologies and platform-as-a-product.</li><li>Modern TypeScript experience alongside backend work.</li></ul>",
+      "benefits": "<p>We\u2019ve built a workplace where people can do the best work of their careers. Here\u2019s how we support that.</p><p></p><ul><li><strong>Competitive salary and bonuses.</strong> Strong base pay plus performance rewards at personal, team, and company levels.</li><li><strong>Stock options for everyone.</strong> Build software that empowers millions of learners worldwide, and own a piece of what you're creating. All team members can become shareholders, and these options have already changed lives.</li><li><strong>Your health is covered in more ways than one</strong>. Private health coverage for every team member, access to a nutritionist, and our in-house blood bank \u2014 all part of our health and wellness support.</li><li><strong>Comprehensive family support.</strong> We\u2019re proud of our progressive family policy, one of the most generous in Greece.</li><li><strong>Daily meals and food allowance.</strong> Breakfast and catered lunch at our offices, plus a monthly meal allowance you control.</li><li><strong>Commute covered.</strong> OASA transport card or parking space near the office, whichever works for your commute.</li><li><strong>Hybrid work</strong>. Work from home and from our modern office in the heart of Athens.</li><li><strong>Learning budget for your growth</strong>. Coaching sessions, conferences, university degrees, creative pursuits \u2014 we fund it. Continuous learning is our mission and that includes you.</li><li><strong>Part of the Starttech Ventures ecosystem.</strong> Access to learning and collaboration across a portfolio of SaaS companies, with resources that support long-term growth.</li></ul><p></p><p>Ready to grow your career while helping millions of people learn? Join us.</p><p></p>"
+    }
+  }
+}
