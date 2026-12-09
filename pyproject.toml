@@ -1,0 +1,46 @@
+[project]
+name = "talentpulse"
+version = "0.1.0"
+description = "End-to-End Job Market Intelligence & Career ROI Platform"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+pipeline = [
+    "dlt[parquet]>=1.0.0",
+    "duckdb>=1.1.0",
+    "dbt-duckdb>=1.9.0",
+    "httpx>=0.27.0",
+    "huggingface-hub>=0.25.0",
+    "pydantic-settings>=2.5.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["config", "pipeline"]
+
+[tool.uv]
+default-groups = ["pipeline", "dev"]
+
+[tool.uv.workspace]
+members = []
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
