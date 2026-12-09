@@ -51,10 +51,10 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 - [x] **1.4** `config/settings.py` (pydantic-settings; every key optional; `DATA_DIR`, `HF_STATE_REPO`, `MIN_SEGMENT_N=30`) and `.env.example`.
 
 ### 1B. Ingestion
-- [ ] **1.5** `config/companies_registry.json`: ~30 companies with live boards on Greenhouse, Lever or Ashby, each with `name`, `ats`, `token`, `company_domain`, `region`. Find tokens in careers URLs (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`). Mix India-hiring and global-remote companies.
-- [ ] **1.6** `pipeline/ingestion/ats_clients.py`: Greenhouse (`?content=true`), Lever (`?mode=json`), Ashby (`includeCompensation=true`), all mapped to the Bronze schema. `content_hash` = hash of title + location + description + salary. httpx with timeouts, retries with backoff, bounded concurrency, generic User-Agent.
-- [ ] **1.7** `pipeline/ingestion/run_ingestion.py`: dlt -> `data/bronze/<source>/<date>/*.parquet`. Each source in its own try/except; per-source row counts and errors written to `data/run_meta.json`.
-- [ ] **1.8** `tests/unit/test_ingestion.py` with saved payloads in `tests/fixtures/ats/`: field mapping, `content_hash` stable across runs, one failing source doesn't stop the others.
+- [x] **1.5** `config/companies_registry.json`: ~30 companies with live boards on Greenhouse, Lever or Ashby, each with `name`, `ats`, `token`, `company_domain`, `region`. Find tokens in careers URLs (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`). Mix India-hiring and global-remote companies.
+- [x] **1.6** `pipeline/ingestion/ats_clients.py`: Greenhouse (`?content=true`), Lever (`?mode=json`), Ashby (`includeCompensation=true`), all mapped to the Bronze schema. `content_hash` = hash of title + location + description + salary. httpx with timeouts, retries with backoff, bounded concurrency, generic User-Agent.
+- [x] **1.7** `pipeline/ingestion/run_ingestion.py`: dlt -> `data/bronze/<source>/<date>/*.parquet`. Each source in its own try/except; per-source row counts and errors written to `data/run_meta.json`.
+- [x] **1.8** `tests/unit/test_ingestion.py` with saved payloads in `tests/fixtures/ats/`: field mapping, `content_hash` stable across runs, one failing source doesn't stop the others.
 
 ### 1C. State & dbt
 - [ ] **1.9** `pipeline/ingestion/state_store.py`: `pull()` downloads state into `data/state/prev/` (empty on the first run); `push()` uploads `data/state/next/`. Without `HF_TOKEN` it just copies `next/` -> `prev/` on disk.
