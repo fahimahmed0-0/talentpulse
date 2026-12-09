@@ -1,0 +1,21 @@
+ROHAN KULKARNI
+Senior AI / ML Systems Engineer (LLMs, RAG, Production Agents)
+Bengaluru / Global Remote | Distributed AI Infrastructure
+
+SUMMARY
+Senior Machine Learning Engineer with 5+ years specializing in PyTorch model serving, retrieval-augmented generation (RAG), multi-step AI agent orchestration, and low-latency FastAPI microservices on Kubernetes.
+
+EXPERIENCE
+Staff / Senior ML Engineer — VectorScale AI | 2024 - Present
+- Architected enterprise RAG and AI agent workflows in Python using FastAPI, LangChain, hybrid BM25 + dense vector retrieval, and Qdrant/pgvector.
+- Built evaluation harnesses measuring Recall@10, MRR, and faithfulness latency regressions across prompt and embedding model upgrades.
+- Deployed containerized GPU/CPU inference microservices on AWS EKS using Kubernetes, Docker, Prometheus monitoring, and Terraform.
+
+Machine Learning Engineer — NeuralOps Labs | 2021 - 2024
+- Fine-tuned PyTorch transformer encoders and deployed ONNX Runtime CPU services reducing inference costs by 62%.
+- Collaborated with Data Engineering teams using Apache Spark and Kafka to stream training corpora into MLflow feature stores.
+
+SKILLS
+AI / ML: PyTorch, LLMs, RAG, AI Agents, LangChain, Transformers, Fine-Tuning, ONNX, Evaluation
+Backend & APIs: Python, FastAPI, Microservices, Distributed Systems, Kafka
+Infra & Storage: Kubernetes, Docker, AWS, GCP, Terraform, PostgreSQL, Qdrant, Prometheus, CI/CD

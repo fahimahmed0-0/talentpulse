@@ -28,10 +28,19 @@ jobs:
       - name: Install Python 3.12 and pipeline dependencies
         run: uv sync --locked --no-group dev
 
+      - name: Cache FastEmbed ONNX model
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/fastembed
+            ${{ runner.temp }}/fastembed_cache
+          key: fastembed-bge-small-v1.5
+
       - name: Run daily ELT pipeline
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_STATE_REPO: ${{ vars.HF_STATE_REPO }}
+          FASTEMBED_CACHE_PATH: ${{ runner.temp }}/fastembed_cache
         run: uv run python -m pipeline.run_all
 
       - name: Commit updated Gold exports if changed

@@ -56,6 +56,10 @@ role_match AS (
     FROM base
     JOIN {{ ref('role_family_patterns') }} AS rf
         ON regexp_matches(lower(coalesce(base.title_raw, '')), rf.pattern)
+    WHERE NOT regexp_matches(
+        lower(coalesce(base.title_raw, '')),
+        '\b(sales manager|sales director|account executive|account director|account marketing|business development|sdr|bdr|product marketing|field marketing|marketing manager|marketing director|revops|revenue operations|head of people|people operations|human resources|recruiter|recruiting|talent acquisition|strategy & operations|strategy & planning|strategic finance|partnerships|client value|visual designer|product specialist|outcomes manager|legal counsel|corporate counsel|product manager|program manager|curriculum developer|language specialist)\b'
+    )
     QUALIFY row_number() OVER (
         PARTITION BY base.source, base.source_job_id
         ORDER BY rf.priority ASC

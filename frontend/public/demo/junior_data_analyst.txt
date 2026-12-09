@@ -1,0 +1,22 @@
+PRIYA NAIR
+Data Analyst & Analytics Engineer
+Hyderabad, India | SQL, Python, dbt, BI Dashboards
+
+SUMMARY
+Data Analyst with 2 years of experience turning raw product and revenue telemetry into trusted SQL marts, Looker/Tableau dashboards, and automated KPI pipelines.
+
+EXPERIENCE
+Data Analyst — PulseRetail Analytics (Hyderabad, India) | 2024 - Present
+- Built modular SQL and dbt transformations on Snowflake and BigQuery for daily cohort retention, funnel conversion, and revenue attribution.
+- Created self-serve executive dashboards in Tableau and Looker tracking GMV, churn, and experiment lift across 40+ business metrics.
+- Automated anomaly alerts in Python (Pandas, SQLAlchemy) integrated into Slack workflows via Airflow.
+
+Junior Business Intelligence Analyst — MetroFin Services | 2023 - 2024
+- Wrote complex analytical SQL queries (window functions, CTEs) across PostgreSQL and BigQuery tables totaling 150M+ rows.
+- Partnered with Product Managers on A/B test sizing, statistical significance checks, and metric governance.
+
+SKILLS
+Languages & Query: SQL, Python, R
+Data & Analytics: dbt, Snowflake, BigQuery, Apache Airflow, Pandas, Data Modeling, ETL / ELT
+BI & Visualization: Looker, Tableau, Power BI
+Tooling: PostgreSQL, Git, GitHub

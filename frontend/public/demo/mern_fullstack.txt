@@ -1,0 +1,22 @@
+AARAV SHARMA
+Full-Stack Software Engineer (MERN / TypeScript / Next.js)
+Bengaluru, India | Open to India Onsite & Global Remote
+
+SUMMARY
+Full-Stack Software Engineer with 3.5 years of production experience building high-traffic SaaS web applications using TypeScript, React, Next.js, Node.js, PostgreSQL, and AWS.
+
+EXPERIENCE
+Senior Software Engineer — FinStack Payments (Bengaluru, India) | 2024 - Present
+- Built customer dashboards and checkout flows in Next.js, React, TypeScript, and Tailwind CSS serving 250k+ monthly active users.
+- Designed REST and GraphQL APIs in Node.js and Express backed by PostgreSQL and Redis caching, cutting p95 latency by 38%.
+- Containerized services with Docker and automated GitHub Actions CI/CD deployments to AWS ECS.
+
+Software Engineer — CloudCart Commerce (Pune, India) | 2022 - 2024
+- Developed full-stack MERN features using MongoDB, Express, React, Node.js, and Redux.
+- Added automated end-to-end integration suites with Playwright and Jest.
+
+SKILLS
+Languages: TypeScript, JavaScript, SQL, Python
+Frontend: React, Next.js, Tailwind CSS, HTML/CSS
+Backend & DB: Node.js, Express, GraphQL, REST APIs, PostgreSQL, MongoDB, Redis
+Cloud & Testing: AWS, Docker, GitHub Actions, CI/CD, Git, Playwright, Jest

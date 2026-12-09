@@ -14,6 +14,16 @@ pipeline = [
     "huggingface-hub>=0.25.0",
     "pydantic-settings>=2.5.0",
 ]
+ml = [
+    "scikit-learn>=1.5.0",
+    "lightgbm>=4.5.0",
+    "shap>=0.46.0",
+    "networkx>=3.4.0",
+    "fastembed>=0.4.0",
+]
+discovery = [
+    "gliner>=0.2.13",
+]
 dev = [
     "pytest>=8.3.0",
     "ruff>=0.8.0",
@@ -27,7 +37,7 @@ build-backend = "hatchling.build"
 packages = ["config", "pipeline"]
 
 [tool.uv]
-default-groups = ["pipeline", "dev"]
+default-groups = ["pipeline", "ml", "dev"]
 
 [tool.uv.workspace]
 members = []

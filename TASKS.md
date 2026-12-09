@@ -123,31 +123,31 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 **Goal:** all ML outputs generated daily; offline evaluation in place.
 
 ### 3A. Skills
-- [ ] **3.1** Add uv group `ml`: scikit-learn, lightgbm, shap, networkx, fastembed.
-- [ ] **3.2** `pipeline/ml/build_taxonomy.py`: O*NET Technology Skills (database download) + ESCO -> ~300-500 canonical tech skills with aliases and categories. Review by hand once, then commit `config/skills_taxonomy.json`.
-- [ ] **3.3** `pipeline/ml/skill_extractor.py`: word-boundary alias matching, with context rules for short or ambiguous aliases (`C`, `R`, `Go`, `Spark`, `.NET`, `C++`). Called from `int_job_skills` as a dbt Python model, so the Gold marts can use skills in the same `dbt build`.
-- [ ] **3.4** `mart_skill_demand`: frequency, median salary with n, region split, 30-day delta (hidden until 30 days of history).
+- [x] **3.1** Add uv group `ml`: scikit-learn, lightgbm, shap, networkx, fastembed.
+- [x] **3.2** `pipeline/ml/build_taxonomy.py`: O*NET Technology Skills (database download) + ESCO -> ~300-500 canonical tech skills with aliases and categories. Review by hand once, then commit `config/skills_taxonomy.json`.
+- [x] **3.3** `pipeline/ml/skill_extractor.py`: word-boundary alias matching, with context rules for short or ambiguous aliases (`C`, `R`, `Go`, `Spark`, `.NET`, `C++`). Called from `int_job_skills` as a dbt Python model, so the Gold marts can use skills in the same `dbt build`.
+- [x] **3.4** `mart_skill_demand`: frequency, median salary with n, region split, 30-day delta (hidden until 30 days of history).
 
 ### 3B. Models & graph
-- [ ] **3.5** `pipeline/ml/salary_model.py`: features = skills (multi-hot), seniority, role family, region, work mode; target `log(salary_mid_usd)`; Ridge vs LightGBM under `GroupKFold` by `company_domain`. Write `salary_model.json` (metrics for both, the chosen model, per-skill association %) and save the model to private artifacts.
-- [ ] **3.6** `pipeline/ml/ghost_scorer.py`: score 0-100 from days open, repost count, edit count and vagueness (no salary, few concrete skills, generic text). Write `mart_company_velocity.json` with evidence columns. Unit tests.
-- [ ] **3.7** `pipeline/ml/skill_graph.py`: co-occurrence per job, keep pairs with at least 5 co-occurrences, NPMI weights, `networkx.community.louvain_communities` (fixed seed), betweenness centrality for bridge skills. Cap at ~300 nodes and write `mart_skill_graph.json`.
+- [x] **3.5** `pipeline/ml/salary_model.py`: features = skills (multi-hot), seniority, role family, region, work mode; target `log(salary_mid_usd)`; Ridge vs LightGBM under `GroupKFold` by `company_domain`. Write `salary_model.json` (metrics for both, the chosen model, per-skill association %) and save the model to private artifacts.
+- [x] **3.6** `pipeline/ml/ghost_scorer.py`: score 0-100 from days open, repost count, edit count and vagueness (no salary, few concrete skills, generic text). Write `mart_company_velocity.json` with evidence columns. Unit tests.
+- [x] **3.7** `pipeline/ml/skill_graph.py`: co-occurrence per job, keep pairs with at least 5 co-occurrences, NPMI weights, `networkx.community.louvain_communities` (fixed seed), betweenness centrality for bridge skills. Cap at ~300 nodes and write `mart_skill_graph.json`.
 
 ### 3C. Embeddings & exports
-- [ ] **3.8** `pipeline/ml/embedder.py`: FastEmbed `bge-small-en-v1.5` on title + skills + trimmed description; embed only new `content_hash` values; write `job_embeddings.parquet` + JD snippets to the private HF Dataset.
-- [ ] **3.9** `pipeline/ml/run_ml.py`, wired into `run_all.py` and the daily workflow; cache the FastEmbed model in Actions.
-- [ ] **3.10** Export `jobs.parquet` (derived fields only, no descriptions) for the job table.
+- [x] **3.8** `pipeline/ml/embedder.py`: FastEmbed `bge-small-en-v1.5` on title + skills + trimmed description; embed only new `content_hash` values; write `job_embeddings.parquet` + JD snippets to the private HF Dataset.
+- [x] **3.9** `pipeline/ml/run_ml.py`, wired into `run_all.py` and the daily workflow; cache the FastEmbed model in Actions.
+- [x] **3.10** Export `jobs.parquet` (derived fields only, no descriptions) for the job table.
 
 ### 3D. Evaluation
-- [ ] **3.11** Freeze `tests/fixtures/eval_jobs.parquet` (~500 jobs). Write 3 fictional demo persona resumes in `frontend/public/demo/`. Hand-label 20-30 persona -> relevant job pairs in `tests/fixtures/rag_labels.jsonl` against the frozen snapshot. `tests/eval_rag.py` reports Recall@10 and MRR.
-- [ ] **3.12** `tests/unit/test_ml.py`: skill extraction cases, ghost score cases, graph JSON shape, model JSON schema.
-- [ ] **3.13** *(Optional, local only)* uv group `discovery` + `pipeline/ml/discover_skills.py` (GLiNER), which proposes new aliases for manual review.
+- [x] **3.11** Freeze `tests/fixtures/eval_jobs.parquet` (~500 jobs). Write 3 fictional demo persona resumes in `frontend/public/demo/`. Hand-label 20-30 persona -> relevant job pairs in `tests/fixtures/rag_labels.jsonl` against the frozen snapshot. `tests/eval_rag.py` reports Recall@10 and MRR.
+- [x] **3.12** `tests/unit/test_ml.py`: skill extraction cases, ghost score cases, graph JSON shape, model JSON schema.
+- [x] **3.13** *(Optional, local only)* uv group `discovery` + `pipeline/ml/discover_skills.py` (GLiNER), which proposes new aliases for manual review.
 
 ### Gate 3
-- [ ] `pytest tests/unit/test_ml.py` passes.
-- [ ] `salary_model.json` contains grouped-CV `RMSE`, `MAE`, `R²` for Ridge and LightGBM and names the chosen one.
-- [ ] Graph JSON, `jobs.parquet` and embeddings are non-empty after a daily run.
-- [ ] `tests/eval_rag.py` prints a Recall@10 / MRR baseline.
+- [x] `pytest tests/unit/test_ml.py` passes.
+- [x] `salary_model.json` contains grouped-CV `RMSE`, `MAE`, `R²` for Ridge and LightGBM and names the chosen one.
+- [x] Graph JSON, `jobs.parquet` and embeddings are non-empty after a daily run.
+- [x] `tests/eval_rag.py` prints a Recall@10 / MRR baseline.
 
 ---
 

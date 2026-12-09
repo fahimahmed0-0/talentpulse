@@ -109,3 +109,28 @@ models:
       - name: n_salaries
         tests:
           - not_null
+
+  - name: int_job_skills
+    columns:
+      - name: source
+        tests:
+          - not_null
+      - name: source_job_id
+        tests:
+          - not_null
+      - name: canonical_skill
+        tests:
+          - not_null
+      - name: skill_category
+        tests:
+          - not_null
+
+  - name: mart_skill_demand
+    columns:
+      - name: canonical_skill
+        tests:
+          - not_null
+          - unique
+      - name: job_count
+        tests:
+          - not_null

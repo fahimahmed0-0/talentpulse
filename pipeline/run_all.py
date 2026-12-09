@@ -27,7 +27,14 @@ import httpx
 from config.settings import Settings, get_settings
 from pipeline.ingestion.board_clients import ATTRIBUTION_REQUIRED
 from pipeline.ingestion.run_ingestion import ALL_SOURCES, run_ingestion
-from pipeline.ingestion.state_store import pull_state, push_state
+from pipeline.ingestion.state_store import (
+    pull_artifacts,
+    pull_state,
+    push_artifacts,
+    push_state,
+)
+from pipeline.ml.embedder import EmbeddingBackend
+from pipeline.ml.run_ml import run_ml
 
 logger = logging.getLogger(__name__)
 
@@ -464,12 +471,17 @@ def run_all(
     client: httpx.AsyncClient | None = None,
     fx_client: httpx.Client | None = None,
     hf_api: Any | None = None,
+    run_ml_stage: bool = True,
+    skip_embeddings: bool = False,
+    embedding_backend: EmbeddingBackend | None = None,
 ) -> dict[str, Any]:
-    """Run the full daily ELT pipeline end-to-end."""
+    """Run the full daily ELT + ML pipeline end-to-end."""
     cfg = settings or get_settings()
     active_date = run_date or datetime.now(tz=UTC).date().isoformat()
 
     pull_state(settings=cfg, hf_api=hf_api)
+    if run_ml_stage:
+        pull_artifacts(settings=cfg, hf_api=hf_api)
 
     if skip_ingest:
         meta_path = cfg.DATA_DIR / "run_meta.json"
@@ -514,6 +526,17 @@ def run_all(
         total_open_jobs=int(sync_payload["total_open_target_jobs"]),
     )
     push_state(settings=cfg, hf_api=hf_api)
+
+    if run_ml_stage:
+        ml_summary = run_ml(
+            settings=cfg,
+            public_data_dir=public_data_dir,
+            skip_embeddings=skip_embeddings,
+            embedding_backend=embedding_backend,
+        )
+        run_meta["ml_summary"] = ml_summary
+        push_artifacts(settings=cfg, hf_api=hf_api)
+
     return run_meta
 
 

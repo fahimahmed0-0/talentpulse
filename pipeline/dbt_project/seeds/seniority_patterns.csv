@@ -1,7 +1,7 @@
 seniority,priority,pattern
 Intern,1,\b(intern|internship|co-op|apprentice)\b
 Staff+,2,\b(staff|principal|distinguished|fellow)\b
-Lead/Manager,3,\b(head of|vp of|vice president|director|engineering manager|tech lead|team lead|lead engineer|\blead\b)
+Lead/Manager,3,\b(head of|vp|vice president|director|engineering manager|tech lead|team lead|lead engineer|\bmanager\b|\blead\b)
 Senior,4,\b(senior|sr\.?|sde[- ]?3|sde[- ]?iii|iii)\b
-Mid / SDE-2,5,\b(mid[- ]?level|sde[- ]?2|sde[- ]?ii|\bii\b)
-Junior / SDE-1,6,\b(junior|jr\.?|sde[- ]?1|sde[- ]?i|entry[- ]?level|associate|new grad|graduate)\b
+Mid / SDE-2,5,\b(mid[- ]?level|sde[- ]?2|sde[- ]?ii|\bii\b)\b
+Junior / SDE-1,6,\b(junior|jr\.?|sde[- ]?1|sde[- ]?i|(?:engineer|developer|scientist|analyst)\s+(?:i|1)|entry[- ]?level|associate|new grad|graduate)\b

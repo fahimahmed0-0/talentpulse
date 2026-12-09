@@ -1,0 +1,1981 @@
+{
+  "generated_at": "2026-12-09T11:24:15.937077+00:00",
+  "target": "log(salary_mid_usd)",
+  "cv_strategy": "GroupKFold(n_splits=5, group=company_domain)",
+  "n_training_rows": 3812,
+  "n_company_groups": 133,
+  "n_skill_features": 135,
+  "baseline_median_usd": 217292.91,
+  "chosen_model": "lightgbm",
+  "effect_method": "shap_mean_diff",
+  "methodology_note": "Controlled partial effects are associations measured within observed disclosed salaries (controlled for role family, seniority, region, and work mode), evaluated under company-grouped cross-validation (GroupKFold by company_domain). They show statistical association, not causal wage premium.",
+  "models": {
+    "ridge": {
+      "rmse_log": 0.462,
+      "mae_log": 0.3352,
+      "r2_log": 0.029,
+      "rmse_usd": 96402.58,
+      "mae_usd": 70702.81
+    },
+    "lightgbm": {
+      "rmse_log": 0.4445,
+      "mae_log": 0.319,
+      "r2_log": 0.1009,
+      "rmse_usd": 92549.38,
+      "mae_usd": 67308.36
+    }
+  },
+  "categories": {
+    "role_family": [
+      "AI / ML",
+      "Data / Cloud",
+      "SWE / Full-Stack"
+    ],
+    "seniority": [
+      "Intern",
+      "Junior / SDE-1",
+      "Lead/Manager",
+      "Mid / SDE-2",
+      "Senior",
+      "Staff+",
+      "unknown"
+    ],
+    "region": [
+      "Global",
+      "India"
+    ],
+    "work_mode": [
+      "hybrid",
+      "onsite",
+      "remote"
+    ]
+  },
+  "top_skills": [
+    "A/B Testing",
+    "AI Agents",
+    "AWS",
+    "AWS Kinesis / PubSub",
+    "AWS Lambda",
+    "Accessibility (a11y)",
+    "Agile / Scrum",
+    "Amazon Bedrock",
+    "Amazon Redshift",
+    "Amazon SQS / SNS",
+    "Android SDK",
+    "Angular",
+    "Ansible",
+    "Apache Airflow",
+    "Apache Cassandra",
+    "Apache Flink",
+    "Apache Iceberg",
+    "Apache Kafka",
+    "Apache Spark",
+    "AppSec / IAM",
+    "ArgoCD",
+    "Azure",
+    "Bash",
+    "BigQuery",
+    "Bootstrap",
+    "C",
+    "C#",
+    "C++",
+    "CI/CD",
+    "CUDA",
+    "ClickHouse",
+    "Cloudflare",
+    "Computer Vision",
+    "Dagster",
+    "Databricks",
+    "Datadog",
+    "Delta Lake",
+    "Django",
+    "Docker",
+    "DynamoDB",
+    "ETL/ELT",
+    "Elasticsearch",
+    "Event-Driven Architecture",
+    "FastAPI",
+    "Figma",
+    "Fine-tuning",
+    "Fivetran",
+    "GCP",
+    "Generative AI",
+    "Git",
+    "GitHub Actions",
+    "Go",
+    "Grafana",
+    "GraphQL",
+    "Great Expectations",
+    "HTML/CSS",
+    "Helm",
+    "Hugging Face",
+    "Internet of Things",
+    "Istio",
+    "JAX",
+    "Java",
+    "JavaScript",
+    "Jenkins / CircleCI",
+    "Jira",
+    "Keycloak / Auth0",
+    "Kotlin",
+    "Kubernetes",
+    "LLMs",
+    "LangChain",
+    "Linux",
+    "Looker",
+    "MLOps",
+    "MLflow",
+    "Microservices",
+    "Model Context Protocol (MCP)",
+    "MongoDB",
+    "MySQL",
+    "NLP",
+    "Next.js",
+    "Nginx",
+    "Node.js",
+    "OAuth / OIDC",
+    "Observability / SRE",
+    "OpenAI API",
+    "OpenTelemetry",
+    "Pandas",
+    "Parquet",
+    "Playwright",
+    "PostHog / Mixpanel",
+    "PostgreSQL",
+    "PowerShell",
+    "Prefect",
+    "Prometheus",
+    "Prompt Engineering",
+    "Pulumi / CDK",
+    "PyTorch",
+    "Python",
+    "R",
+    "RAG",
+    "REST APIs",
+    "RabbitMQ",
+    "React",
+    "React Native",
+    "Redis",
+    "Redux",
+    "Reinforcement Learning",
+    "Ruby",
+    "Ruby on Rails",
+    "Rust",
+    "SQL",
+    "Scala",
+    "Snowflake",
+    "Splunk / ELK Stack",
+    "Stripe / Billing APIs",
+    "Swift",
+    "System Design",
+    "TDD / Automated Testing",
+    "TLS / Zero Trust",
+    "Tableau",
+    "Tailwind CSS",
+    "TensorFlow",
+    "Terraform",
+    "Trino",
+    "TypeScript",
+    "Vercel",
+    "Vue.js",
+    "Weaviate / Milvus",
+    "WebSockets",
+    "Webpack",
+    "dbt",
+    "gRPC",
+    "iOS / SwiftUI",
+    "scikit-learn",
+    "vLLM"
+  ],
+  "skill_associations": [
+    {
+      "canonical_skill": "Elasticsearch",
+      "skill_category": "Databases & Storage",
+      "association_pct": -31.73,
+      "ridge_association_pct": -34.24,
+      "log_effect": -0.3817,
+      "n_salaried_jobs": 229,
+      "open_job_count": 313,
+      "raw_median_usd": 122234.27
+    },
+    {
+      "canonical_skill": "Internet of Things",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -17.93,
+      "ridge_association_pct": -22.52,
+      "log_effect": -0.1976,
+      "n_salaried_jobs": 45,
+      "open_job_count": 53,
+      "raw_median_usd": 207350.0
+    },
+    {
+      "canonical_skill": "Reinforcement Learning",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 17.63,
+      "ridge_association_pct": 21.56,
+      "log_effect": 0.1624,
+      "n_salaried_jobs": 214,
+      "open_job_count": 266,
+      "raw_median_usd": 280500.0
+    },
+    {
+      "canonical_skill": "Playwright",
+      "skill_category": "Testing & Security",
+      "association_pct": -16.73,
+      "ridge_association_pct": -27.26,
+      "log_effect": -0.183,
+      "n_salaried_jobs": 30,
+      "open_job_count": 44,
+      "raw_median_usd": 112500.0
+    },
+    {
+      "canonical_skill": "Agile / Scrum",
+      "skill_category": "Practices & Tooling",
+      "association_pct": -14.42,
+      "ridge_association_pct": -12.91,
+      "log_effect": -0.1557,
+      "n_salaried_jobs": 199,
+      "open_job_count": 477,
+      "raw_median_usd": 182750.0
+    },
+    {
+      "canonical_skill": "Apache Flink",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 13.79,
+      "ridge_association_pct": 20.25,
+      "log_effect": 0.1292,
+      "n_salaried_jobs": 77,
+      "open_job_count": 105,
+      "raw_median_usd": 239400.0
+    },
+    {
+      "canonical_skill": "Keycloak / Auth0",
+      "skill_category": "Backend & APIs",
+      "association_pct": -13.76,
+      "ridge_association_pct": -14.35,
+      "log_effect": -0.148,
+      "n_salaried_jobs": 149,
+      "open_job_count": 232,
+      "raw_median_usd": 167400.0
+    },
+    {
+      "canonical_skill": "Looker",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -13.44,
+      "ridge_association_pct": -15.72,
+      "log_effect": -0.1443,
+      "n_salaried_jobs": 48,
+      "open_job_count": 68,
+      "raw_median_usd": 178075.0
+    },
+    {
+      "canonical_skill": "PostHog / Mixpanel",
+      "skill_category": "Backend & APIs",
+      "association_pct": 13.27,
+      "ridge_association_pct": 22.2,
+      "log_effect": 0.1246,
+      "n_salaried_jobs": 79,
+      "open_job_count": 103,
+      "raw_median_usd": 250200.0
+    },
+    {
+      "canonical_skill": "Cloudflare",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -13.14,
+      "ridge_association_pct": -10.52,
+      "log_effect": -0.1408,
+      "n_salaried_jobs": 118,
+      "open_job_count": 212,
+      "raw_median_usd": 210750.0
+    },
+    {
+      "canonical_skill": "Git",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -12.16,
+      "ridge_association_pct": -16.01,
+      "log_effect": -0.1296,
+      "n_salaried_jobs": 401,
+      "open_job_count": 744,
+      "raw_median_usd": 167500.0
+    },
+    {
+      "canonical_skill": "Rust",
+      "skill_category": "Languages",
+      "association_pct": 11.88,
+      "ridge_association_pct": 17.49,
+      "log_effect": 0.1123,
+      "n_salaried_jobs": 257,
+      "open_job_count": 376,
+      "raw_median_usd": 245000.0
+    },
+    {
+      "canonical_skill": "Jira",
+      "skill_category": "Practices & Tooling",
+      "association_pct": -11.63,
+      "ridge_association_pct": -14.2,
+      "log_effect": -0.1237,
+      "n_salaried_jobs": 70,
+      "open_job_count": 144,
+      "raw_median_usd": 202000.0
+    },
+    {
+      "canonical_skill": "Tableau",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -10.73,
+      "ridge_association_pct": -16.91,
+      "log_effect": -0.1135,
+      "n_salaried_jobs": 33,
+      "open_job_count": 75,
+      "raw_median_usd": 153300.0
+    },
+    {
+      "canonical_skill": "MLflow",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -10.65,
+      "ridge_association_pct": -11.72,
+      "log_effect": -0.1126,
+      "n_salaried_jobs": 39,
+      "open_job_count": 75,
+      "raw_median_usd": 184000.0
+    },
+    {
+      "canonical_skill": "scikit-learn",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 10.63,
+      "ridge_association_pct": 22.78,
+      "log_effect": 0.101,
+      "n_salaried_jobs": 21,
+      "open_job_count": 63,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Ansible",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -9.48,
+      "ridge_association_pct": -12.97,
+      "log_effect": -0.0996,
+      "n_salaried_jobs": 62,
+      "open_job_count": 143,
+      "raw_median_usd": 177760.5
+    },
+    {
+      "canonical_skill": "Bash",
+      "skill_category": "Languages",
+      "association_pct": -9.16,
+      "ridge_association_pct": -5.31,
+      "log_effect": -0.0961,
+      "n_salaried_jobs": 85,
+      "open_job_count": 169,
+      "raw_median_usd": 177450.0
+    },
+    {
+      "canonical_skill": "MongoDB",
+      "skill_category": "Databases & Storage",
+      "association_pct": -8.45,
+      "ridge_association_pct": -11.16,
+      "log_effect": -0.0883,
+      "n_salaried_jobs": 209,
+      "open_job_count": 388,
+      "raw_median_usd": 183885.0
+    },
+    {
+      "canonical_skill": "LangChain",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -8.4,
+      "ridge_association_pct": -9.81,
+      "log_effect": -0.0877,
+      "n_salaried_jobs": 75,
+      "open_job_count": 167,
+      "raw_median_usd": 210000.0
+    },
+    {
+      "canonical_skill": "JAX",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 8.33,
+      "ridge_association_pct": 11.19,
+      "log_effect": 0.08,
+      "n_salaried_jobs": 91,
+      "open_job_count": 97,
+      "raw_median_usd": 238000.0
+    },
+    {
+      "canonical_skill": "Databricks",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -8.27,
+      "ridge_association_pct": -7.03,
+      "log_effect": -0.0863,
+      "n_salaried_jobs": 232,
+      "open_job_count": 432,
+      "raw_median_usd": 216104.0
+    },
+    {
+      "canonical_skill": "Jenkins / CircleCI",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 8.16,
+      "ridge_association_pct": 13.24,
+      "log_effect": 0.0784,
+      "n_salaried_jobs": 103,
+      "open_job_count": 205,
+      "raw_median_usd": 192410.5
+    },
+    {
+      "canonical_skill": "AWS Kinesis / PubSub",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -7.8,
+      "ridge_association_pct": -14.27,
+      "log_effect": -0.0813,
+      "n_salaried_jobs": 28,
+      "open_job_count": 36,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Dagster",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 7.24,
+      "ridge_association_pct": 16.44,
+      "log_effect": 0.0699,
+      "n_salaried_jobs": 22,
+      "open_job_count": 32,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "SQL",
+      "skill_category": "Languages",
+      "association_pct": -7.24,
+      "ridge_association_pct": -8.06,
+      "log_effect": -0.0751,
+      "n_salaried_jobs": 551,
+      "open_job_count": 956,
+      "raw_median_usd": 201500.0
+    },
+    {
+      "canonical_skill": "Angular",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": -7.15,
+      "ridge_association_pct": -4.7,
+      "log_effect": -0.0742,
+      "n_salaried_jobs": 22,
+      "open_job_count": 53,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "vLLM",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -7.14,
+      "ridge_association_pct": -10.55,
+      "log_effect": -0.0741,
+      "n_salaried_jobs": 24,
+      "open_job_count": 35,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Prompt Engineering",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 6.76,
+      "ridge_association_pct": 9.29,
+      "log_effect": 0.0654,
+      "n_salaried_jobs": 229,
+      "open_job_count": 342,
+      "raw_median_usd": 243750.0
+    },
+    {
+      "canonical_skill": "Kotlin",
+      "skill_category": "Languages",
+      "association_pct": -6.63,
+      "ridge_association_pct": -10.66,
+      "log_effect": -0.0686,
+      "n_salaried_jobs": 246,
+      "open_job_count": 329,
+      "raw_median_usd": 206500.0
+    },
+    {
+      "canonical_skill": "Webpack",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 6.62,
+      "ridge_association_pct": 5.17,
+      "log_effect": 0.0641,
+      "n_salaried_jobs": 22,
+      "open_job_count": 31,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Amazon SQS / SNS",
+      "skill_category": "Backend & APIs",
+      "association_pct": 6.54,
+      "ridge_association_pct": 16.35,
+      "log_effect": 0.0634,
+      "n_salaried_jobs": 31,
+      "open_job_count": 45,
+      "raw_median_usd": 156050.0
+    },
+    {
+      "canonical_skill": "Splunk / ELK Stack",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -6.5,
+      "ridge_association_pct": -4.64,
+      "log_effect": -0.0672,
+      "n_salaried_jobs": 72,
+      "open_job_count": 117,
+      "raw_median_usd": 119251.14
+    },
+    {
+      "canonical_skill": "DynamoDB",
+      "skill_category": "Databases & Storage",
+      "association_pct": -6.44,
+      "ridge_association_pct": -5.18,
+      "log_effect": -0.0666,
+      "n_salaried_jobs": 76,
+      "open_job_count": 118,
+      "raw_median_usd": 172300.5
+    },
+    {
+      "canonical_skill": "R",
+      "skill_category": "Languages",
+      "association_pct": -6.17,
+      "ridge_association_pct": -10.86,
+      "log_effect": -0.0637,
+      "n_salaried_jobs": 39,
+      "open_job_count": 57,
+      "raw_median_usd": 203500.0
+    },
+    {
+      "canonical_skill": "Fivetran",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -6.07,
+      "ridge_association_pct": -6.61,
+      "log_effect": -0.0626,
+      "n_salaried_jobs": 54,
+      "open_job_count": 83,
+      "raw_median_usd": 192500.0
+    },
+    {
+      "canonical_skill": "Generative AI",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -5.96,
+      "ridge_association_pct": -7.38,
+      "log_effect": -0.0614,
+      "n_salaried_jobs": 298,
+      "open_job_count": 489,
+      "raw_median_usd": 222325.0
+    },
+    {
+      "canonical_skill": "PowerShell",
+      "skill_category": "Languages",
+      "association_pct": -5.8,
+      "ridge_association_pct": -8.08,
+      "log_effect": -0.0597,
+      "n_salaried_jobs": 25,
+      "open_job_count": 32,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Apache Spark",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -5.72,
+      "ridge_association_pct": -12.23,
+      "log_effect": -0.059,
+      "n_salaried_jobs": 279,
+      "open_job_count": 484,
+      "raw_median_usd": 214700.0
+    },
+    {
+      "canonical_skill": "Weaviate / Milvus",
+      "skill_category": "Databases & Storage",
+      "association_pct": -5.65,
+      "ridge_association_pct": -18.17,
+      "log_effect": -0.0581,
+      "n_salaried_jobs": 28,
+      "open_job_count": 42,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "dbt",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -5.63,
+      "ridge_association_pct": -8.41,
+      "log_effect": -0.0579,
+      "n_salaried_jobs": 130,
+      "open_job_count": 214,
+      "raw_median_usd": 194850.0
+    },
+    {
+      "canonical_skill": "LLMs",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 5.46,
+      "ridge_association_pct": 6.03,
+      "log_effect": 0.0532,
+      "n_salaried_jobs": 900,
+      "open_job_count": 1342,
+      "raw_median_usd": 237262.5
+    },
+    {
+      "canonical_skill": "Stripe / Billing APIs",
+      "skill_category": "Backend & APIs",
+      "association_pct": -5.35,
+      "ridge_association_pct": -6.18,
+      "log_effect": -0.0549,
+      "n_salaried_jobs": 37,
+      "open_job_count": 70,
+      "raw_median_usd": 197010.0
+    },
+    {
+      "canonical_skill": "TLS / Zero Trust",
+      "skill_category": "Testing & Security",
+      "association_pct": -5.31,
+      "ridge_association_pct": -7.9,
+      "log_effect": -0.0546,
+      "n_salaried_jobs": 171,
+      "open_job_count": 291,
+      "raw_median_usd": 185900.0
+    },
+    {
+      "canonical_skill": "JavaScript",
+      "skill_category": "Languages",
+      "association_pct": -5.13,
+      "ridge_association_pct": -5.69,
+      "log_effect": -0.0527,
+      "n_salaried_jobs": 408,
+      "open_job_count": 693,
+      "raw_median_usd": 185375.0
+    },
+    {
+      "canonical_skill": "GitHub Actions",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 5.11,
+      "ridge_association_pct": 20.37,
+      "log_effect": 0.0498,
+      "n_salaried_jobs": 49,
+      "open_job_count": 104,
+      "raw_median_usd": 216000.0
+    },
+    {
+      "canonical_skill": "Vercel",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 4.97,
+      "ridge_association_pct": 16.68,
+      "log_effect": 0.0485,
+      "n_salaried_jobs": 39,
+      "open_job_count": 53,
+      "raw_median_usd": 245000.0
+    },
+    {
+      "canonical_skill": "Redis",
+      "skill_category": "Databases & Storage",
+      "association_pct": 4.96,
+      "ridge_association_pct": 8.68,
+      "log_effect": 0.0484,
+      "n_salaried_jobs": 134,
+      "open_job_count": 203,
+      "raw_median_usd": 207500.0
+    },
+    {
+      "canonical_skill": "Snowflake",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 4.71,
+      "ridge_association_pct": 5.75,
+      "log_effect": 0.046,
+      "n_salaried_jobs": 283,
+      "open_job_count": 379,
+      "raw_median_usd": 225000.0
+    },
+    {
+      "canonical_skill": "Ruby",
+      "skill_category": "Languages",
+      "association_pct": -4.69,
+      "ridge_association_pct": -3.55,
+      "log_effect": -0.048,
+      "n_salaried_jobs": 132,
+      "open_job_count": 231,
+      "raw_median_usd": 185532.5
+    },
+    {
+      "canonical_skill": "Docker",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -4.61,
+      "ridge_association_pct": -6.02,
+      "log_effect": -0.0472,
+      "n_salaried_jobs": 342,
+      "open_job_count": 655,
+      "raw_median_usd": 195500.0
+    },
+    {
+      "canonical_skill": "AWS Lambda",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -4.56,
+      "ridge_association_pct": -8.8,
+      "log_effect": -0.0467,
+      "n_salaried_jobs": 132,
+      "open_job_count": 183,
+      "raw_median_usd": 166250.0
+    },
+    {
+      "canonical_skill": "Django",
+      "skill_category": "Backend & APIs",
+      "association_pct": -4.56,
+      "ridge_association_pct": -10.91,
+      "log_effect": -0.0466,
+      "n_salaried_jobs": 23,
+      "open_job_count": 35,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "TDD / Automated Testing",
+      "skill_category": "Testing & Security",
+      "association_pct": -4.56,
+      "ridge_association_pct": 0.34,
+      "log_effect": -0.0467,
+      "n_salaried_jobs": 65,
+      "open_job_count": 126,
+      "raw_median_usd": 203000.0
+    },
+    {
+      "canonical_skill": "Grafana",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -4.36,
+      "ridge_association_pct": -9.94,
+      "log_effect": -0.0445,
+      "n_salaried_jobs": 158,
+      "open_job_count": 260,
+      "raw_median_usd": 192492.25
+    },
+    {
+      "canonical_skill": "Android SDK",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": -3.89,
+      "ridge_association_pct": -3.8,
+      "log_effect": -0.0397,
+      "n_salaried_jobs": 33,
+      "open_job_count": 41,
+      "raw_median_usd": 212180.0
+    },
+    {
+      "canonical_skill": "Terraform",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 3.87,
+      "ridge_association_pct": 3.91,
+      "log_effect": 0.038,
+      "n_salaried_jobs": 392,
+      "open_job_count": 658,
+      "raw_median_usd": 210000.0
+    },
+    {
+      "canonical_skill": "GraphQL",
+      "skill_category": "Backend & APIs",
+      "association_pct": -3.85,
+      "ridge_association_pct": -3.55,
+      "log_effect": -0.0392,
+      "n_salaried_jobs": 81,
+      "open_job_count": 153,
+      "raw_median_usd": 195000.0
+    },
+    {
+      "canonical_skill": "PyTorch",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 3.83,
+      "ridge_association_pct": 5.81,
+      "log_effect": 0.0376,
+      "n_salaried_jobs": 203,
+      "open_job_count": 276,
+      "raw_median_usd": 238410.0
+    },
+    {
+      "canonical_skill": "CUDA",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 3.82,
+      "ridge_association_pct": 4.61,
+      "log_effect": 0.0375,
+      "n_salaried_jobs": 74,
+      "open_job_count": 96,
+      "raw_median_usd": 263875.0
+    },
+    {
+      "canonical_skill": "A/B Testing",
+      "skill_category": "Testing & Security",
+      "association_pct": 3.72,
+      "ridge_association_pct": 4.47,
+      "log_effect": 0.0365,
+      "n_salaried_jobs": 427,
+      "open_job_count": 585,
+      "raw_median_usd": 242500.0
+    },
+    {
+      "canonical_skill": "Ruby on Rails",
+      "skill_category": "Backend & APIs",
+      "association_pct": -3.72,
+      "ridge_association_pct": -5.66,
+      "log_effect": -0.0379,
+      "n_salaried_jobs": 91,
+      "open_job_count": 128,
+      "raw_median_usd": 184000.0
+    },
+    {
+      "canonical_skill": "Amazon Redshift",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -3.69,
+      "ridge_association_pct": -11.47,
+      "log_effect": -0.0376,
+      "n_salaried_jobs": 30,
+      "open_job_count": 58,
+      "raw_median_usd": 185900.0
+    },
+    {
+      "canonical_skill": "Great Expectations",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -3.68,
+      "ridge_association_pct": -1.37,
+      "log_effect": -0.0374,
+      "n_salaried_jobs": 143,
+      "open_job_count": 215,
+      "raw_median_usd": 228135.25
+    },
+    {
+      "canonical_skill": "MySQL",
+      "skill_category": "Databases & Storage",
+      "association_pct": -3.45,
+      "ridge_association_pct": -7.88,
+      "log_effect": -0.0351,
+      "n_salaried_jobs": 145,
+      "open_job_count": 239,
+      "raw_median_usd": 195800.0
+    },
+    {
+      "canonical_skill": "Vue.js",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": -3.19,
+      "ridge_association_pct": 0.3,
+      "log_effect": -0.0324,
+      "n_salaried_jobs": 49,
+      "open_job_count": 88,
+      "raw_median_usd": 183000.0
+    },
+    {
+      "canonical_skill": "C",
+      "skill_category": "Languages",
+      "association_pct": 3.18,
+      "ridge_association_pct": 8.06,
+      "log_effect": 0.0313,
+      "n_salaried_jobs": 159,
+      "open_job_count": 274,
+      "raw_median_usd": 207500.0
+    },
+    {
+      "canonical_skill": "Parquet",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 3.14,
+      "ridge_association_pct": 9.74,
+      "log_effect": 0.0309,
+      "n_salaried_jobs": 25,
+      "open_job_count": 47,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Azure",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -3.09,
+      "ridge_association_pct": -6.21,
+      "log_effect": -0.0314,
+      "n_salaried_jobs": 559,
+      "open_job_count": 1004,
+      "raw_median_usd": 202500.0
+    },
+    {
+      "canonical_skill": "Java",
+      "skill_category": "Languages",
+      "association_pct": -3.06,
+      "ridge_association_pct": -2.55,
+      "log_effect": -0.0311,
+      "n_salaried_jobs": 751,
+      "open_job_count": 1214,
+      "raw_median_usd": 185000.0
+    },
+    {
+      "canonical_skill": "Swift",
+      "skill_category": "Languages",
+      "association_pct": -2.96,
+      "ridge_association_pct": -2.25,
+      "log_effect": -0.0301,
+      "n_salaried_jobs": 70,
+      "open_job_count": 101,
+      "raw_median_usd": 210615.0
+    },
+    {
+      "canonical_skill": "Go",
+      "skill_category": "Languages",
+      "association_pct": -2.85,
+      "ridge_association_pct": 0.13,
+      "log_effect": -0.0289,
+      "n_salaried_jobs": 831,
+      "open_job_count": 1298,
+      "raw_median_usd": 202500.0
+    },
+    {
+      "canonical_skill": "OpenAI API",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -2.82,
+      "ridge_association_pct": -0.97,
+      "log_effect": -0.0286,
+      "n_salaried_jobs": 34,
+      "open_job_count": 77,
+      "raw_median_usd": 220000.0
+    },
+    {
+      "canonical_skill": "Hugging Face",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 2.78,
+      "ridge_association_pct": 3.23,
+      "log_effect": 0.0274,
+      "n_salaried_jobs": 51,
+      "open_job_count": 94,
+      "raw_median_usd": 260000.0
+    },
+    {
+      "canonical_skill": "Figma",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 2.73,
+      "ridge_association_pct": 1.47,
+      "log_effect": 0.027,
+      "n_salaried_jobs": 60,
+      "open_job_count": 73,
+      "raw_median_usd": 244062.5
+    },
+    {
+      "canonical_skill": "MLOps",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 2.68,
+      "ridge_association_pct": 9.97,
+      "log_effect": 0.0265,
+      "n_salaried_jobs": 79,
+      "open_job_count": 188,
+      "raw_median_usd": 216104.0
+    },
+    {
+      "canonical_skill": "Apache Cassandra",
+      "skill_category": "Databases & Storage",
+      "association_pct": 2.65,
+      "ridge_association_pct": 19.76,
+      "log_effect": 0.0262,
+      "n_salaried_jobs": 87,
+      "open_job_count": 117,
+      "raw_median_usd": 167500.0
+    },
+    {
+      "canonical_skill": "Kubernetes",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 2.63,
+      "ridge_association_pct": 1.33,
+      "log_effect": 0.026,
+      "n_salaried_jobs": 832,
+      "open_job_count": 1307,
+      "raw_median_usd": 210000.0
+    },
+    {
+      "canonical_skill": "ArgoCD",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 2.55,
+      "ridge_association_pct": 3.38,
+      "log_effect": 0.0252,
+      "n_salaried_jobs": 81,
+      "open_job_count": 147,
+      "raw_median_usd": 225000.0
+    },
+    {
+      "canonical_skill": "TensorFlow",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -2.46,
+      "ridge_association_pct": -7.84,
+      "log_effect": -0.025,
+      "n_salaried_jobs": 109,
+      "open_job_count": 149,
+      "raw_median_usd": 237262.5
+    },
+    {
+      "canonical_skill": "Microservices",
+      "skill_category": "Backend & APIs",
+      "association_pct": 2.36,
+      "ridge_association_pct": 1.91,
+      "log_effect": 0.0233,
+      "n_salaried_jobs": 1189,
+      "open_job_count": 1747,
+      "raw_median_usd": 220000.0
+    },
+    {
+      "canonical_skill": "Python",
+      "skill_category": "Languages",
+      "association_pct": 2.34,
+      "ridge_association_pct": 1.6,
+      "log_effect": 0.0231,
+      "n_salaried_jobs": 1708,
+      "open_job_count": 2660,
+      "raw_median_usd": 213025.0
+    },
+    {
+      "canonical_skill": "REST APIs",
+      "skill_category": "Backend & APIs",
+      "association_pct": -2.31,
+      "ridge_association_pct": -1.77,
+      "log_effect": -0.0234,
+      "n_salaried_jobs": 115,
+      "open_job_count": 248,
+      "raw_median_usd": 190800.0
+    },
+    {
+      "canonical_skill": "C#",
+      "skill_category": "Languages",
+      "association_pct": -2.2,
+      "ridge_association_pct": -10.44,
+      "log_effect": -0.0222,
+      "n_salaried_jobs": 38,
+      "open_job_count": 88,
+      "raw_median_usd": 183033.0
+    },
+    {
+      "canonical_skill": "Trino",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 2.12,
+      "ridge_association_pct": 11.44,
+      "log_effect": 0.021,
+      "n_salaried_jobs": 24,
+      "open_job_count": 54,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Apache Kafka",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 2.03,
+      "ridge_association_pct": 3.73,
+      "log_effect": 0.0201,
+      "n_salaried_jobs": 233,
+      "open_job_count": 364,
+      "raw_median_usd": 201500.0
+    },
+    {
+      "canonical_skill": "OAuth / OIDC",
+      "skill_category": "Testing & Security",
+      "association_pct": 2.02,
+      "ridge_association_pct": 4.09,
+      "log_effect": 0.02,
+      "n_salaried_jobs": 164,
+      "open_job_count": 260,
+      "raw_median_usd": 198350.0
+    },
+    {
+      "canonical_skill": "PostgreSQL",
+      "skill_category": "Databases & Storage",
+      "association_pct": -1.87,
+      "ridge_association_pct": -0.41,
+      "log_effect": -0.0189,
+      "n_salaried_jobs": 308,
+      "open_job_count": 547,
+      "raw_median_usd": 195000.0
+    },
+    {
+      "canonical_skill": "C++",
+      "skill_category": "Languages",
+      "association_pct": -1.86,
+      "ridge_association_pct": -3.24,
+      "log_effect": -0.0188,
+      "n_salaried_jobs": 611,
+      "open_job_count": 862,
+      "raw_median_usd": 203500.0
+    },
+    {
+      "canonical_skill": "Datadog",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -1.86,
+      "ridge_association_pct": -3.81,
+      "log_effect": -0.0187,
+      "n_salaried_jobs": 124,
+      "open_job_count": 154,
+      "raw_median_usd": 192410.62
+    },
+    {
+      "canonical_skill": "Computer Vision",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -1.84,
+      "ridge_association_pct": 1.35,
+      "log_effect": -0.0185,
+      "n_salaried_jobs": 58,
+      "open_job_count": 63,
+      "raw_median_usd": 238000.0
+    },
+    {
+      "canonical_skill": "ClickHouse",
+      "skill_category": "Databases & Storage",
+      "association_pct": -1.76,
+      "ridge_association_pct": -5.51,
+      "log_effect": -0.0177,
+      "n_salaried_jobs": 127,
+      "open_job_count": 200,
+      "raw_median_usd": 196000.0
+    },
+    {
+      "canonical_skill": "Bootstrap",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 1.66,
+      "ridge_association_pct": 16.37,
+      "log_effect": 0.0164,
+      "n_salaried_jobs": 44,
+      "open_job_count": 58,
+      "raw_median_usd": 216104.0
+    },
+    {
+      "canonical_skill": "Accessibility (a11y)",
+      "skill_category": "Practices & Tooling",
+      "association_pct": -1.57,
+      "ridge_association_pct": -3.05,
+      "log_effect": -0.0158,
+      "n_salaried_jobs": 91,
+      "open_job_count": 179,
+      "raw_median_usd": 208500.0
+    },
+    {
+      "canonical_skill": "React Native",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": -1.57,
+      "ridge_association_pct": -5.76,
+      "log_effect": -0.0158,
+      "n_salaried_jobs": 59,
+      "open_job_count": 78,
+      "raw_median_usd": 202482.5
+    },
+    {
+      "canonical_skill": "NLP",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 1.48,
+      "ridge_association_pct": 2.37,
+      "log_effect": 0.0147,
+      "n_salaried_jobs": 63,
+      "open_job_count": 104,
+      "raw_median_usd": 237000.0
+    },
+    {
+      "canonical_skill": "Pulumi / CDK",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -1.42,
+      "ridge_association_pct": -3.62,
+      "log_effect": -0.0143,
+      "n_salaried_jobs": 67,
+      "open_job_count": 115,
+      "raw_median_usd": 202482.5
+    },
+    {
+      "canonical_skill": "Nginx",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -1.34,
+      "ridge_association_pct": -0.35,
+      "log_effect": -0.0135,
+      "n_salaried_jobs": 51,
+      "open_job_count": 69,
+      "raw_median_usd": 195500.0
+    },
+    {
+      "canonical_skill": "iOS / SwiftUI",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 1.28,
+      "ridge_association_pct": 4.24,
+      "log_effect": 0.0128,
+      "n_salaried_jobs": 29,
+      "open_job_count": 39,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "AWS",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 1.24,
+      "ridge_association_pct": -0.47,
+      "log_effect": 0.0123,
+      "n_salaried_jobs": 1022,
+      "open_job_count": 1697,
+      "raw_median_usd": 206500.0
+    },
+    {
+      "canonical_skill": "gRPC",
+      "skill_category": "Backend & APIs",
+      "association_pct": -1.24,
+      "ridge_association_pct": -3.11,
+      "log_effect": -0.0125,
+      "n_salaried_jobs": 98,
+      "open_job_count": 153,
+      "raw_median_usd": 199766.25
+    },
+    {
+      "canonical_skill": "ETL/ELT",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 1.19,
+      "ridge_association_pct": 3.59,
+      "log_effect": 0.0119,
+      "n_salaried_jobs": 584,
+      "open_job_count": 866,
+      "raw_median_usd": 216104.0
+    },
+    {
+      "canonical_skill": "BigQuery",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 1.11,
+      "ridge_association_pct": -1.11,
+      "log_effect": 0.0111,
+      "n_salaried_jobs": 87,
+      "open_job_count": 139,
+      "raw_median_usd": 216104.0
+    },
+    {
+      "canonical_skill": "React",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": -1.06,
+      "ridge_association_pct": -1.94,
+      "log_effect": -0.0106,
+      "n_salaried_jobs": 511,
+      "open_job_count": 725,
+      "raw_median_usd": 195000.0
+    },
+    {
+      "canonical_skill": "Istio",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 1.05,
+      "ridge_association_pct": 2.21,
+      "log_effect": 0.0104,
+      "n_salaried_jobs": 39,
+      "open_job_count": 66,
+      "raw_median_usd": 239400.0
+    },
+    {
+      "canonical_skill": "System Design",
+      "skill_category": "Practices & Tooling",
+      "association_pct": -0.89,
+      "ridge_association_pct": -1.09,
+      "log_effect": -0.009,
+      "n_salaried_jobs": 733,
+      "open_job_count": 1060,
+      "raw_median_usd": 223000.0
+    },
+    {
+      "canonical_skill": "WebSockets",
+      "skill_category": "Backend & APIs",
+      "association_pct": 0.87,
+      "ridge_association_pct": 8.81,
+      "log_effect": 0.0086,
+      "n_salaried_jobs": 22,
+      "open_job_count": 38,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Node.js",
+      "skill_category": "Backend & APIs",
+      "association_pct": -0.86,
+      "ridge_association_pct": -1.15,
+      "log_effect": -0.0086,
+      "n_salaried_jobs": 95,
+      "open_job_count": 163,
+      "raw_median_usd": 196000.0
+    },
+    {
+      "canonical_skill": "Apache Airflow",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -0.79,
+      "ridge_association_pct": -4.27,
+      "log_effect": -0.0079,
+      "n_salaried_jobs": 122,
+      "open_job_count": 192,
+      "raw_median_usd": 214375.0
+    },
+    {
+      "canonical_skill": "AppSec / IAM",
+      "skill_category": "Testing & Security",
+      "association_pct": 0.79,
+      "ridge_association_pct": -0.85,
+      "log_effect": 0.0078,
+      "n_salaried_jobs": 285,
+      "open_job_count": 434,
+      "raw_median_usd": 203500.0
+    },
+    {
+      "canonical_skill": "FastAPI",
+      "skill_category": "Backend & APIs",
+      "association_pct": -0.77,
+      "ridge_association_pct": 2.87,
+      "log_effect": -0.0078,
+      "n_salaried_jobs": 28,
+      "open_job_count": 62,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "GCP",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -0.77,
+      "ridge_association_pct": 4.75,
+      "log_effect": -0.0077,
+      "n_salaried_jobs": 653,
+      "open_job_count": 1142,
+      "raw_median_usd": 212000.0
+    },
+    {
+      "canonical_skill": "Fine-tuning",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -0.63,
+      "ridge_association_pct": -0.9,
+      "log_effect": -0.0064,
+      "n_salaried_jobs": 157,
+      "open_job_count": 240,
+      "raw_median_usd": 245000.0
+    },
+    {
+      "canonical_skill": "Model Context Protocol (MCP)",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -0.57,
+      "ridge_association_pct": -4.0,
+      "log_effect": -0.0057,
+      "n_salaried_jobs": 49,
+      "open_job_count": 81,
+      "raw_median_usd": 207000.0
+    },
+    {
+      "canonical_skill": "Redux",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 0.55,
+      "ridge_association_pct": 45.75,
+      "log_effect": 0.0055,
+      "n_salaried_jobs": 35,
+      "open_job_count": 53,
+      "raw_median_usd": 150000.0
+    },
+    {
+      "canonical_skill": "Observability / SRE",
+      "skill_category": "Practices & Tooling",
+      "association_pct": 0.52,
+      "ridge_association_pct": 0.67,
+      "log_effect": 0.0052,
+      "n_salaried_jobs": 1245,
+      "open_job_count": 1730,
+      "raw_median_usd": 210038.5
+    },
+    {
+      "canonical_skill": "RabbitMQ",
+      "skill_category": "Backend & APIs",
+      "association_pct": -0.5,
+      "ridge_association_pct": -6.69,
+      "log_effect": -0.0051,
+      "n_salaried_jobs": 30,
+      "open_job_count": 65,
+      "raw_median_usd": 184000.0
+    },
+    {
+      "canonical_skill": "Linux",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -0.39,
+      "ridge_association_pct": -2.56,
+      "log_effect": -0.004,
+      "n_salaried_jobs": 261,
+      "open_job_count": 566,
+      "raw_median_usd": 206500.0
+    },
+    {
+      "canonical_skill": "TypeScript",
+      "skill_category": "Languages",
+      "association_pct": 0.36,
+      "ridge_association_pct": 0.18,
+      "log_effect": 0.0036,
+      "n_salaried_jobs": 673,
+      "open_job_count": 945,
+      "raw_median_usd": 202500.0
+    },
+    {
+      "canonical_skill": "Amazon Bedrock",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 0.35,
+      "ridge_association_pct": 7.13,
+      "log_effect": 0.0035,
+      "n_salaried_jobs": 26,
+      "open_job_count": 39,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "OpenTelemetry",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 0.35,
+      "ridge_association_pct": -1.84,
+      "log_effect": 0.0035,
+      "n_salaried_jobs": 76,
+      "open_job_count": 119,
+      "raw_median_usd": 197786.0
+    },
+    {
+      "canonical_skill": "Apache Iceberg",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -0.34,
+      "ridge_association_pct": -5.05,
+      "log_effect": -0.0034,
+      "n_salaried_jobs": 79,
+      "open_job_count": 115,
+      "raw_median_usd": 215500.0
+    },
+    {
+      "canonical_skill": "Delta Lake",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -0.31,
+      "ridge_association_pct": 5.3,
+      "log_effect": -0.0031,
+      "n_salaried_jobs": 34,
+      "open_job_count": 64,
+      "raw_median_usd": 196450.0
+    },
+    {
+      "canonical_skill": "Scala",
+      "skill_category": "Languages",
+      "association_pct": 0.31,
+      "ridge_association_pct": 0.98,
+      "log_effect": 0.0031,
+      "n_salaried_jobs": 138,
+      "open_job_count": 248,
+      "raw_median_usd": 216104.0
+    },
+    {
+      "canonical_skill": "Helm",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -0.23,
+      "ridge_association_pct": -6.94,
+      "log_effect": -0.0023,
+      "n_salaried_jobs": 70,
+      "open_job_count": 121,
+      "raw_median_usd": 196162.95
+    },
+    {
+      "canonical_skill": "Tailwind CSS",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": -0.22,
+      "ridge_association_pct": 2.37,
+      "log_effect": -0.0022,
+      "n_salaried_jobs": 25,
+      "open_job_count": 47,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "CI/CD",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 0.14,
+      "ridge_association_pct": 0.73,
+      "log_effect": 0.0014,
+      "n_salaried_jobs": 580,
+      "open_job_count": 1024,
+      "raw_median_usd": 202491.25
+    },
+    {
+      "canonical_skill": "Prometheus",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 0.12,
+      "ridge_association_pct": 5.62,
+      "log_effect": 0.0012,
+      "n_salaried_jobs": 119,
+      "open_job_count": 212,
+      "raw_median_usd": 192500.0
+    },
+    {
+      "canonical_skill": "HTML/CSS",
+      "skill_category": "Languages",
+      "association_pct": 0.09,
+      "ridge_association_pct": 3.12,
+      "log_effect": 0.0009,
+      "n_salaried_jobs": 82,
+      "open_job_count": 123,
+      "raw_median_usd": 210000.0
+    },
+    {
+      "canonical_skill": "AI Agents",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -0.07,
+      "ridge_association_pct": -0.51,
+      "log_effect": -0.0007,
+      "n_salaried_jobs": 1240,
+      "open_job_count": 1778,
+      "raw_median_usd": 225625.0
+    },
+    {
+      "canonical_skill": "RAG",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -0.05,
+      "ridge_association_pct": -3.38,
+      "log_effect": -0.0005,
+      "n_salaried_jobs": 143,
+      "open_job_count": 285,
+      "raw_median_usd": 213750.0
+    },
+    {
+      "canonical_skill": "Event-Driven Architecture",
+      "skill_category": "Practices & Tooling",
+      "association_pct": 0.0,
+      "ridge_association_pct": 1.79,
+      "log_effect": 0.0,
+      "n_salaried_jobs": 20,
+      "open_job_count": 33,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Next.js",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 0.0,
+      "ridge_association_pct": -0.25,
+      "log_effect": 0.0,
+      "n_salaried_jobs": 53,
+      "open_job_count": 89,
+      "raw_median_usd": 215000.0
+    },
+    {
+      "canonical_skill": "Pandas",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 0.0,
+      "ridge_association_pct": -5.26,
+      "log_effect": 0.0,
+      "n_salaried_jobs": 27,
+      "open_job_count": 77,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Prefect",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 0.0,
+      "ridge_association_pct": 14.07,
+      "log_effect": 0.0,
+      "n_salaried_jobs": 21,
+      "open_job_count": 29,
+      "raw_median_usd": null
+    }
+  ],
+  "top_positive_skills": [
+    {
+      "canonical_skill": "Reinforcement Learning",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 17.63,
+      "ridge_association_pct": 21.56,
+      "log_effect": 0.1624,
+      "n_salaried_jobs": 214,
+      "open_job_count": 266,
+      "raw_median_usd": 280500.0
+    },
+    {
+      "canonical_skill": "Apache Flink",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 13.79,
+      "ridge_association_pct": 20.25,
+      "log_effect": 0.1292,
+      "n_salaried_jobs": 77,
+      "open_job_count": 105,
+      "raw_median_usd": 239400.0
+    },
+    {
+      "canonical_skill": "PostHog / Mixpanel",
+      "skill_category": "Backend & APIs",
+      "association_pct": 13.27,
+      "ridge_association_pct": 22.2,
+      "log_effect": 0.1246,
+      "n_salaried_jobs": 79,
+      "open_job_count": 103,
+      "raw_median_usd": 250200.0
+    },
+    {
+      "canonical_skill": "Rust",
+      "skill_category": "Languages",
+      "association_pct": 11.88,
+      "ridge_association_pct": 17.49,
+      "log_effect": 0.1123,
+      "n_salaried_jobs": 257,
+      "open_job_count": 376,
+      "raw_median_usd": 245000.0
+    },
+    {
+      "canonical_skill": "scikit-learn",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 10.63,
+      "ridge_association_pct": 22.78,
+      "log_effect": 0.101,
+      "n_salaried_jobs": 21,
+      "open_job_count": 63,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "JAX",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 8.33,
+      "ridge_association_pct": 11.19,
+      "log_effect": 0.08,
+      "n_salaried_jobs": 91,
+      "open_job_count": 97,
+      "raw_median_usd": 238000.0
+    },
+    {
+      "canonical_skill": "Jenkins / CircleCI",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 8.16,
+      "ridge_association_pct": 13.24,
+      "log_effect": 0.0784,
+      "n_salaried_jobs": 103,
+      "open_job_count": 205,
+      "raw_median_usd": 192410.5
+    },
+    {
+      "canonical_skill": "Dagster",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 7.24,
+      "ridge_association_pct": 16.44,
+      "log_effect": 0.0699,
+      "n_salaried_jobs": 22,
+      "open_job_count": 32,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Prompt Engineering",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 6.76,
+      "ridge_association_pct": 9.29,
+      "log_effect": 0.0654,
+      "n_salaried_jobs": 229,
+      "open_job_count": 342,
+      "raw_median_usd": 243750.0
+    },
+    {
+      "canonical_skill": "Webpack",
+      "skill_category": "Frontend & Mobile",
+      "association_pct": 6.62,
+      "ridge_association_pct": 5.17,
+      "log_effect": 0.0641,
+      "n_salaried_jobs": 22,
+      "open_job_count": 31,
+      "raw_median_usd": null
+    },
+    {
+      "canonical_skill": "Amazon SQS / SNS",
+      "skill_category": "Backend & APIs",
+      "association_pct": 6.54,
+      "ridge_association_pct": 16.35,
+      "log_effect": 0.0634,
+      "n_salaried_jobs": 31,
+      "open_job_count": 45,
+      "raw_median_usd": 156050.0
+    },
+    {
+      "canonical_skill": "LLMs",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 5.46,
+      "ridge_association_pct": 6.03,
+      "log_effect": 0.0532,
+      "n_salaried_jobs": 900,
+      "open_job_count": 1342,
+      "raw_median_usd": 237262.5
+    },
+    {
+      "canonical_skill": "GitHub Actions",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 5.11,
+      "ridge_association_pct": 20.37,
+      "log_effect": 0.0498,
+      "n_salaried_jobs": 49,
+      "open_job_count": 104,
+      "raw_median_usd": 216000.0
+    },
+    {
+      "canonical_skill": "Vercel",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 4.97,
+      "ridge_association_pct": 16.68,
+      "log_effect": 0.0485,
+      "n_salaried_jobs": 39,
+      "open_job_count": 53,
+      "raw_median_usd": 245000.0
+    },
+    {
+      "canonical_skill": "Redis",
+      "skill_category": "Databases & Storage",
+      "association_pct": 4.96,
+      "ridge_association_pct": 8.68,
+      "log_effect": 0.0484,
+      "n_salaried_jobs": 134,
+      "open_job_count": 203,
+      "raw_median_usd": 207500.0
+    },
+    {
+      "canonical_skill": "Snowflake",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": 4.71,
+      "ridge_association_pct": 5.75,
+      "log_effect": 0.046,
+      "n_salaried_jobs": 283,
+      "open_job_count": 379,
+      "raw_median_usd": 225000.0
+    },
+    {
+      "canonical_skill": "Terraform",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": 3.87,
+      "ridge_association_pct": 3.91,
+      "log_effect": 0.038,
+      "n_salaried_jobs": 392,
+      "open_job_count": 658,
+      "raw_median_usd": 210000.0
+    },
+    {
+      "canonical_skill": "PyTorch",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 3.83,
+      "ridge_association_pct": 5.81,
+      "log_effect": 0.0376,
+      "n_salaried_jobs": 203,
+      "open_job_count": 276,
+      "raw_median_usd": 238410.0
+    },
+    {
+      "canonical_skill": "CUDA",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": 3.82,
+      "ridge_association_pct": 4.61,
+      "log_effect": 0.0375,
+      "n_salaried_jobs": 74,
+      "open_job_count": 96,
+      "raw_median_usd": 263875.0
+    },
+    {
+      "canonical_skill": "A/B Testing",
+      "skill_category": "Testing & Security",
+      "association_pct": 3.72,
+      "ridge_association_pct": 4.47,
+      "log_effect": 0.0365,
+      "n_salaried_jobs": 427,
+      "open_job_count": 585,
+      "raw_median_usd": 242500.0
+    }
+  ],
+  "top_negative_skills": [
+    {
+      "canonical_skill": "Elasticsearch",
+      "skill_category": "Databases & Storage",
+      "association_pct": -31.73,
+      "ridge_association_pct": -34.24,
+      "log_effect": -0.3817,
+      "n_salaried_jobs": 229,
+      "open_job_count": 313,
+      "raw_median_usd": 122234.27
+    },
+    {
+      "canonical_skill": "Internet of Things",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -17.93,
+      "ridge_association_pct": -22.52,
+      "log_effect": -0.1976,
+      "n_salaried_jobs": 45,
+      "open_job_count": 53,
+      "raw_median_usd": 207350.0
+    },
+    {
+      "canonical_skill": "Playwright",
+      "skill_category": "Testing & Security",
+      "association_pct": -16.73,
+      "ridge_association_pct": -27.26,
+      "log_effect": -0.183,
+      "n_salaried_jobs": 30,
+      "open_job_count": 44,
+      "raw_median_usd": 112500.0
+    },
+    {
+      "canonical_skill": "Agile / Scrum",
+      "skill_category": "Practices & Tooling",
+      "association_pct": -14.42,
+      "ridge_association_pct": -12.91,
+      "log_effect": -0.1557,
+      "n_salaried_jobs": 199,
+      "open_job_count": 477,
+      "raw_median_usd": 182750.0
+    },
+    {
+      "canonical_skill": "Keycloak / Auth0",
+      "skill_category": "Backend & APIs",
+      "association_pct": -13.76,
+      "ridge_association_pct": -14.35,
+      "log_effect": -0.148,
+      "n_salaried_jobs": 149,
+      "open_job_count": 232,
+      "raw_median_usd": 167400.0
+    },
+    {
+      "canonical_skill": "Looker",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -13.44,
+      "ridge_association_pct": -15.72,
+      "log_effect": -0.1443,
+      "n_salaried_jobs": 48,
+      "open_job_count": 68,
+      "raw_median_usd": 178075.0
+    },
+    {
+      "canonical_skill": "Cloudflare",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -13.14,
+      "ridge_association_pct": -10.52,
+      "log_effect": -0.1408,
+      "n_salaried_jobs": 118,
+      "open_job_count": 212,
+      "raw_median_usd": 210750.0
+    },
+    {
+      "canonical_skill": "Git",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -12.16,
+      "ridge_association_pct": -16.01,
+      "log_effect": -0.1296,
+      "n_salaried_jobs": 401,
+      "open_job_count": 744,
+      "raw_median_usd": 167500.0
+    },
+    {
+      "canonical_skill": "Jira",
+      "skill_category": "Practices & Tooling",
+      "association_pct": -11.63,
+      "ridge_association_pct": -14.2,
+      "log_effect": -0.1237,
+      "n_salaried_jobs": 70,
+      "open_job_count": 144,
+      "raw_median_usd": 202000.0
+    },
+    {
+      "canonical_skill": "Tableau",
+      "skill_category": "Data Engineering & Analytics",
+      "association_pct": -10.73,
+      "ridge_association_pct": -16.91,
+      "log_effect": -0.1135,
+      "n_salaried_jobs": 33,
+      "open_job_count": 75,
+      "raw_median_usd": 153300.0
+    },
+    {
+      "canonical_skill": "MLflow",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -10.65,
+      "ridge_association_pct": -11.72,
+      "log_effect": -0.1126,
+      "n_salaried_jobs": 39,
+      "open_job_count": 75,
+      "raw_median_usd": 184000.0
+    },
+    {
+      "canonical_skill": "Ansible",
+      "skill_category": "Cloud & DevOps",
+      "association_pct": -9.48,
+      "ridge_association_pct": -12.97,
+      "log_effect": -0.0996,
+      "n_salaried_jobs": 62,
+      "open_job_count": 143,
+      "raw_median_usd": 177760.5
+    },
+    {
+      "canonical_skill": "Bash",
+      "skill_category": "Languages",
+      "association_pct": -9.16,
+      "ridge_association_pct": -5.31,
+      "log_effect": -0.0961,
+      "n_salaried_jobs": 85,
+      "open_job_count": 169,
+      "raw_median_usd": 177450.0
+    },
+    {
+      "canonical_skill": "MongoDB",
+      "skill_category": "Databases & Storage",
+      "association_pct": -8.45,
+      "ridge_association_pct": -11.16,
+      "log_effect": -0.0883,
+      "n_salaried_jobs": 209,
+      "open_job_count": 388,
+      "raw_median_usd": 183885.0
+    },
+    {
+      "canonical_skill": "LangChain",
+      "skill_category": "AI / ML & LLM",
+      "association_pct": -8.4,
+      "ridge_association_pct": -9.81,
+      "log_effect": -0.0877,
+      "n_salaried_jobs": 75,
+      "open_job_count": 167,
+      "raw_median_usd": 210000.0
+    }
+  ],
+  "segment_baselines": {
+    "role_family": [
+      {
+        "segment": "SWE / Full-Stack",
+        "n_salaries": 2374,
+        "median_usd": 213000.0
+      },
+      {
+        "segment": "AI / ML",
+        "n_salaries": 958,
+        "median_usd": 238000.0
+      },
+      {
+        "segment": "Data / Cloud",
+        "n_salaries": 480,
+        "median_usd": 205850.0
+      }
+    ],
+    "seniority": [
+      {
+        "segment": "unknown",
+        "n_salaries": 1111,
+        "median_usd": 218000.0
+      },
+      {
+        "segment": "Staff+",
+        "n_salaries": 1012,
+        "median_usd": 260225.0
+      },
+      {
+        "segment": "Senior",
+        "n_salaries": 1000,
+        "median_usd": 194090.0
+      },
+      {
+        "segment": "Lead/Manager",
+        "n_salaries": 462,
+        "median_usd": 253750.0
+      },
+      {
+        "segment": "Intern",
+        "n_salaries": 115,
+        "median_usd": 126000.0
+      },
+      {
+        "segment": "Mid / SDE-2",
+        "n_salaries": 69,
+        "median_usd": 156325.0
+      },
+      {
+        "segment": "Junior / SDE-1",
+        "n_salaries": 43,
+        "median_usd": 143000.0
+      }
+    ],
+    "region": [
+      {
+        "segment": "Global",
+        "n_salaries": 3797,
+        "median_usd": 217550.0
+      },
+      {
+        "segment": "India",
+        "n_salaries": 15,
+        "median_usd": null
+      }
+    ],
+    "work_mode": [
+      {
+        "segment": "onsite",
+        "n_salaries": 2349,
+        "median_usd": 216000.0
+      },
+      {
+        "segment": "remote",
+        "n_salaries": 1369,
+        "median_usd": 225000.0
+      },
+      {
+        "segment": "hybrid",
+        "n_salaries": 94,
+        "median_usd": 203000.0
+      }
+    ]
+  }
+}

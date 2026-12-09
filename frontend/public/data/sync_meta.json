@@ -3,7 +3,7 @@
   "ingested_at": "2026-12-09T10:10:16.948429+00:00",
   "history_start_date": "2026-12-09",
   "total_bronze_rows": 17267,
-  "total_open_target_jobs": 6017,
+  "total_open_target_jobs": 5775,
   "fx": {
     "source": "frankfurter",
     "date": "2026-12-08",

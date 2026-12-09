@@ -134,6 +134,7 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
             run_date="2026-12-09",
             sources=("greenhouse", "ashby"),
             client=client,
+            run_ml_stage=False,
         )
 
         hist_1 = _read_history(hist_parquet)
@@ -144,9 +145,7 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
         assert len(hist_1) == 3
         assert len(desc_1) == 3
         # Phase 2.9: first_seen_at uses earlier source_posted_at (2026-12-08)
-        assert all(
-            row[2] == "2026-12-08" and row[3] == "2026-12-09" and row[4] for row in hist_1
-        )
+        assert all(row[2] == "2026-12-08" and row[3] == "2026-12-09" and row[4] for row in hist_1)
 
         # Day 1 - Run 2 (must produce identical state & mart output)
         run_all(
@@ -156,6 +155,7 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
             run_date="2026-12-09",
             sources=("greenhouse", "ashby"),
             client=client,
+            run_ml_stage=False,
         )
         assert _read_history(hist_parquet) == hist_1
         assert _read_descriptions(desc_parquet) == desc_1
@@ -186,6 +186,7 @@ def test_run_all_idempotent_same_day_and_advances_next_day(tmp_path: Path) -> No
             run_date="2026-12-10",
             sources=("greenhouse", "ashby"),
             client=client,
+            run_ml_stage=False,
         )
 
         hist_day2 = {(r[0], r[1]): (r[2], r[3], r[4]) for r in _read_history(hist_parquet)}

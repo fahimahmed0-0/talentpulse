@@ -27,6 +27,12 @@ STATE_FILES = (
     "daily_totals.parquet",
 )
 
+ARTIFACT_FILES = (
+    "salary_model.joblib",
+    "job_embeddings.parquet",
+    "rag_snippets.parquet",
+)
+
 _JOB_HISTORY_COLUMNS: list[tuple[str, str]] = [
     ("source", "VARCHAR"),
     ("source_job_id", "VARCHAR"),
@@ -199,9 +205,7 @@ def push_state(
         if not (next_dir / filename).exists():
             raise FileNotFoundError(f"Expected updated state file missing: {next_dir / filename}")
 
-    files_to_push = [
-        filename for filename in STATE_FILES if (next_dir / filename).exists()
-    ]
+    files_to_push = [filename for filename in STATE_FILES if (next_dir / filename).exists()]
 
     if _has_hf_credentials(cfg):
         api = hf_api or HfApi(token=cfg.HF_TOKEN)
@@ -222,3 +226,66 @@ def push_state(
         shutil.copy2(next_dir / filename, prev_dir / filename)
     logger.info("Copied local state next/ -> prev/ (%s)", prev_dir)
     return prev_dir
+
+
+def pull_artifacts(
+    settings: Settings | None = None,
+    *,
+    hf_api: Any | None = None,
+) -> Path:
+    """Download private ML artifacts (model bundle, embeddings, snippets) from HF Dataset."""
+    cfg = settings or get_settings()
+    artifacts_dir = cfg.artifacts_dir
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+
+    if not _has_hf_credentials(cfg):
+        logger.info("HF_TOKEN/HF_STATE_REPO unset; using local artifacts at %s", artifacts_dir)
+        return artifacts_dir
+
+    api = hf_api or HfApi(token=cfg.HF_TOKEN)
+    for filename in ARTIFACT_FILES:
+        try:
+            downloaded = api.hf_hub_download(
+                repo_id=cfg.HF_STATE_REPO,
+                repo_type="dataset",
+                filename=f"artifacts/{filename}",
+                token=cfg.HF_TOKEN,
+            )
+            shutil.copy2(downloaded, artifacts_dir / filename)
+            logger.info("Downloaded artifacts/%s from HF repo", filename)
+        except (EntryNotFoundError, RepositoryNotFoundError, FileNotFoundError):
+            logger.info("No remote artifacts/%s yet", filename)
+
+    return artifacts_dir
+
+
+def push_artifacts(
+    settings: Settings | None = None,
+    *,
+    hf_api: Any | None = None,
+) -> Path:
+    """Upload updated private ML artifacts to HF Dataset when credentials are configured."""
+    cfg = settings or get_settings()
+    artifacts_dir = cfg.artifacts_dir
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+
+    if not _has_hf_credentials(cfg):
+        logger.info("HF_TOKEN/HF_STATE_REPO unset; kept ML artifacts locally at %s", artifacts_dir)
+        return artifacts_dir
+
+    api = hf_api or HfApi(token=cfg.HF_TOKEN)
+    for filename in ARTIFACT_FILES:
+        local_path = artifacts_dir / filename
+        if not local_path.exists():
+            continue
+        api.upload_file(
+            path_or_fileobj=str(local_path.resolve()),
+            path_in_repo=f"artifacts/{filename}",
+            repo_id=cfg.HF_STATE_REPO,
+            repo_type="dataset",
+            token=cfg.HF_TOKEN,
+            commit_message=f"chore: update artifacts/{filename}",
+        )
+        logger.info("Uploaded artifacts/%s to %s", filename, cfg.HF_STATE_REPO)
+
+    return artifacts_dir
