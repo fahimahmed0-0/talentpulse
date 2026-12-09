@@ -6,18 +6,12 @@ import { useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
 import {
   ArrowRight,
-  Briefcase,
-  Building2,
-  CalendarClock,
   Database,
-  DollarSign,
-  Globe2,
   Loader2,
 } from "lucide-react";
 
 import { EChartBox } from "@/components/charts/EChartBox";
 import { useGlobalFilters } from "@/components/layout/FilterContext";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -55,10 +49,16 @@ interface MarketPulseDashboardProps {
   skillDemand: SkillDemandPayload;
 }
 
-const ROLE_COLORS: Record<RoleFamily, string> = {
-  "SWE / Full-Stack": "#38bdf8",
-  "AI / ML": "#34d399",
-  "Data / Cloud": "#a78bfa",
+const ROLE_COLORS_LIGHT: Record<RoleFamily, string> = {
+  "SWE / Full-Stack": "#1D4ED8",
+  "AI / ML": "#0F766E",
+  "Data / Cloud": "#6366F1",
+};
+
+const ROLE_COLORS_DARK: Record<RoleFamily, string> = {
+  "SWE / Full-Stack": "#60A5FA",
+  "AI / ML": "#2DD4BF",
+  "Data / Cloud": "#818CF8",
 };
 
 export function MarketPulseDashboard({
@@ -71,9 +71,10 @@ export function MarketPulseDashboard({
 
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
   const minSegmentN = pulse.min_segment_n ?? 30;
-  const axisColor = theme === "dark" ? "#94a3b8" : "#475569";
-  const splitColor = theme === "dark" ? "#1e293b" : "#e2e8f0";
-  const labelColor = theme === "dark" ? "#e2e8f0" : "#0f172a";
+  const axisColor = theme === "dark" ? "#949BA8" : "#5C6270";
+  const splitColor = theme === "dark" ? "#262932" : "#E5E3DC";
+  const labelColor = theme === "dark" ? "#F1F3F5" : "#14171F";
+  const roleColors = theme === "dark" ? ROLE_COLORS_DARK : ROLE_COLORS_LIGHT;
 
   const filteredSeries = useMemo(() => {
     return pulse.daily_series.filter((point) => {
@@ -144,8 +145,8 @@ export function MarketPulseDashboard({
       stack: "total",
       smooth: true,
       barMaxWidth: 44,
-      itemStyle: { color: ROLE_COLORS[rf], borderRadius: dates.length === 1 ? [4, 4, 0, 0] : 0 },
-      areaStyle: dates.length > 1 ? { opacity: 0.18 } : undefined,
+      itemStyle: { color: roleColors[rf], borderRadius: dates.length === 1 ? [3, 3, 0, 0] : 0 },
+      areaStyle: dates.length > 1 ? { opacity: 0.14 } : undefined,
       data: dates.map((d) =>
         filteredSeries
           .filter((p) => p.metric_date === d && p.role_family === rf)
@@ -171,7 +172,7 @@ export function MarketPulseDashboard({
       },
       series,
     };
-  }, [axisColor, filteredSeries, role, splitColor]);
+  }, [axisColor, filteredSeries, role, roleColors, splitColor]);
 
   const breakdownOption: EChartsOption = useMemo(() => {
     const latestPoints = filteredSeries.filter((point) => point.metric_date === pulse.run_date);
@@ -198,7 +199,7 @@ export function MarketPulseDashboard({
           name: "Global",
           type: "bar",
           stack: "region",
-          itemStyle: { color: "#38bdf8" },
+          itemStyle: { color: theme === "dark" ? "#60A5FA" : "#1D4ED8" },
           data: rolesToShow.map((rf) =>
             latestPoints
               .filter((p) => p.role_family === rf && p.region === "Global")
@@ -209,7 +210,10 @@ export function MarketPulseDashboard({
           name: "India",
           type: "bar",
           stack: "region",
-          itemStyle: { color: "#f59e0b", borderRadius: [0, 4, 4, 0] },
+          itemStyle: {
+            color: theme === "dark" ? "#F59E0B" : "#D97706",
+            borderRadius: [0, 3, 3, 0],
+          },
           data: rolesToShow.map((rf) =>
             latestPoints
               .filter((p) => p.role_family === rf && p.region === "India")
@@ -218,7 +222,7 @@ export function MarketPulseDashboard({
         },
       ],
     };
-  }, [axisColor, filteredSeries, labelColor, pulse.run_date, splitColor]);
+  }, [axisColor, filteredSeries, labelColor, pulse.run_date, splitColor, theme]);
 
   const daysCollected = useMemo(
     () => new Set(pulse.daily_series.map((p) => p.metric_date)).size,
@@ -248,11 +252,11 @@ export function MarketPulseDashboard({
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
             Market Pulse
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Live ATS and public board telemetry across engineering, AI/ML, and data roles.
+            Live ATS and hiring board benchmark across software, AI/ML, and data engineering roles.
           </p>
         </div>
 
@@ -260,7 +264,7 @@ export function MarketPulseDashboard({
           type="button"
           onClick={() => setExplorerOpen((prev) => !prev)}
           variant={explorerOpen ? "secondary" : "default"}
-          className="gap-2"
+          className="w-fit gap-2"
           data-testid="toggle-job-explorer"
         >
           <Database className="size-4" />
@@ -272,44 +276,38 @@ export function MarketPulseDashboard({
         </Button>
       </section>
 
-      {/* KPI Ribbon */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Open Target Roles</span>
-              <Briefcase className="size-4 text-sky-400" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">
-              {latestMetrics.totalOpen.toLocaleString()}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Filtered from {syncMeta.total_bronze_rows.toLocaleString()} raw ATS rows
-          </CardContent>
-        </Card>
+      {/* Unified Editorial Metric Strip */}
+      <section className="grid grid-cols-1 divide-y divide-border rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="flex flex-col gap-1.5 px-5 py-4">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Open Target Roles
+          </span>
+          <span className="font-serif text-3xl font-medium tabular-nums text-foreground">
+            {latestMetrics.totalOpen.toLocaleString()}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            From {syncMeta.total_bronze_rows.toLocaleString()} ingested postings
+          </span>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Disclosed Median ({currency})</span>
-              <DollarSign className="size-4 text-emerald-400" />
-            </CardDescription>
-            <CardTitle
-              data-testid="kpi-median-salary"
-              className="text-2xl font-bold tabular-nums"
-            >
-              {latestMetrics.salaryMasked || latestMetrics.medianUsd == null
-                ? "Not enough data"
-                : formatSalary(
-                    latestMetrics.medianUsd,
-                    currency,
-                    fxRate,
-                    latestMetrics.medianInr
-                  )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1.5 px-5 py-4">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Disclosed Median ({currency})
+          </span>
+          <span
+            data-testid="kpi-median-salary"
+            className="font-serif text-3xl font-medium tabular-nums text-foreground"
+          >
+            {latestMetrics.salaryMasked || latestMetrics.medianUsd == null
+              ? "Not enough data"
+              : formatSalary(
+                  latestMetrics.medianUsd,
+                  currency,
+                  fxRate,
+                  latestMetrics.medianInr
+                )}
+          </span>
+          <span className="text-xs text-muted-foreground">
             {latestMetrics.salaryMasked
               ? `Masked: n=${latestMetrics.nSalaries} < ${minSegmentN} (${formatPct(
                   latestMetrics.disclosureRate
@@ -317,41 +315,33 @@ export function MarketPulseDashboard({
               : `n=${latestMetrics.nSalaries.toLocaleString()} salaries (${formatPct(
                   latestMetrics.disclosureRate
                 )} disclosed)`}
-          </CardContent>
-        </Card>
+          </span>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Remote Role Share</span>
-              <Globe2 className="size-4 text-emerald-400" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">
-              {latestMetrics.remotePct}%
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1.5 px-5 py-4">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Remote Role Share
+          </span>
+          <span className="font-serif text-3xl font-medium tabular-nums text-foreground">
+            {latestMetrics.remotePct}%
+          </span>
+          <span className="text-xs text-muted-foreground">
             {latestMetrics.totalRemote.toLocaleString()} remote listings in slice
-          </CardContent>
-        </Card>
+          </span>
+        </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs">
-              <span>Active Companies & History</span>
-              <Building2 className="size-4 text-violet-400" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">
-              {latestMetrics.companiesCount.toLocaleString()}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <CalendarClock className="size-3.5" />
-            <span>
-              {daysCollected} {daysCollected === 1 ? "day" : "days"} since {pulse.history_start_date}
-            </span>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-1.5 px-5 py-4">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Active Employers
+          </span>
+          <span className="font-serif text-3xl font-medium tabular-nums text-foreground">
+            {latestMetrics.companiesCount.toLocaleString()}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {daysCollected} {daysCollected === 1 ? "day" : "days"} observed since{" "}
+            {pulse.history_start_date}
+          </span>
+        </div>
       </section>
 
       {/* Lazy DuckDB-Wasm Job Table */}
@@ -377,7 +367,7 @@ export function MarketPulseDashboard({
           <CardHeader>
             <CardTitle className="text-base">India vs. Global Distribution</CardTitle>
             <CardDescription>
-              Active ATS openings across major engineering tracks (min_segment_n={minSegmentN}).
+              Active ATS openings across major engineering tracks (min. sample n={minSegmentN}).
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -398,9 +388,9 @@ export function MarketPulseDashboard({
             </div>
             <Link
               href={buildHref("/skills")}
-              className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
-              <span>Open Skill Constellation</span>
+              <span>Explore Skill Ecosystem</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </CardHeader>
@@ -408,7 +398,7 @@ export function MarketPulseDashboard({
             {topSkillsForFilter.map((sk) => (
               <div
                 key={sk.canonical_skill}
-                className="flex items-center justify-between rounded-md border border-border/60 bg-background/50 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-md border border-border bg-muted/40 px-3 py-2.5 text-xs"
               >
                 <div>
                   <div className="font-medium text-foreground">{sk.canonical_skill}</div>
@@ -431,25 +421,26 @@ export function MarketPulseDashboard({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Source Feed Telemetry</CardTitle>
-            <CardDescription>Direct ATS boards & attributed aggregators</CardDescription>
+            <CardTitle className="text-base">Source Feed Health</CardTitle>
+            <CardDescription>Direct ATS boards &amp; attributed feeds</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+          <CardContent className="flex flex-col divide-y divide-border/70">
             {Object.entries(syncMeta.sources).map(([src, info]) => (
               <div
                 key={src}
-                className="flex items-center justify-between rounded-md border border-border/60 px-2.5 py-1.5 text-xs"
+                className="flex items-center justify-between py-2 text-xs first:pt-0 last:pb-0"
               >
-                <span className="capitalize text-foreground">{src}</span>
-                <div className="flex items-center gap-2 font-mono">
-                  <span>{info.row_count.toLocaleString()}</span>
-                  <Badge
-                    variant={info.status === "ok" ? "secondary" : "outline"}
-                    className="h-4 px-1.5 text-[10px]"
-                  >
-                    {info.status}
-                  </Badge>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      info.status === "ok" ? "bg-teal-600" : "bg-muted-foreground/50"
+                    }`}
+                  />
+                  <span className="capitalize text-foreground">{src.replace("_", " ")}</span>
                 </div>
+                <span className="font-mono text-muted-foreground">
+                  {info.row_count > 0 ? info.row_count.toLocaleString() : info.status}
+                </span>
               </div>
             ))}
           </CardContent>

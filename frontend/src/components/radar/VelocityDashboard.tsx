@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarClock, ExternalLink, Loader2, Radar, Search, ShieldAlert } from "lucide-react";
+import { ExternalLink, Loader2, Radar, Search, ShieldAlert } from "lucide-react";
 
 import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
 import { useGlobalFilters } from "@/components/layout/FilterContext";
@@ -11,6 +11,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { analyzeGhostPosting } from "@/lib/api";
 import { formatPct } from "@/lib/formatters";
 import type { CompanyVelocityPayload, GhostAnalyzeResponse } from "@/types/market";
+
+const REASON_LABELS: Record<string, string> = {
+  thin_description: "Brief description (< 60 words)",
+  no_salary_disclosed: "Salary not disclosed",
+  low_skill_specificity: "Few concrete technical skills",
+  long_duration_45d: "Open 45+ days",
+  watch_duration_21d: "Open 21+ days",
+  repeated_repost: "Reposted multiple times",
+  multiple_edits: "Edited multiple times",
+  boilerplate_heavy: "High recruiter boilerplate",
+};
+
+function formatReasonLabel(code: string): string {
+  if (REASON_LABELS[code]) return REASON_LABELS[code];
+  const readable = code.replace(/_/g, " ");
+  return readable.charAt(0).toUpperCase() + readable.slice(1);
+}
 
 interface VelocityDashboardProps {
   velocity: CompanyVelocityPayload;
@@ -92,40 +109,67 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Hiring Velocity & Stale / Reposted Roles
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {velocity.methodology_note}
-        </p>
-      </div>
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+            Hiring Velocity &amp; Stale Roles
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {velocity.methodology_note}
+          </p>
+        </div>
+        <BackendStatusBanner />
+      </section>
 
-      {/* History depth callout */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
-        <div className="flex items-center gap-2">
-          <CalendarClock className="size-4 shrink-0" />
-          <span>
-            Collecting history since <strong>{velocity.history_start_date ?? "N/A"}</strong> (
-            {velocity.history_days} / 30 days) — full 30-day delta & repost cadence sharpen daily.
+      {/* Unified Velocity Ledger Strip */}
+      <section className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+        <div className="flex flex-col gap-1 px-5 py-3.5">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Fresh Roles
+          </span>
+          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
+            {velocity.summary.fresh_roles.toLocaleString()}
+          </span>
+          <span className="text-[11px] text-muted-foreground">Recent &amp; high specificity</span>
+        </div>
+        <div className="flex flex-col gap-1 px-5 py-3.5">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Watch List
+          </span>
+          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
+            {velocity.summary.watch_roles.toLocaleString()}
+          </span>
+          <span className="text-[11px] text-muted-foreground">Aging or missing pay</span>
+        </div>
+        <div className="flex flex-col gap-1 px-5 py-3.5">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Stale Signals
+          </span>
+          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
+            {velocity.summary.stale_roles.toLocaleString()}
+          </span>
+          <span className="text-[11px] text-muted-foreground">Open &ge; 45d or vague text</span>
+        </div>
+        <div className="flex flex-col gap-1 px-5 py-3.5">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            Observation Window
+          </span>
+          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
+            {velocity.history_days} / 30d
+          </span>
+          <span className="text-[11px] text-muted-foreground">
+            Collecting history since {velocity.history_start_date ?? "N/A"}
           </span>
         </div>
-        <div className="flex items-center gap-2 font-mono">
-          <Badge variant="outline">Fresh: {velocity.summary.fresh_roles.toLocaleString()}</Badge>
-          <Badge variant="outline">Watch: {velocity.summary.watch_roles.toLocaleString()}</Badge>
-          <Badge variant="outline">Stale: {velocity.summary.stale_roles.toLocaleString()}</Badge>
-        </div>
-      </div>
-
-      <BackendStatusBanner />
+      </section>
 
       {/* Paste-a-JD Checker */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Radar className="size-4 text-sky-400" />
-              <span>Paste-a-JD Staleness & History Checker</span>
+            <CardTitle className="flex items-center gap-2 font-sans text-base font-semibold">
+              <Radar className="size-4 text-primary" />
+              <span>Paste-a-JD Staleness &amp; History Checker</span>
             </CardTitle>
             <CardDescription>
               Score posting specificity (0–100) and check whether the role appears in active ATS
@@ -257,14 +301,16 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
                   </Badge>
                 </div>
 
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {analysis.reasons.map((r) => (
-                    <Badge key={r} variant="secondary" className="font-mono text-[10px]">
-                      {r}
+                    <Badge key={r} variant="secondary" className="text-[11px] font-normal">
+                      {formatReasonLabel(r)}
                     </Badge>
                   ))}
                   {analysis.reasons.length === 0 && (
-                    <span className="text-emerald-400">No staleness warnings triggered.</span>
+                    <span className="text-teal-700 dark:text-teal-300">
+                      No staleness warnings triggered.
+                    </span>
                   )}
                 </div>
 
@@ -297,7 +343,7 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
                         href={m.apply_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex shrink-0 items-center gap-0.5 text-sky-400 hover:underline"
+                        className="inline-flex shrink-0 items-center gap-0.5 font-medium text-primary hover:underline"
                       >
                         link <ExternalLink className="size-3" />
                       </a>

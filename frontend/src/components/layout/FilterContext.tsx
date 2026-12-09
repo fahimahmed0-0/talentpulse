@@ -34,11 +34,11 @@ function subscribeTheme(onStoreChange: () => void): () => void {
 
 function getThemeSnapshot(): "dark" | "light" {
   const saved = window.localStorage.getItem("tp-theme");
-  return saved === "light" ? "light" : "dark";
+  return saved === "dark" ? "dark" : "light";
 }
 
 function getServerThemeSnapshot(): "dark" | "light" {
-  return "dark";
+  return "light";
 }
 
 const FilterContext = createContext<FilterContextValue | null>(null);

@@ -26,11 +26,12 @@ interface SkillConstellationViewProps {
   syncMeta: SyncMetaPayload;
 }
 
+const CLUSTER_COLORS = ["#1D4ED8", "#0F766E", "#6366F1", "#D97706", "#475569", "#0284C7"];
 const QUADRANT_COLORS: Record<HypeQuadrant, string> = {
-  "Core Standard": "#10b981",
-  "Silent Workhorse": "#38bdf8",
-  "Early Hype": "#f59e0b",
-  "Niche Specialist": "#a78bfa",
+  "Core Standard": "#0F766E",
+  "Silent Workhorse": "#1D4ED8",
+  "Early Hype": "#D97706",
+  "Niche Specialist": "#6366F1",
 };
 
 const QUADRANT_DESCRIPTIONS: Record<HypeQuadrant, string> = {
@@ -40,7 +41,6 @@ const QUADRANT_DESCRIPTIONS: Record<HypeQuadrant, string> = {
   "Niche Specialist": "Targeted engineering niche across OSS & open jobs",
 };
 
-const CLUSTER_COLORS = ["#38bdf8", "#34d399", "#a78bfa", "#f59e0b", "#fb7185", "#2dd4bf"];
 const CLUSTER_LABELS: Record<number, string> = {
   0: "Cloud & Infrastructure",
   1: "Full-Stack & Storage",
@@ -57,7 +57,7 @@ export function SkillConstellationView({
 }: SkillConstellationViewProps) {
   const { role, region, currency, theme } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
-  const labelColor = theme === "dark" ? "#e2e8f0" : "#0f172a";
+  const labelColor = theme === "dark" ? "#F1F3F5" : "#14171F";
 
   const [nodeCap, setNodeCap] = useState<number>(85);
   const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
@@ -120,7 +120,12 @@ export function SkillConstellationView({
             symbolSize: Math.max(12, Math.min(48, 10 + Math.sqrt(node.job_count / maxJobCount) * 38)),
             itemStyle: {
               color: CLUSTER_COLORS[node.cluster % CLUSTER_COLORS.length],
-              borderColor: node.id === selectedSkillId ? "#ffffff" : "transparent",
+              borderColor:
+                node.id === selectedSkillId
+                  ? theme === "dark"
+                    ? "#FFFFFF"
+                    : "#111827"
+                  : "transparent",
               borderWidth: node.id === selectedSkillId ? 2 : 0,
             },
             label: {
@@ -310,8 +315,8 @@ export function SkillConstellationView({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Skill Constellation & Demand Graph
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+            Skill Constellation &amp; Demand Graph
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {graph.node_count} skills connected by {graph.edge_count.toLocaleString()} NPMI
@@ -367,9 +372,9 @@ export function SkillConstellationView({
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Network className="size-4 text-sky-400" />
-              <span>Interactive Force-Directed Co-Occurrence Graph</span>
+            <CardTitle className="flex items-center gap-2 font-sans text-base font-semibold">
+              <Network className="size-4 text-primary" />
+              <span>Interactive Co-Occurrence Network</span>
             </CardTitle>
             <CardDescription>
               Scroll to zoom, drag nodes, or click any skill to inspect NPMI pairs.

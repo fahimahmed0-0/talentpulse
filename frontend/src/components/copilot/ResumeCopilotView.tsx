@@ -31,6 +31,66 @@ const DEMO_PERSONAS = [
   { id: "ai_ml_engineer", label: "AI / ML Engineer" },
 ] as const;
 
+function renderInlineBoldAndCode(text: string): React.ReactNode[] {
+  const cleaned = text.replace(/`([^`]+)`/g, "$1");
+  return cleaned.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function FormattedCopilotResponse({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+  return (
+    <div
+      data-testid="copilot-stream-output"
+      className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-4 text-[13px] leading-relaxed text-foreground/90"
+    >
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          return <div key={idx} className="h-1" />;
+        }
+        if (trimmed.startsWith("### ")) {
+          return (
+            <h4
+              key={idx}
+              className="mt-1 font-serif text-base font-medium tracking-tight text-foreground"
+            >
+              {trimmed.slice(4)}
+            </h4>
+          );
+        }
+        if (trimmed.startsWith("## ")) {
+          return (
+            <h3
+              key={idx}
+              className="mt-1 font-serif text-lg font-medium tracking-tight text-foreground"
+            >
+              {trimmed.slice(3)}
+            </h3>
+          );
+        }
+        if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+          return (
+            <div key={idx} className="flex gap-2 pl-1">
+              <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary/70" />
+              <span>{renderInlineBoldAndCode(trimmed.slice(2))}</span>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineBoldAndCode(trimmed)}</p>;
+      })}
+    </div>
+  );
+}
+
 export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
   const { role, region, currency } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
@@ -127,24 +187,25 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Privacy-First Resume Copilot & Gap Roadmap
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Hybrid Dense (bge-small-en-v1.5) + BM25 + Skill-Cosine matching processed in memory.
-          Names, emails, phones, URLs, and addresses are scrubbed prior to any LLM call.
-        </p>
-      </div>
-
-      <BackendStatusBanner />
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+            Privacy-First Resume Copilot
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Hybrid Dense (bge-small-en-v1.5) + BM25 + Skill-Cosine matching processed strictly in
+            RAM. Names, emails, phones, URLs, and addresses are scrubbed prior to generation.
+          </p>
+        </div>
+        <BackendStatusBanner />
+      </section>
 
       {/* Input & 1-Click Demo Personas */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <UserCheck className="size-4 text-emerald-400" />
+            <CardTitle className="flex items-center gap-2 font-sans text-base font-semibold">
+              <UserCheck className="size-4 text-primary" />
               <span>1-Click Demo Personas or Upload</span>
             </CardTitle>
             <CardDescription>
@@ -227,7 +288,7 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="flex items-center gap-2 text-base">
-                      <ShieldCheck className="size-4 text-emerald-400" />
+                      <ShieldCheck className="size-4 text-teal-600 dark:text-teal-400" />
                       <span>Extracted Profile & PII Protection</span>
                     </CardTitle>
                     <Badge variant="outline" className="font-mono text-[11px]">
@@ -282,14 +343,7 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                     </Button>
                   </div>
 
-                  {streamedAnswer && (
-                    <div
-                      data-testid="copilot-stream-output"
-                      className="whitespace-pre-wrap rounded-md border border-border/70 bg-background/60 p-3 text-xs leading-relaxed text-foreground"
-                    >
-                      {streamedAnswer}
-                    </div>
-                  )}
+                  {streamedAnswer && <FormattedCopilotResponse content={streamedAnswer} />}
                 </CardContent>
               </Card>
             </>
@@ -336,7 +390,7 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                         href={job.apply_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-sky-400 hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                       >
                         Apply <ExternalLink className="size-3" />
                       </a>
@@ -352,7 +406,11 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                       </Badge>
                     ))}
                     {job.missing_skills.slice(0, 4).map((s) => (
-                      <Badge key={s} variant="outline" className="text-[10px] text-amber-400">
+                      <Badge
+                        key={s}
+                        variant="outline"
+                        className="text-[10px] text-amber-700 dark:text-amber-300"
+                      >
                         + {s}
                       </Badge>
                     ))}

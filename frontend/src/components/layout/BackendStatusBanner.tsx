@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fetchApiHealth, waitForBackendReady } from "@/lib/api";
 import type { ApiHealthResponse } from "@/types/market";
@@ -14,13 +13,13 @@ interface BackendStatusBannerProps {
 
 export function BackendStatusBanner({ onReady }: BackendStatusBannerProps) {
   const [status, setStatus] = useState<"checking" | "waking" | "ready" | "error">("checking");
-  const [message, setMessage] = useState("Checking API connection…");
+  const [message, setMessage] = useState("Connecting to prediction engine…");
   const [health, setHealth] = useState<ApiHealthResponse | null>(null);
   const [retryToken, setRetryToken] = useState(0);
 
   const handleRetry = useCallback(() => {
     setStatus("checking");
-    setMessage("Checking API connection…");
+    setMessage("Connecting to prediction engine…");
     setRetryToken((n) => n + 1);
   }, []);
 
@@ -53,7 +52,7 @@ export function BackendStatusBanner({ onReady }: BackendStatusBannerProps) {
         if (cancelled) return;
         setStatus("error");
         setMessage(
-          err instanceof Error ? err.message : "Backend API unavailable; check FastAPI server."
+          err instanceof Error ? err.message : "Backend API unavailable; verify server status."
         );
       }
     }
@@ -68,18 +67,14 @@ export function BackendStatusBanner({ onReady }: BackendStatusBannerProps) {
     return (
       <div
         data-testid="backend-status-ready"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+        className="inline-flex w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground shadow-2xs"
       >
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="size-4 shrink-0" />
-          <span>
-            API Connected · Artifact Date <strong>{health.artifact_date ?? "N/A"}</strong> ·{" "}
-            {health.loaded_jobs.toLocaleString()} indexed postings
-          </span>
-        </div>
-        <Badge variant="outline" className="font-mono text-[10px]">
-          {health.llm_configured ? "LLM Connected" : "Template Fallback Mode"}
-        </Badge>
+        <span className="size-1.5 rounded-full bg-teal-600" />
+        <span className="font-medium text-foreground">Engine ready</span>
+        <span>·</span>
+        <span>{health.loaded_jobs.toLocaleString()} postings</span>
+        <span>·</span>
+        <span>{health.llm_configured ? "AI coach" : "Offline coach"}</span>
       </div>
     );
   }
@@ -87,19 +82,17 @@ export function BackendStatusBanner({ onReady }: BackendStatusBannerProps) {
   return (
     <div
       data-testid="backend-status-banner"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300"
+      className="inline-flex w-fit flex-wrap items-center gap-2.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-[11px] text-amber-800 dark:text-amber-300"
     >
-      <div className="flex items-center gap-2">
-        {status === "error" ? (
-          <AlertCircle className="size-4 shrink-0" />
-        ) : (
-          <Loader2 className="size-4 shrink-0 animate-spin" />
-        )}
-        <span>{message}</span>
-      </div>
+      {status === "error" ? (
+        <AlertCircle className="size-3.5 shrink-0" />
+      ) : (
+        <Loader2 className="size-3.5 shrink-0 animate-spin" />
+      )}
+      <span>{message}</span>
       {status === "error" && (
-        <Button type="button" size="sm" variant="outline" onClick={handleRetry} className="h-6 text-[11px]">
-          Retry Health Check
+        <Button type="button" size="sm" variant="outline" onClick={handleRetry} className="h-5 px-2 text-[10px]">
+          Retry
         </Button>
       )}
     </div>

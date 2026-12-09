@@ -178,11 +178,12 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     await expect(page).toHaveURL(/currency=INR/);
     await expect(page.getByTestId("kpi-median-salary")).toHaveText("Not enough data");
 
-    // Theme toggle switches dark <-> light
-    await page.getByRole("button", { name: "Toggle color theme" }).click();
+    // Theme toggle switches light (default) <-> dark
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
     await page.getByRole("button", { name: "Toggle color theme" }).click();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await page.getByRole("button", { name: "Toggle color theme" }).click();
+    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
 
     // Verify lazy trigger button exists (without blocking CI on external jsDelivr CDN)
     await expect(page.getByTestId("toggle-job-explorer")).toBeVisible();

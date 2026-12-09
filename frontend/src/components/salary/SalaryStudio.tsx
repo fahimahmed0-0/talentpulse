@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
-import { Calculator, Info, Loader2, Sparkles } from "lucide-react";
+import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { EChartBox } from "@/components/charts/EChartBox";
 import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
@@ -28,9 +28,9 @@ interface SalaryStudioProps {
 export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
   const { role, region, currency, theme } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
-  const axisColor = theme === "dark" ? "#94a3b8" : "#475569";
-  const splitColor = theme === "dark" ? "#1e293b" : "#e2e8f0";
-  const labelColor = theme === "dark" ? "#e2e8f0" : "#0f172a";
+  const axisColor = theme === "dark" ? "#949BA8" : "#5C6270";
+  const splitColor = theme === "dark" ? "#262932" : "#E5E3DC";
+  const labelColor = theme === "dark" ? "#F1F3F5" : "#14171F";
 
   const [simRole, setSimRole] = useState<RoleFamily>(role === "All" ? "AI / ML" : role);
   const [simSeniority, setSimSeniority] = useState<string>("Senior");
@@ -106,14 +106,21 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
           data: combined.map((c) => ({
             value: c.association_pct,
             itemStyle: {
-              color: c.association_pct >= 0 ? "#34d399" : "#f87171",
-              borderRadius: c.association_pct >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4],
+              color:
+                c.association_pct >= 0
+                  ? theme === "dark"
+                    ? "#2DD4BF"
+                    : "#0F766E"
+                  : theme === "dark"
+                    ? "#F87171"
+                    : "#C2410C",
+              borderRadius: c.association_pct >= 0 ? [0, 3, 3, 0] : [3, 0, 0, 3],
             },
           })),
         },
       ],
     };
-  }, [axisColor, labelColor, salaryModel.top_negative_skills, salaryModel.top_positive_skills, splitColor]);
+  }, [axisColor, labelColor, salaryModel.top_negative_skills, salaryModel.top_positive_skills, splitColor, theme]);
 
   const boxplotOption: EChartsOption = useMemo(() => {
     const segRows = [
@@ -157,8 +164,8 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
           name: `Disclosed Band (${unitLabel})`,
           type: "boxplot",
           itemStyle: {
-            color: "rgba(56, 189, 248, 0.25)",
-            borderColor: "#38bdf8",
+            color: theme === "dark" ? "rgba(96, 165, 250, 0.20)" : "rgba(29, 78, 216, 0.14)",
+            borderColor: theme === "dark" ? "#60A5FA" : "#1D4ED8",
             borderWidth: 1.5,
           },
           data: segRows.map((r) => [
@@ -171,42 +178,40 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
         },
       ],
     };
-  }, [axisColor, currency, fxRate, salaryModel.segment_baselines, splitColor]);
+  }, [axisColor, currency, fxRate, salaryModel.segment_baselines, splitColor, theme]);
 
   const seniorities = salaryModel.categories.seniority.filter((s) => s !== "unknown");
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Salary Intelligence & What-If Simulator
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Trained on {salaryModel.n_training_rows.toLocaleString()} disclosed salaries across{" "}
-          {salaryModel.n_company_groups} company groups under{" "}
-          <code className="font-mono text-xs">{salaryModel.cv_strategy}</code>.
-        </p>
-      </div>
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+            Salary Intelligence &amp; Simulator
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Evaluated on {salaryModel.n_training_rows.toLocaleString()} disclosed salaries across{" "}
+            {salaryModel.n_company_groups} employers using company-grouped cross-validation.
+          </p>
+        </div>
+        <BackendStatusBanner />
+      </section>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:text-sky-200">
-        <Info className="mt-0.5 size-4 shrink-0" />
-        <p>
-          <strong>Association, not cause:</strong> {salaryModel.methodology_note}
-        </p>
-      </div>
-
-      <BackendStatusBanner />
+      <p className="border-l-2 border-primary/40 pl-3.5 text-xs text-muted-foreground">
+        <strong className="font-medium text-foreground">Association, not cause:</strong>{" "}
+        {salaryModel.methodology_note}
+      </p>
 
       {/* Interactive Simulator */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Calculator className="size-4 text-emerald-400" />
+            <CardTitle className="flex items-center gap-2 font-sans text-base font-semibold">
+              <SlidersHorizontal className="size-4 text-primary" />
               <span>What-If Compensation Simulator</span>
             </CardTitle>
             <CardDescription>
-              Select profile attributes and up to 15 stack skills to query the{" "}
+              Select role attributes and up to 15 technical skills to query the{" "}
               <strong className="uppercase">{salaryModel.chosen_model}</strong> model.
             </CardDescription>
           </CardHeader>
@@ -297,8 +302,8 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
                       onClick={() => toggleSkill(sk)}
                       className={
                         active
-                          ? "rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/50"
-                          : "rounded-full border border-border/70 px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                          ? "rounded-full border border-primary bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                          : "rounded-full border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
                       }
                     >
                       {sk}
@@ -347,9 +352,11 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
           <CardContent className="flex flex-col gap-4">
             {simResult ? (
               <>
-                <div className="rounded-lg border border-border/70 bg-background/60 p-4">
-                  <div className="text-xs text-muted-foreground">Model Point Estimate</div>
-                  <div className="mt-1 text-3xl font-bold tabular-nums text-emerald-400">
+                <div className="rounded-lg border border-border bg-muted/40 p-4">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Model Point Estimate
+                  </div>
+                  <div className="mt-1 font-serif text-4xl font-medium tabular-nums text-foreground">
                     {formatSalary(
                       simResult.point_estimate_usd,
                       currency,
@@ -466,7 +473,7 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
                   <div
                     key={modelKey}
                     className={`rounded-md border p-3 ${
-                      isWinner ? "border-emerald-500/50 bg-emerald-500/10" : "border-border/60"
+                      isWinner ? "border-primary/40 bg-primary/5" : "border-border"
                     }`}
                   >
                     <div className="flex items-center justify-between">

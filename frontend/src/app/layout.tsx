@@ -1,24 +1,32 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { loadSyncMeta } from "@/lib/data";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const newsreaderSerif = Newsreader({
+  variable: "--font-serif",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "TalentPulse — Job Market Intelligence & Career ROI",
+  title: "TalentPulse — Job Market Observatory & Compensation Research",
   description:
-    "Live ATS job market analytics, salary simulator, skill constellation graph, staleness radar, and RAG career copilot.",
+    "Live ATS job market analytics, company-grouped compensation benchmarks, skill constellation, hiring velocity, and privacy-first resume matcher.",
 };
 
 export default async function RootLayout({
@@ -31,10 +39,10 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jakartaSans.variable} ${newsreaderSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full bg-background text-foreground selection:bg-primary/15 selection:text-foreground">
         <AppShell syncMeta={syncMeta}>{children}</AppShell>
       </body>
     </html>

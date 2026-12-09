@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  Coins,
+  BarChart3,
+  Clock4,
+  FileSearch,
   Moon,
+  Scale,
+  Share2,
   Sun,
-  XCircle,
 } from "lucide-react";
 
 import {
@@ -17,8 +17,8 @@ import {
   type FilterRegion,
   type FilterRole,
 } from "@/components/layout/FilterContext";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { SyncMetaPayload } from "@/types/market";
 
 interface TopNavProps {
@@ -26,190 +26,258 @@ interface TopNavProps {
 }
 
 const NAV_TABS = [
-  { href: "/", label: "Market Pulse" },
-  { href: "/salary", label: "Salary Simulator" },
-  { href: "/skills", label: "Skill Constellation" },
-  { href: "/velocity", label: "Velocity & Stale Roles" },
-  { href: "/copilot", label: "Resume Copilot" },
+  { href: "/", label: "Market Pulse", icon: BarChart3 },
+  { href: "/salary", label: "Salary Simulator", icon: Scale },
+  { href: "/skills", label: "Skill Constellation", icon: Share2 },
+  { href: "/velocity", label: "Velocity & Stale Roles", icon: Clock4 },
+  { href: "/copilot", label: "Resume Copilot", icon: FileSearch },
 ];
 
 const ROLE_OPTIONS: FilterRole[] = ["All", "SWE / Full-Stack", "AI / ML", "Data / Cloud"];
 const REGION_OPTIONS: FilterRegion[] = ["All", "India", "Global"];
 
-export function TopNav({ syncMeta }: TopNavProps) {
+export function WorkspaceSidebar({ syncMeta }: TopNavProps) {
   const pathname = usePathname();
-  const { role, region, currency, theme, setRole, setRegion, setCurrency, toggleTheme, buildHref } =
-    useGlobalFilters();
+  const { currency, theme, setCurrency, toggleTheme, buildHref } = useGlobalFilters();
 
   const sourceEntries = Object.entries(syncMeta.sources);
   const okCount = sourceEntries.filter(([, info]) => info.status === "ok").length;
   const anyError = sourceEntries.some(([, info]) => info.status === "error");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
-        {/* Top Row: Brand + Tabs + Status + Theme */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-5">
-            <Link href={buildHref("/")} className="flex items-center gap-2.5 focus:outline-none">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500 ring-1 ring-emerald-500/30">
-                <Activity className="size-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-semibold tracking-tight text-foreground">
-                    TalentPulse
-                  </span>
-                  <Badge variant="outline" className="text-[10px] font-mono">
-                    {okCount} sources
-                  </Badge>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Career & Job Market Intelligence
-                </p>
-              </div>
-            </Link>
-
-            <nav
-              className="hidden items-center gap-1 lg:flex"
-              aria-label="Primary sections"
-            >
-              {NAV_TABS.map((tab) => {
-                const active = pathname === tab.href;
-                return (
-                  <Link
-                    key={tab.href}
-                    href={buildHref(tab.href)}
-                    aria-current={active ? "page" : undefined}
-                    className={
-                      active
-                        ? "rounded-md bg-secondary px-3 py-1.5 text-xs font-medium text-foreground shadow-xs"
-                        : "rounded-md px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
-                    }
-                  >
-                    {tab.label}
-                  </Link>
-                );
-              })}
-            </nav>
+    <aside className="hidden lg:flex lg:w-[244px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-sidebar-border lg:bg-sidebar lg:px-4 lg:py-5 lg:sticky lg:top-0 lg:h-screen">
+      <div className="flex flex-col gap-7">
+        <Link href={buildHref("/")} className="group flex flex-col gap-0.5 px-2 focus:outline-none">
+          <div className="flex items-center gap-2">
+            <span className="inline-block size-2 rounded-full bg-primary" />
+            <span className="font-serif text-[21px] font-medium tracking-tight text-sidebar-foreground">
+              TalentPulse
+            </span>
           </div>
+          <span className="pl-4 text-[11px] font-medium tracking-wide text-muted-foreground">
+            Market Observatory
+          </span>
+        </Link>
+
+        <nav className="flex flex-col gap-1" aria-label="Primary sections">
+          {NAV_TABS.map((tab) => {
+            const active = pathname === tab.href;
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.href}
+                href={buildHref(tab.href)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors",
+                  active
+                    ? "border border-border bg-card font-medium text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                    : "border border-transparent text-muted-foreground hover:bg-background/60 hover:text-foreground"
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "size-4 shrink-0 stroke-[1.75]",
+                    active ? "text-primary" : "text-muted-foreground"
+                  )}
+                />
+                <span>{tab.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-sidebar-border pt-4 text-xs">
+        <div
+          className="grid grid-cols-2 rounded-md border border-border bg-background/70 p-0.5"
+          role="group"
+          aria-label="Currency display toggle"
+        >
+          {(["USD", "INR"] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setCurrency(code)}
+              className={cn(
+                "rounded-[5px] py-1 font-mono text-[11px] font-medium transition-colors",
+                currency === code
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {code === "USD" ? "USD ($k)" : "INR (LPA)"}
+            </button>
+          ))}
+        </div>
+
+        <div
+          data-testid="sync-badge"
+          className="flex flex-col gap-1 rounded-md border border-border/70 bg-card/70 px-2.5 py-2 text-[11px]"
+        >
+          <div className="flex items-center gap-1.5 font-medium text-foreground">
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                anyError ? "bg-amber-500" : okCount > 0 ? "bg-teal-600" : "bg-amber-500"
+              )}
+            />
+            <span>Synced {syncMeta.run_date}</span>
+          </div>
+          <div className="text-muted-foreground">
+            {syncMeta.total_open_target_jobs.toLocaleString()} active roles · {okCount} feeds
+          </div>
+          {syncMeta.fx?.inr_per_usd && (
+            <div className="font-mono text-[10px] text-muted-foreground">
+              FX: $1 = ₹{syncMeta.fx.inr_per_usd.toFixed(2)} ({syncMeta.fx.date})
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] text-muted-foreground">Appearance</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label="Toggle color theme"
+            onClick={toggleTheme}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            className="h-7 w-7 bg-card"
+          >
+            {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+          </Button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export function TopNav({ syncMeta }: TopNavProps) {
+  const pathname = usePathname();
+  const { role, region, currency, theme, setRole, setRegion, setCurrency, toggleTheme, buildHref } =
+    useGlobalFilters();
+
+  return (
+    <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        {/* Mobile Brand + Nav Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
+          <Link href={buildHref("/")} className="flex items-center gap-2">
+            <span className="inline-block size-2 rounded-full bg-primary" />
+            <span className="font-serif text-lg font-medium tracking-tight text-foreground">
+              TalentPulse
+            </span>
+          </Link>
 
           <div className="flex items-center gap-2">
             <div
-              data-testid="sync-badge"
-              className="flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-xs"
+              className="flex items-center rounded-md border border-border bg-card p-0.5 lg:hidden"
+              role="group"
+              aria-label="Mobile currency toggle"
             >
-              {anyError ? (
-                <AlertTriangle className="size-3.5 text-amber-400" />
-              ) : okCount > 0 ? (
-                <CheckCircle2 className="size-3.5 text-emerald-500" />
-              ) : (
-                <XCircle className="size-3.5 text-amber-400" />
-              )}
-              <span className="font-medium text-foreground">Synced {syncMeta.run_date}</span>
-              <span className="hidden text-muted-foreground sm:inline">
-                · {syncMeta.total_open_target_jobs.toLocaleString()} open roles
-              </span>
+              {(["USD", "INR"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={cn(
+                    "rounded px-1.5 py-0.5 font-mono text-[10px]",
+                    currency === code
+                      ? "bg-secondary font-medium text-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {code}
+                </button>
+              ))}
             </div>
-
             <Button
               type="button"
               variant="outline"
               size="icon-sm"
-              aria-label="Toggle color theme"
+              aria-label="Toggle mobile color theme"
               onClick={toggleTheme}
-              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              className="h-7 w-7"
             >
-              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
             </Button>
           </div>
         </div>
 
-        {/* Mobile Tab Strip + Global Filter Bar (synced via URL search params) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-2">
-          <nav
-            className="flex flex-wrap items-center gap-1 lg:hidden"
-            aria-label="Mobile sections"
-          >
-            {NAV_TABS.map((tab) => {
-              const active = pathname === tab.href;
-              return (
-                <Link
-                  key={tab.href}
-                  href={buildHref(tab.href)}
-                  className={
-                    active
-                      ? "rounded-md bg-secondary px-2.5 py-1 text-xs font-medium text-foreground"
-                      : "rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
-                  }
-                >
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
+        <nav className="flex flex-wrap items-center gap-1 lg:hidden" aria-label="Mobile sections">
+          {NAV_TABS.map((tab) => {
+            const active = pathname === tab.href;
+            return (
+              <Link
+                key={tab.href}
+                href={buildHref(tab.href)}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs",
+                  active
+                    ? "bg-card font-medium text-foreground ring-1 ring-border"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-          <div
-            className="flex flex-wrap items-center gap-2 text-xs"
-            role="group"
-            aria-label="Global market filters"
-          >
-            <div className="flex flex-wrap items-center gap-1 rounded-md border border-border/70 bg-card p-0.5">
-              {ROLE_OPTIONS.map((opt) => (
-                <Button
-                  key={opt}
-                  type="button"
-                  size="sm"
-                  variant={role === opt ? "default" : "ghost"}
-                  onClick={() => setRole(opt)}
-                  className="h-6 px-2 text-[11px]"
-                >
-                  {opt}
-                </Button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-1 rounded-md border border-border/70 bg-card p-0.5">
-              {REGION_OPTIONS.map((opt) => (
-                <Button
-                  key={opt}
-                  type="button"
-                  size="sm"
-                  variant={region === opt ? "default" : "ghost"}
-                  onClick={() => setRegion(opt)}
-                  className="h-6 px-2 text-[11px]"
-                >
-                  {opt}
-                </Button>
-              ))}
-            </div>
+        {/* Global Slice Controls */}
+        <div
+          className="flex flex-wrap items-center gap-2.5 text-xs"
+          role="group"
+          aria-label="Global market filters"
+        >
+          <span className="hidden text-[11px] font-medium uppercase tracking-wider text-muted-foreground sm:inline">
+            Track
+          </span>
+          <div className="flex flex-wrap items-center gap-0.5 rounded-md border border-border bg-card p-0.5">
+            {ROLE_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setRole(opt)}
+                className={cn(
+                  "rounded-[5px] px-2.5 py-1 text-[11px] transition-colors",
+                  role === opt
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {opt}
+              </button>
+            ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            {syncMeta.fx?.inr_per_usd && (
-              <span className="hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
-                <Coins className="size-3" />1 USD = ₹{syncMeta.fx.inr_per_usd.toFixed(2)} ({syncMeta.fx.date})
-              </span>
-            )}
-            <div
-              className="flex items-center gap-0.5 rounded-md border border-border/70 bg-card p-0.5"
-              role="group"
-              aria-label="Currency display toggle"
-            >
-              {(["USD", "INR"] as const).map((code) => (
-                <Button
-                  key={code}
-                  type="button"
-                  size="sm"
-                  variant={currency === code ? "default" : "ghost"}
-                  onClick={() => setCurrency(code)}
-                  className="h-6 px-2 text-[11px] font-mono"
-                >
-                  {code === "USD" ? "USD ($k)" : "INR (LPA)"}
-                </Button>
-              ))}
-            </div>
+          <span className="hidden pl-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground sm:inline">
+            Region
+          </span>
+          <div className="flex items-center gap-0.5 rounded-md border border-border bg-card p-0.5">
+            {REGION_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setRegion(opt)}
+                className={cn(
+                  "rounded-[5px] px-2.5 py-1 text-[11px] transition-colors",
+                  region === opt
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {opt}
+              </button>
+            ))}
           </div>
+        </div>
+
+        <div className="hidden items-center gap-3 text-[11px] text-muted-foreground lg:flex">
+          <span>{syncMeta.registry_health?.ok_boards ?? 0} verified boards</span>
+          <span>·</span>
+          <span>Window {syncMeta.history_start_date}</span>
         </div>
       </div>
     </header>
