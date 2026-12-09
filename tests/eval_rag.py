@@ -137,10 +137,7 @@ def evaluate_rag(
 
     job_keys = [(str(r.source), str(r.source_job_id)) for r in df_jobs.itertuples(index=False)]
     missing_refs = {
-        key
-        for meta in by_persona.values()
-        for key in meta["relevant"]
-        if key not in set(job_keys)
+        key for meta in by_persona.values() for key in meta["relevant"] if key not in set(job_keys)
     }
     if missing_refs:
         raise AssertionError(f"Labels reference jobs absent from {eval_jobs_path}: {missing_refs}")
@@ -217,9 +214,7 @@ def evaluate_rag(
         "hybrid_rrf_recall_at_10": round(
             float(np.mean([r["hybrid_rrf_recall_at_10"] for r in personas_report])), 4
         ),
-        "hybrid_rrf_mrr": round(
-            float(np.mean([r["hybrid_rrf_mrr"] for r in personas_report])), 4
-        ),
+        "hybrid_rrf_mrr": round(float(np.mean([r["hybrid_rrf_mrr"] for r in personas_report])), 4),
         "per_persona": personas_report,
     }
 

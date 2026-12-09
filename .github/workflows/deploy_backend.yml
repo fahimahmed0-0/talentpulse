@@ -1,0 +1,53 @@
+name: Deploy Backend API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "config/**"
+      - "pipeline/ml/**"
+      - "pipeline/ingestion/state_store.py"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+jobs:
+  deploy-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Trigger Render deploy hook if configured
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL not set; skipping Render deploy hook."
+            exit 0
+          fi
+          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Sync backend to Hugging Face Space if configured
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_REPO" ]; then
+            echo "HF_SPACE_REPO or HF_TOKEN unset; skipping HF Space sync."
+            exit 0
+          fi
+          pip install --no-cache-dir huggingface_hub
+          python -c "
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ['HF_TOKEN'])
+          api.upload_folder(
+              folder_path='.',
+              repo_id=os.environ['HF_SPACE_REPO'],
+              repo_type='space',
+              allow_patterns=['backend/**', 'config/**', 'pipeline/__init__.py', 'pipeline/ml/**', 'pipeline/ingestion/__init__.py', 'pipeline/ingestion/state_store.py', 'frontend/public/data/**', 'frontend/public/demo/**', 'pyproject.toml', 'uv.lock', 'README.md'],
+              commit_message='chore(backend): sync API container sources',
+          )
+          "

@@ -69,9 +69,7 @@ def build_resume_query(
     """Format a candidate resume symmetrically with job documents for dense retrieval."""
     cleaned = _clean_text(resume_text)
     headline = " | ".join(line.strip() for line in resume_text.splitlines()[:3] if line.strip())
-    skills_str = (
-        ", ".join(extracted_skills) if extracted_skills else "General Software Engineering"
-    )
+    skills_str = ", ".join(extracted_skills) if extracted_skills else "General Software Engineering"
     return (
         f"Role: {headline[:180]}\nCore Skills: {skills_str}\nSummary: {cleaned[:max_chars]}"
     ).strip()

@@ -1,0 +1,1 @@
+"""TalentPulse FastAPI backend package."""

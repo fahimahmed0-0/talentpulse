@@ -21,6 +21,9 @@ ml = [
     "networkx>=3.4.0",
     "fastembed>=0.4.0",
 ]
+api = [
+    "talentpulse-api",
+]
 discovery = [
     "gliner>=0.2.13",
 ]
@@ -37,10 +40,13 @@ build-backend = "hatchling.build"
 packages = ["config", "pipeline"]
 
 [tool.uv]
-default-groups = ["pipeline", "ml", "dev"]
+default-groups = ["pipeline", "ml", "api", "dev"]
 
 [tool.uv.workspace]
-members = []
+members = ["backend"]
+
+[tool.uv.sources]
+talentpulse-api = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"

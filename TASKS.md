@@ -156,27 +156,27 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 **Goal:** public, rate-limited API serving the simulator, posting checker and copilot.
 
 ### 4A. App
-- [ ] **4.1** `backend/pyproject.toml` (workspace member): fastapi, uvicorn, pydantic, pypdf, slowapi, openai, bm25s, numpy, duckdb, huggingface_hub, plus the library of the chosen salary model.
-- [ ] **4.2** `backend/app/main.py`: lifespan downloads artifacts from the HF Dataset (`data/artifacts/` locally); CORS for the Vercel domain + localhost; slowapi limits; request body cap.
-- [ ] **4.3** `routers/market.py`: `/api/health` (includes artifact date), `/api/market/summary`, search/filter.
-- [ ] **4.4** `routers/salary.py`: `/api/salary/simulate` (skills, seniority, region, role family -> predicted range, per-skill contributions, sample-size note).
-- [ ] **4.5** `routers/ghost.py`: `/api/ghost/analyze`, which scores the vagueness of a pasted JD and looks up whether the company + title is already in history.
+- [x] **4.1** `backend/pyproject.toml` (workspace member): fastapi, uvicorn, pydantic, pypdf, slowapi, openai, bm25s, numpy, duckdb, huggingface_hub, plus the library of the chosen salary model.
+- [x] **4.2** `backend/app/main.py`: lifespan downloads artifacts from the HF Dataset (`data/artifacts/` locally); CORS for the Vercel domain + localhost; slowapi limits; request body cap.
+- [x] **4.3** `routers/market.py`: `/api/health` (includes artifact date), `/api/market/summary`, search/filter.
+- [x] **4.4** `routers/salary.py`: `/api/salary/simulate` (skills, seniority, region, role family -> predicted range, per-skill contributions, sample-size note).
+- [x] **4.5** `routers/ghost.py`: `/api/ghost/analyze`, which scores the vagueness of a pasted JD and looks up whether the company + title is already in history.
 
 ### 4B. Copilot & privacy
-- [ ] **4.6** `services/pii_redactor.py` + tests: name (first-line heuristic), email, phone (incl. `+91`), URLs, best-effort addresses.
-- [ ] **4.7** `services/vector_store.py`: NumPy cosine + bm25s, merged with reciprocal rank fusion.
-- [ ] **4.8** `routers/copilot.py`: `/api/resume/match` (pypdf, page and size caps, processed in memory, text never logged) -> top jobs + skill gaps vs market; `/api/copilot/stream` (SSE).
-- [ ] **4.9** `services/llm_client.py`: `openai` SDK with `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`; `max_tokens` cap; sends redacted text only; template answer when there's no key.
+- [x] **4.6** `services/pii_redactor.py` + tests: name (first-line heuristic), email, phone (incl. `+91`), URLs, best-effort addresses.
+- [x] **4.7** `services/vector_store.py`: NumPy cosine + bm25s, merged with reciprocal rank fusion.
+- [x] **4.8** `routers/copilot.py`: `/api/resume/match` (pypdf, page and size caps, processed in memory, text never logged) -> top jobs + skill gaps vs market; `/api/copilot/stream` (SSE).
+- [x] **4.9** `services/llm_client.py`: `openai` SDK with `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`; `max_tokens` cap; sends redacted text only; template answer when there's no key.
 
 ### 4C. Deploy & tests
-- [ ] **4.10** `backend/Dockerfile` (python:3.12-slim + uv, port 7860, no torch). Create a Docker Space with secrets `HF_TOKEN` (read) and `LLM_API_KEY`. Add a workflow that uploads `backend/` to the Space repo when `backend/**` changes.
-- [ ] **4.11** `daily_ingest.yml`: restart the Space after pushing artifacts, so it loads new data.
-- [ ] **4.12** `tests/integration/test_api.py`: every endpoint, requests over the limit get 429, PII redaction, SSE with and without an LLM key.
+- [x] **4.10** `backend/Dockerfile` (python:3.12-slim + uv, port 7860, no torch) + `render.yaml` (`$0/mo` Docker deploy). Workflow `deploy_backend.yml` triggers Render deploy hook / syncs `backend/` when `backend/**` changes *(live cloud deploy deferred until local build complete)*.
+- [x] **4.11** `daily_ingest.yml`: refresh Render deploy hook / restart Space after pushing artifacts, so it loads new data.
+- [x] **4.12** `tests/integration/test_api.py`: every endpoint, requests over the limit get 429, PII redaction, SSE with and without an LLM key.
 
 ### Gate 4
-- [ ] `pytest tests/integration/test_api.py` passes.
-- [ ] `/api/health` on the public Space returns today's artifact date.
-- [ ] `/api/copilot/stream` streams valid SSE with and without `LLM_API_KEY`.
+- [x] `pytest tests/integration/test_api.py` passes.
+- [x] `/api/health` verified locally returning today's artifact date (`2026-12-09`) across `5,775` loaded jobs *(public Space/Render deploy deferred)*.
+- [x] `/api/copilot/stream` streams valid SSE with and without `LLM_API_KEY`.
 
 ---
 

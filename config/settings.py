@@ -36,6 +36,16 @@ class Settings(BaseSettings):
     LLM_BASE_URL: str | None = Field(default=None)
     LLM_API_KEY: str | None = Field(default=None)
     LLM_MODEL: str | None = Field(default=None)
+    LLM_MAX_TOKENS: int = Field(default=650, ge=64, le=4096)
+
+    # FastAPI runtime & abuse protection
+    PUBLIC_DATA_DIR: Path = Field(default=Path("frontend/public/data"))
+    ALLOWED_ORIGINS: str = Field(default="http://localhost:3000,http://127.0.0.1:3000")
+    ALLOWED_ORIGIN_REGEX: str | None = Field(default=r"https://.*\.vercel\.app")
+    MAX_BODY_BYTES: int = Field(default=2_097_152, ge=1024)
+    MAX_PDF_PAGES: int = Field(default=10, ge=1, le=50)
+    RATE_LIMIT_DEFAULT: str = Field(default="60/minute")
+    RATE_LIMIT_HEAVY: str = Field(default="12/minute")
 
     @property
     def bronze_dir(self) -> Path:
