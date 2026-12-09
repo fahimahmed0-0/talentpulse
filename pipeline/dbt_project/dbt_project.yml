@@ -1,0 +1,31 @@
+name: talentpulse
+version: "0.1.0"
+config-version: 2
+
+profile: talentpulse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  bronze_glob: "../../data/bronze/*/*/*.parquet"
+  registry_path: "../../config/companies_registry.json"
+  state_prev_dir: "../../data/state/prev"
+  state_next_dir: "../../data/state/next"
+  run_date: "2026-12-09"
+
+models:
+  talentpulse:
+    bronze:
+      +materialized: view
+    silver:
+      +materialized: table
+    gold:
+      +materialized: table

@@ -1,0 +1,70 @@
+"""Unit tests for state_store pull_state and push_state."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import duckdb
+import pytest
+from huggingface_hub.errors import EntryNotFoundError
+
+from config.settings import Settings
+from pipeline.ingestion.state_store import STATE_FILES, pull_state, push_state
+
+
+def test_local_pull_bootstraps_empty_schemas(tmp_path: Path) -> None:
+    """First local pull creates 0-row typed Parquet files in data/state/prev/."""
+    settings = Settings(DATA_DIR=tmp_path / "data", _env_file=tmp_path / "none.env")
+    prev_dir = pull_state(settings=settings)
+
+    for fname in STATE_FILES:
+        path = prev_dir / fname
+        assert path.exists()
+        rows = duckdb.sql(f"SELECT count(*) FROM read_parquet('{path.as_posix()}')").fetchall()
+        assert rows[0][0] == 0
+
+
+def test_local_push_copies_next_to_prev(tmp_path: Path) -> None:
+    """Without HF_TOKEN, push_state copies Parquet files from next/ to prev/."""
+    settings = Settings(DATA_DIR=tmp_path / "data", _env_file=tmp_path / "none.env")
+    settings.state_next_dir.mkdir(parents=True, exist_ok=True)
+    for fname in STATE_FILES:
+        (settings.state_next_dir / fname).write_bytes(b"parquet-placeholder-" + fname.encode())
+
+    push_state(settings=settings)
+
+    for fname in STATE_FILES:
+        assert (settings.state_prev_dir / fname).read_bytes() == (
+            settings.state_next_dir / fname
+        ).read_bytes()
+
+
+def test_push_raises_if_next_missing(tmp_path: Path) -> None:
+    """push_state raises FileNotFoundError if state/next files are absent."""
+    settings = Settings(DATA_DIR=tmp_path / "data", _env_file=tmp_path / "none.env")
+    with pytest.raises(FileNotFoundError):
+        push_state(settings=settings)
+
+
+def test_hf_pull_handles_missing_remote_and_push_uploads(tmp_path: Path) -> None:
+    """When HF credentials are set, pull tolerates missing files and push uploads."""
+    settings = Settings(
+        DATA_DIR=tmp_path / "data",
+        HF_TOKEN="hf_test_token",
+        HF_STATE_REPO="user/talentpulse-state",
+        _env_file=tmp_path / "none.env",
+    )
+    mock_api = MagicMock()
+    mock_api.hf_hub_download.side_effect = EntryNotFoundError("not yet uploaded")
+
+    prev_dir = pull_state(settings=settings, hf_api=mock_api)
+    assert (prev_dir / "job_history.parquet").exists()
+
+    # Populate next/ and verify upload calls
+    settings.state_next_dir.mkdir(parents=True, exist_ok=True)
+    for fname in STATE_FILES:
+        (settings.state_next_dir / fname).write_bytes(b"data")
+
+    push_state(settings=settings, hf_api=mock_api)
+    assert mock_api.upload_file.call_count == len(STATE_FILES)

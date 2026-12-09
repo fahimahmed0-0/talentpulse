@@ -1,0 +1,7 @@
+talentpulse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('TP_DUCKDB_PATH', '../../data/talentpulse.duckdb') }}"
+      threads: 4

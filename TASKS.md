@@ -57,12 +57,12 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 - [x] **1.8** `tests/unit/test_ingestion.py` with saved payloads in `tests/fixtures/ats/`: field mapping, `content_hash` stable across runs, one failing source doesn't stop the others.
 
 ### 1C. State & dbt
-- [ ] **1.9** `pipeline/ingestion/state_store.py`: `pull()` downloads state into `data/state/prev/` (empty on the first run); `push()` uploads `data/state/next/`. Without `HF_TOKEN` it just copies `next/` -> `prev/` on disk.
-- [ ] **1.10** `pipeline/dbt_project/` with `dbt_project.yml`, `profiles.yml` (DuckDB file under `data/`), and sources for today's Bronze + `data/state/prev/`.
-- [ ] **1.11** `stg_jobs`: strip HTML, standardize timestamps, join `company_domain` from the registry, simple title regex for the 3 role families (full seeds come in 2.7).
-- [ ] **1.12** `int_job_history` -> `data/state/next/job_history.parquet` (`first_seen_at`, `last_seen_at`), plus `job_descriptions.parquet` holding only new `content_hash` rows. Running it twice on the same day must give identical output.
-- [ ] **1.13** `mart_market_pulse` (volume by date / role family / region), exported to `frontend/public/data/mart_market_pulse.json`, plus `sync_meta.json` (run time, per-source counts, history start date).
-- [ ] **1.14** `pipeline/run_all.py`: pull state -> ingest -> `dbt build` -> export -> push state.
+- [x] **1.9** `pipeline/ingestion/state_store.py`: `pull()` downloads state into `data/state/prev/` (empty on the first run); `push()` uploads `data/state/next/`. Without `HF_TOKEN` it just copies `next/` -> `prev/` on disk.
+- [x] **1.10** `pipeline/dbt_project/` with `dbt_project.yml`, `profiles.yml` (DuckDB file under `data/`), and sources for today's Bronze + `data/state/prev/`.
+- [x] **1.11** `stg_jobs`: strip HTML, standardize timestamps, join `company_domain` from the registry, simple title regex for the 3 role families (full seeds come in 2.7).
+- [x] **1.12** `int_job_history` -> `data/state/next/job_history.parquet` (`first_seen_at`, `last_seen_at`), plus `job_descriptions.parquet` holding only new `content_hash` rows. Running it twice on the same day must give identical output.
+- [x] **1.13** `mart_market_pulse` (volume by date / role family / region), exported to `frontend/public/data/mart_market_pulse.json`, plus `sync_meta.json` (run time, per-source counts, history start date).
+- [x] **1.14** `pipeline/run_all.py`: pull state -> ingest -> `dbt build` -> export -> push state.
 
 ### 1D. Frontend
 - [ ] **1.15** Scaffold `frontend/` (create-next-app: TypeScript, App Router, Tailwind, ESLint), init shadcn/ui, add ECharts.
