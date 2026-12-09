@@ -60,6 +60,23 @@ def build_embedding_document(
     return f"Role: {title}\nCore Skills: {skills_str}\nSummary: {desc}".strip()
 
 
+def build_resume_query(
+    resume_text: str,
+    extracted_skills: list[str] | tuple[str, ...],
+    *,
+    max_chars: int = 1600,
+) -> str:
+    """Format a candidate resume symmetrically with job documents for dense retrieval."""
+    cleaned = _clean_text(resume_text)
+    headline = " | ".join(line.strip() for line in resume_text.splitlines()[:3] if line.strip())
+    skills_str = (
+        ", ".join(extracted_skills) if extracted_skills else "General Software Engineering"
+    )
+    return (
+        f"Role: {headline[:180]}\nCore Skills: {skills_str}\nSummary: {cleaned[:max_chars]}"
+    ).strip()
+
+
 def normalize_vectors(vectors: np.ndarray) -> np.ndarray:
     """Return float32 L2-normalized vectors safely."""
     arr = np.asarray(vectors, dtype=np.float32)

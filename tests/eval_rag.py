@@ -1,8 +1,8 @@
 """Offline RAG retrieval benchmark on the frozen eval_jobs.parquet snapshot.
 
-Evaluates dense FastEmbed retrieval (BAAI/bge-small-en-v1.5) and a lexical BM25-style
-keyword overlap baseline against the hand-labeled persona -> relevant job pairs in
-``tests/fixtures/rag_labels.jsonl``, reporting Recall@10 and MRR.
+Evaluates dense FastEmbed retrieval (BAAI/bge-small-en-v1.5), lexical BM25, and
+symmetric Skill-Cosine + Dense + BM25 Hybrid RRF against the hand-labeled
+persona -> relevant job pairs in ``tests/fixtures/rag_labels.jsonl``.
 """
 
 from __future__ import annotations
@@ -19,9 +19,11 @@ import pandas as pd
 
 from pipeline.ml.embedder import (
     build_embedding_document,
+    build_resume_query,
     get_embedding_backend,
     normalize_vectors,
 )
+from pipeline.ml.skill_extractor import get_skill_extractor
 
 DEFAULT_EVAL_JOBS_PATH = Path("tests/fixtures/eval_jobs.parquet")
 DEFAULT_LABELS_PATH = Path("tests/fixtures/rag_labels.jsonl")
@@ -58,17 +60,45 @@ def _bm25_scores(query: str, corpus_tokens: list[list[str]]) -> np.ndarray:
     return scores
 
 
-def _rrf_combine(dense_order: list[int], lexical_order: list[int], *, k: int = 60) -> list[int]:
+def _skill_cosine_scores(
+    resume_skills: set[str],
+    job_skill_sets: list[set[str]],
+) -> np.ndarray:
+    if not resume_skills:
+        return np.zeros(len(job_skill_sets), dtype=np.float64)
+    scores = np.zeros(len(job_skill_sets), dtype=np.float64)
+    r_len = len(resume_skills)
+    for idx, j_skills in enumerate(job_skill_sets):
+        if not j_skills:
+            continue
+        overlap = len(resume_skills & j_skills)
+        if overlap:
+            scores[idx] = overlap / math.sqrt(r_len * len(j_skills))
+    return scores
+
+
+def _rrf_combine(
+    dense_order: list[int],
+    lexical_order: list[int],
+    skill_order: list[int] | None = None,
+    *,
+    k: int = 60,
+) -> list[int]:
     scores: dict[int, float] = defaultdict(float)
     for rank, idx in enumerate(dense_order, start=1):
         scores[idx] += 1.0 / (k + rank)
     for rank, idx in enumerate(lexical_order, start=1):
         scores[idx] += 1.0 / (k + rank)
+    if skill_order is not None:
+        for rank, idx in enumerate(skill_order, start=1):
+            scores[idx] += 0.5 / (k + rank)
     return [idx for idx, _ in sorted(scores.items(), key=lambda item: (-item[1], item[0]))]
 
 
 def _compute_metrics(
-    ranked_keys: list[tuple[str, str]], relevant_keys: set[tuple[str, str]], k: int = 10
+    ranked_keys: list[tuple[str, str]],
+    relevant_keys: set[tuple[str, str]],
+    k: int = 10,
 ) -> tuple[float, float]:
     top_k = ranked_keys[:k]
     hits = sum(1 for item in top_k if item in relevant_keys)
@@ -107,11 +137,15 @@ def evaluate_rag(
 
     job_keys = [(str(r.source), str(r.source_job_id)) for r in df_jobs.itertuples(index=False)]
     missing_refs = {
-        key for meta in by_persona.values() for key in meta["relevant"] if key not in set(job_keys)
+        key
+        for meta in by_persona.values()
+        for key in meta["relevant"]
+        if key not in set(job_keys)
     }
     if missing_refs:
         raise AssertionError(f"Labels reference jobs absent from {eval_jobs_path}: {missing_refs}")
 
+    job_skill_sets = [{str(s) for s in r.skills} for r in df_jobs.itertuples(index=False)]
     docs = [
         build_embedding_document(
             r.title_raw,
@@ -123,21 +157,27 @@ def evaluate_rag(
     ]
     corpus_tokens = [_tokenize(doc) for doc in docs]
 
+    extractor = get_skill_extractor()
     embedder = get_embedding_backend()
     doc_vecs = normalize_vectors(np.vstack(list(embedder.embed(docs, batch_size=32))))
 
     personas_report: list[dict[str, Any]] = []
     for pid, meta in by_persona.items():
         resume_text = meta["resume_path"].read_text(encoding="utf-8")
-        q_vec = normalize_vectors(np.vstack(list(embedder.embed([resume_text], batch_size=1))))[0]
+        resume_skills = [skill for skill, _ in extractor.extract(None, resume_text)]
+        query_doc = build_resume_query(resume_text, resume_skills)
 
+        q_vec = normalize_vectors(np.vstack(list(embedder.embed([query_doc], batch_size=1))))[0]
         dense_scores = doc_vecs @ q_vec
         dense_order = np.argsort(-dense_scores).tolist()
 
         bm25 = _bm25_scores(resume_text, corpus_tokens)
         lexical_order = np.argsort(-bm25).tolist()
 
-        rrf_order = _rrf_combine(dense_order, lexical_order)
+        skill_scores = _skill_cosine_scores(set(resume_skills), job_skill_sets)
+        skill_order = np.argsort(-skill_scores).tolist()
+
+        rrf_order = _rrf_combine(dense_order, lexical_order, skill_order)
 
         d_recall, d_mrr = _compute_metrics(
             [job_keys[i] for i in dense_order], meta["relevant"], k=top_k
@@ -162,7 +202,7 @@ def evaluate_rag(
             }
         )
 
-    summary = {
+    return {
         "n_eval_jobs": len(df_jobs),
         "n_personas": len(personas_report),
         "n_labeled_pairs": len(labels),
@@ -177,10 +217,11 @@ def evaluate_rag(
         "hybrid_rrf_recall_at_10": round(
             float(np.mean([r["hybrid_rrf_recall_at_10"] for r in personas_report])), 4
         ),
-        "hybrid_rrf_mrr": round(float(np.mean([r["hybrid_rrf_mrr"] for r in personas_report])), 4),
+        "hybrid_rrf_mrr": round(
+            float(np.mean([r["hybrid_rrf_mrr"] for r in personas_report])), 4
+        ),
         "per_persona": personas_report,
     }
-    return summary
 
 
 if __name__ == "__main__":
