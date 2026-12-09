@@ -1,0 +1,47 @@
+name: Daily Job Market Ingest
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install Python 3.12 and pipeline dependencies
+        run: uv sync --locked --no-group dev
+
+      - name: Run daily ELT pipeline
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_STATE_REPO: ${{ vars.HF_STATE_REPO }}
+        run: uv run python -m pipeline.run_all
+
+      - name: Commit updated Gold exports if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/data/
+          if git diff --cached --quiet; then
+            echo "No changes in frontend/public/data/"
+            exit 0
+          fi
+          git commit -m "chore(data): daily market pulse refresh [skip ci]" || true
+          git push

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-and-dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install Python 3.12 and dependencies
+        run: uv sync --locked
+
+      - name: Lint with Ruff
+        run: uv run ruff check .
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+      - name: Verify dbt build on committed Bronze fixture
+        env:
+          TP_DUCKDB_PATH: "${{ runner.temp }}/ci_talentpulse.duckdb"
+        run: |
+          mkdir -p "${{ runner.temp }}/ci_data/state/prev" "${{ runner.temp }}/ci_data/state/next"
+          uv run python -c "from pathlib import Path; from pipeline.ingestion.state_store import ensure_prev_schemas; ensure_prev_schemas(Path('${{ runner.temp }}/ci_data/state/prev'))"
+          uv run dbt build \
+            --project-dir pipeline/dbt_project \
+            --profiles-dir pipeline/dbt_project \
+            --vars "{\"bronze_glob\": \"${{ github.workspace }}/tests/fixtures/bronze/*.parquet\", \"registry_path\": \"${{ github.workspace }}/config/companies_registry.json\", \"state_prev_dir\": \"${{ runner.temp }}/ci_data/state/prev\", \"state_next_dir\": \"${{ runner.temp }}/ci_data/state/next\", \"run_date\": \"2026-12-09\"}"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build

@@ -65,18 +65,18 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 - [x] **1.14** `pipeline/run_all.py`: pull state -> ingest -> `dbt build` -> export -> push state.
 
 ### 1D. Frontend
-- [ ] **1.15** Scaffold `frontend/` (create-next-app: TypeScript, App Router, Tailwind, ESLint), init shadcn/ui, add ECharts.
-- [ ] **1.16** Market Pulse page: KPI cards + volume trend from `mart_market_pulse.json`; Sync Badge from `sync_meta.json`.
+- [x] **1.15** Scaffold `frontend/` (create-next-app: TypeScript, App Router, Tailwind, ESLint), init shadcn/ui, add ECharts.
+- [x] **1.16** Market Pulse page: KPI cards + volume trend from `mart_market_pulse.json`; Sync Badge from `sync_meta.json`.
 - [ ] **1.17** Vercel project with root directory `frontend/`; first deploy.
 
 ### 1E. Automation
-- [ ] **1.18** `.github/workflows/ci.yml`: ruff, pytest, `dbt build` on fixture Bronze (`tests/fixtures/bronze/`), `npm ci`, `tsc --noEmit`, lint, `next build`.
-- [ ] **1.19** `.github/workflows/daily_ingest.yml`: `schedule` + `workflow_dispatch`; `permissions: contents: write`; `concurrency: daily-ingest`; uv with cache; `run_all.py`; commit `frontend/public/data/` only when it changed (each commit also triggers a Vercel deploy).
-- [ ] **1.20** Minimal `README.md`: what it is, how to run locally.
+- [x] **1.18** `.github/workflows/ci.yml`: ruff, pytest, `dbt build` on fixture Bronze (`tests/fixtures/bronze/`), `npm ci`, `tsc --noEmit`, lint, `next build`.
+- [x] **1.19** `.github/workflows/daily_ingest.yml`: `schedule` + `workflow_dispatch`; `permissions: contents: write`; `concurrency: daily-ingest`; uv with cache; `run_all.py`; commit `frontend/public/data/` only when it changed (each commit also triggers a Vercel deploy).
+- [x] **1.20** Minimal `README.md`: what it is, how to run locally.
 
 ### Gate 1
-- [ ] `pytest tests/unit/test_ingestion.py` passes.
-- [ ] Two manual runs on the same day produce identical state.
+- [x] `pytest tests/unit/test_ingestion.py` passes.
+- [x] Two manual runs on the same day produce identical state.
 - [ ] The cron ran on 2 consecutive days: `first_seen_at` was kept and `last_seen_at` advanced.
 - [ ] The Vercel page shows live data; `git status` never shows `data/`.
 
