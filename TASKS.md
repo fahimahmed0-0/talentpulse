@@ -212,10 +212,10 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 
 ## Phase 6: Recruiter-Ready Documentation
 
-- [ ] **6.1** `docs/architecture.md`: storage layout, trade-offs, India coverage limits, disclosure rates, data rights, why Ridge or LightGBM won.
-- [ ] **6.2** `README.md`: Live Demo link, Mermaid diagram, verified metrics, how to run locally (no keys needed), resume bullets.
-- [ ] **6.3** `LICENSE` (e.g. MIT) + a data attribution section (O*NET CC BY 4.0, ESCO, Himalayas, Remotive, Frankfurter/ECB).
-- [ ] **6.4** Screenshots and a demo GIF in `docs/assets/`.
+- [x] **6.1** `docs/architecture.md`: storage layout, trade-offs, India coverage limits, disclosure rates, data rights, why Ridge or LightGBM won.
+- [x] **6.2** `README.md`: Live Demo link, Mermaid diagram, verified metrics, how to run locally (no keys needed), resume bullets.
+- [x] **6.3** `LICENSE` (e.g. MIT) + a data attribution section (O*NET CC BY 4.0, ESCO, Himalayas, Remotive, Frankfurter/ECB).
+- [x] **6.4** Screenshots and a demo GIF in `docs/assets/`.
 
 ### Gate 6
 - [ ] A clean local run (`pipeline/run_all.py` -> backend tests -> frontend build -> Playwright) passes.
