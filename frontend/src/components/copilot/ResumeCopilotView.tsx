@@ -132,8 +132,8 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
           Privacy-First Resume Copilot & Gap Roadmap
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Hybrid Dense (`bge-small-en-v1.5`) + BM25 + Skill-Cosine matching processed in memory. Names,
-          emails, phones, URLs, and addresses are scrubbed prior to any LLM call.
+          Hybrid Dense (bge-small-en-v1.5) + BM25 + Skill-Cosine matching processed in memory.
+          Names, emails, phones, URLs, and addresses are scrubbed prior to any LLM call.
         </p>
       </div>
 

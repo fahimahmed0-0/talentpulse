@@ -1,10 +1,11 @@
 import { SkillConstellationView } from "@/components/graph/SkillConstellationView";
-import { loadSkillDemand, loadSkillGraph, loadSyncMeta } from "@/lib/data";
+import { loadHypeVsHiring, loadSkillDemand, loadSkillGraph, loadSyncMeta } from "@/lib/data";
 
 export default async function SkillsPage() {
-  const [graph, skillDemand, syncMeta] = await Promise.all([
+  const [graph, skillDemand, hypeVsHiring, syncMeta] = await Promise.all([
     loadSkillGraph(),
     loadSkillDemand(),
+    loadHypeVsHiring(),
     loadSyncMeta(),
   ]);
 
@@ -12,6 +13,7 @@ export default async function SkillsPage() {
     <SkillConstellationView
       graph={graph}
       skillDemand={skillDemand}
+      hypeVsHiring={hypeVsHiring}
       syncMeta={syncMeta}
     />
   );

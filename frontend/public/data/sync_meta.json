@@ -1,9 +1,9 @@
 {
   "run_date": "2026-12-09",
-  "ingested_at": "2026-12-09T10:10:16.948429+00:00",
+  "ingested_at": "2026-12-09T12:23:43.293564+00:00",
   "history_start_date": "2026-12-09",
-  "total_bronze_rows": 17267,
-  "total_open_target_jobs": 5775,
+  "total_bronze_rows": 18350,
+  "total_open_target_jobs": 6095,
   "fx": {
     "source": "frankfurter",
     "date": "2026-12-08",
@@ -40,12 +40,20 @@
     {
       "name": "Remotive",
       "url": "https://remotive.com"
+    },
+    {
+      "name": "Arbeitnow",
+      "url": "https://www.arbeitnow.com"
+    },
+    {
+      "name": "Hacker News (Algolia)",
+      "url": "https://news.ycombinator.com"
     }
   ],
   "sources": {
     "greenhouse": {
       "status": "ok",
-      "row_count": 11201,
+      "row_count": 11213,
       "error_count": 0
     },
     "lever": {
@@ -60,7 +68,7 @@
     },
     "recruitee": {
       "status": "ok",
-      "row_count": 29,
+      "row_count": 33,
       "error_count": 0
     },
     "smartrecruiters": {
@@ -81,6 +89,16 @@
     "remotive": {
       "status": "ok",
       "row_count": 13,
+      "error_count": 0
+    },
+    "arbeitnow": {
+      "status": "ok",
+      "row_count": 888,
+      "error_count": 0
+    },
+    "hn_hiring": {
+      "status": "ok",
+      "row_count": 179,
       "error_count": 0
     },
     "adzuna": {

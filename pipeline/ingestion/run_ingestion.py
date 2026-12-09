@@ -29,7 +29,9 @@ from pipeline.ingestion.ats_clients import (
 from pipeline.ingestion.board_clients import (
     BOARD_SOURCES,
     fetch_adzuna,
+    fetch_arbeitnow,
     fetch_himalayas,
+    fetch_hn_hiring,
     fetch_remotive,
 )
 from pipeline.ingestion.check_registry import summarize_board_health
@@ -148,6 +150,20 @@ def run_ingestion(
                     )
                 elif source == "remotive":
                     records = await fetch_remotive(
+                        ingested_at=ingested_at,
+                        client=client,
+                        max_retries=max_retries,
+                        base_delay=base_delay,
+                    )
+                elif source == "arbeitnow":
+                    records = await fetch_arbeitnow(
+                        ingested_at=ingested_at,
+                        client=client,
+                        max_retries=max_retries,
+                        base_delay=base_delay,
+                    )
+                elif source == "hn_hiring":
+                    records = await fetch_hn_hiring(
                         ingested_at=ingested_at,
                         client=client,
                         max_retries=max_retries,

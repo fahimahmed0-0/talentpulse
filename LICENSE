@@ -38,6 +38,10 @@ governed by their respective licenses and terms:
   credits Remotive and links directly to original postings.
 - Greenhouse / Lever / Ashby / SmartRecruiters / Recruitee / Workable: Public
   ATS career-board JSON endpoints queried via explicit board tokens.
+- Arbeitnow (arbeitnow.com): Public European & remote tech job feed credited
+  and linked back to original postings.
+- Hacker News "Who is Hiring?" (via Algolia HN Search API): Public hiring thread
+  comments attributed cleanly back to news.ycombinator.com item links.
 - Frankfurter / European Central Bank (frankfurter.dev): Free reference currency
   exchange rates used for USD/INR conversion.
 

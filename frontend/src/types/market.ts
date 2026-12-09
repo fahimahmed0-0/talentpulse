@@ -361,3 +361,40 @@ export interface ResumeMatchResponse {
   matched_jobs: MatchedJobItem[];
   skill_gaps: SkillGapItem[];
 }
+
+export type HypeQuadrant =
+  | "Core Standard"
+  | "Silent Workhorse"
+  | "Early Hype"
+  | "Niche Specialist";
+
+export interface HypeVsHiringItem {
+  canonical_skill: string;
+  skill_category: string;
+  open_jobs: number;
+  share_pct: number;
+  n_salaries: number;
+  median_salary_usd: number | null;
+  pypi_package: string | null;
+  npm_package: string | null;
+  github_repo: string | null;
+  pypi_downloads_30d: number | null;
+  npm_downloads_30d: number | null;
+  ecosystem_downloads_30d: number;
+  github_stars: number | null;
+  hype_score: number;
+  hiring_score: number;
+  quadrant: HypeQuadrant;
+}
+
+export interface HypeVsHiringPayload {
+  generated_at: string;
+  github_authenticated: boolean;
+  github_rate_limited: boolean;
+  tracked_skill_count: number;
+  hype_median: number;
+  hiring_median: number;
+  telemetry_sources: string[];
+  methodology_note: string;
+  items: HypeVsHiringItem[];
+}

@@ -1,4 +1,5 @@
 import companyVelocityData from "../../public/data/mart_company_velocity.json";
+import hypeVsHiringData from "../../public/data/mart_hype_vs_hiring.json";
 import pulseData from "../../public/data/mart_market_pulse.json";
 import skillDemandData from "../../public/data/mart_skill_demand.json";
 import skillGraphData from "../../public/data/mart_skill_graph.json";
@@ -6,6 +7,7 @@ import salaryModelData from "../../public/data/salary_model.json";
 import syncMetaData from "../../public/data/sync_meta.json";
 import type {
   CompanyVelocityPayload,
+  HypeVsHiringPayload,
   MarketPulsePayload,
   SalaryModelPayload,
   SkillDemandPayload,
@@ -35,4 +37,8 @@ export async function loadCompanyVelocity(): Promise<CompanyVelocityPayload> {
 
 export async function loadSalaryModel(): Promise<SalaryModelPayload> {
   return salaryModelData as SalaryModelPayload;
+}
+
+export async function loadHypeVsHiring(): Promise<HypeVsHiringPayload> {
+  return hypeVsHiringData as HypeVsHiringPayload;
 }

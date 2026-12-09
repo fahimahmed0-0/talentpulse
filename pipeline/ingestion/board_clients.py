@@ -9,8 +9,10 @@ Respects upstream usage rules:
 
 from __future__ import annotations
 
+import html
 import json
 import logging
+import re
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote_plus
@@ -29,7 +31,7 @@ from pipeline.ingestion.ats_clients import (
 
 logger = logging.getLogger(__name__)
 
-BOARD_SOURCES = ("himalayas", "remotive", "adzuna")
+BOARD_SOURCES = ("himalayas", "remotive", "arbeitnow", "hn_hiring", "adzuna")
 
 ATTRIBUTION_REQUIRED: dict[str, dict[str, str]] = {
     "himalayas": {
@@ -40,10 +42,33 @@ ATTRIBUTION_REQUIRED: dict[str, dict[str, str]] = {
         "name": "Remotive",
         "url": "https://remotive.com",
     },
+    "arbeitnow": {
+        "name": "Arbeitnow",
+        "url": "https://www.arbeitnow.com",
+    },
+    "hn_hiring": {
+        "name": "Hacker News (Algolia)",
+        "url": "https://news.ycombinator.com",
+    },
 }
 
 DEFAULT_ADZUNA_COUNTRIES = ("in", "us")
 DEFAULT_ADZUNA_QUERIES = ("software engineer", "data engineer", "machine learning")
+
+_HN_SALARY_HINT_RE = re.compile(
+    r"(?:[$€£₹]\s*\d|\b\d{2,3}\s*k\b|\b\d+(?:\.\d+)?\s*lpa\b|\bcomp(?:ensation)?\b)",
+    re.IGNORECASE,
+)
+_HN_LOCATION_HINT_RE = re.compile(
+    r"\b(remote|onsite|on-site|hybrid|san francisco|sf|nyc|new york|london|berlin|"
+    r"europe|eu|usa|us|uk|canada|toronto|seattle|austin|boston|bengaluru|bangalore|"
+    r"india|worldwide|anywhere|apac|emea)\b",
+    re.IGNORECASE,
+)
+_HN_PROSE_HIRING_RE = re.compile(
+    r"^([A-Z][A-Za-z0-9 .&'-]{1,45}?)\s+(?:is|are)\s+hiring\s+(?:a|an)?\s*([^.!?\n]{5,90})",
+    re.IGNORECASE,
+)
 
 
 def normalize_himalayas_jobs(
@@ -331,3 +356,250 @@ async def fetch_adzuna(
         if owns_client:
             await active_client.aclose()
     return records, False
+
+
+def _strip_html_lines(raw_html: str) -> list[str]:
+    """Convert raw HTML comment into cleaned non-empty plain-text lines."""
+    normalized = re.sub(r"</?(?:p|br|div|li|tr)\b[^>]*>", "\n", raw_html or "", flags=re.IGNORECASE)
+    normalized = re.sub(r"<[^>]+>", " ", normalized)
+    text = html.unescape(normalized)
+    lines: list[str] = []
+    for raw_line in text.splitlines():
+        compact = " ".join(raw_line.split()).strip()
+        if compact:
+            lines.append(compact)
+    return lines
+
+
+def parse_hn_hiring_comment(html_text: str) -> dict[str, Any] | None:
+    """Parse an HN Who-is-Hiring top-level comment into structured posting fields.
+
+    Returns None for meta discussion, flagged/dead entries, or short non-job replies.
+    """
+    lines = _strip_html_lines(html_text)
+    if not lines:
+        return None
+
+    full_text = "\n".join(lines)
+    if len(full_text) < 40 or full_text.lower().startswith(("[dead]", "[flagged]", "[delayed]")):
+        return None
+
+    header = lines[0]
+    company_raw = ""
+    title_raw = ""
+    location_parts: list[str] = []
+    salary_parts: list[str] = []
+
+    if "|" in header:
+        parts = [part.strip() for part in header.split("|") if part.strip()]
+        if len(parts) < 2:
+            return None
+        company_raw = parts[0][:100]
+        role_candidates: list[str] = []
+        for token in parts[1:]:
+            if _HN_SALARY_HINT_RE.search(token):
+                salary_parts.append(token)
+            elif _HN_LOCATION_HINT_RE.search(token) and not re.search(
+                r"\b(engineer|developer|scientist|architect|manager|lead|analyst)\b",
+                token,
+                re.IGNORECASE,
+            ):
+                location_parts.append(token)
+            elif token.lower().startswith(("http://", "https://")):
+                continue
+            else:
+                role_candidates.append(token)
+        title_raw = role_candidates[0][:140] if role_candidates else parts[1][:140]
+    else:
+        prose_match = _HN_PROSE_HIRING_RE.match(header)
+        if not prose_match:
+            return None
+        company_raw = prose_match.group(1).strip()[:100]
+        title_raw = prose_match.group(2).strip()[:140]
+        if _HN_LOCATION_HINT_RE.search(header):
+            location_parts.append(" ".join(_HN_LOCATION_HINT_RE.findall(header)))
+
+    if not company_raw or not title_raw:
+        return None
+
+    location_raw = ", ".join(location_parts) if location_parts else "Remote / Unspecified"
+    lower_header_and_loc = f"{header} {location_raw}".lower()
+    remote_flag = True if "remote" in lower_header_and_loc else None
+    region_hint = (
+        "India"
+        if any(tok in lower_header_and_loc for tok in ("india", "bengaluru", "bangalore"))
+        else "Global"
+    )
+    salary_text = " | ".join(salary_parts).strip() or None
+
+    return {
+        "company_raw": company_raw,
+        "title_raw": title_raw,
+        "location_raw": location_raw,
+        "remote_flag": remote_flag,
+        "region_hint": region_hint,
+        "salary_text": salary_text,
+    }
+
+
+def normalize_arbeitnow_jobs(
+    payload: dict[str, Any],
+    ingested_at: str,
+) -> list[dict[str, Any]]:
+    """Map an Arbeitnow public JSON page into unified Bronze records."""
+    records: list[dict[str, Any]] = []
+    for job in payload.get("data") or []:
+        slug = str(job.get("slug") or "").strip()
+        if not slug:
+            continue
+        location_raw = (job.get("location") or "Europe").strip()
+        remote_raw = job.get("remote")
+        remote_flag = (
+            bool(remote_raw)
+            if isinstance(remote_raw, bool)
+            else ("remote" in location_raw.lower() or None)
+        )
+        region_hint = "India" if "india" in location_raw.lower() else "Global"
+        tags = [str(t).strip() for t in (job.get("tags") or []) if t]
+        tag_prefix = f"<p>Tags: {', '.join(tags)}</p>\n" if tags else ""
+        desc = f"{tag_prefix}{job.get('description') or ''}"
+
+        records.append(
+            build_bronze_record(
+                source="arbeitnow",
+                source_job_id=slug,
+                company_raw=job.get("company_name") or "",
+                company_domain="",
+                region_hint=region_hint,
+                title_raw=job.get("title") or "",
+                location_raw=location_raw,
+                remote_flag=remote_flag,
+                description_html=desc,
+                salary_raw=None,
+                source_posted_at=to_iso_utc(job.get("created_at")),
+                apply_url=job.get("url") or "",
+                ingested_at=ingested_at,
+            )
+        )
+    return records
+
+
+def normalize_hn_hiring_items(
+    item_payload: dict[str, Any],
+    ingested_at: str,
+    *,
+    max_items: int = 500,
+) -> list[dict[str, Any]]:
+    """Map Algolia HN item children from the monthly Who-is-Hiring thread into Bronze records."""
+    records: list[dict[str, Any]] = []
+    for child in (item_payload.get("children") or [])[:max_items]:
+        child_id = child.get("id")
+        raw_text = child.get("text") or ""
+        if not child_id or not raw_text:
+            continue
+        parsed = parse_hn_hiring_comment(raw_text)
+        if parsed is None:
+            continue
+
+        salary_raw = (
+            json.dumps({"text": parsed["salary_text"]}, sort_keys=True)
+            if parsed["salary_text"]
+            else None
+        )
+        posted_ts = child.get("created_at_i") or child.get("created_at")
+
+        records.append(
+            build_bronze_record(
+                source="hn_hiring",
+                source_job_id=str(child_id),
+                company_raw=parsed["company_raw"],
+                company_domain="",
+                region_hint=parsed["region_hint"],
+                title_raw=parsed["title_raw"],
+                location_raw=parsed["location_raw"],
+                remote_flag=parsed["remote_flag"],
+                description_html=raw_text,
+                salary_raw=salary_raw,
+                source_posted_at=to_iso_utc(posted_ts),
+                apply_url=f"https://news.ycombinator.com/item?id={child_id}",
+                ingested_at=ingested_at,
+            )
+        )
+    return records
+
+
+async def fetch_arbeitnow(
+    *,
+    ingested_at: str | None = None,
+    client: httpx.AsyncClient | None = None,
+    max_pages: int = 3,
+    max_retries: int = MAX_RETRIES,
+    base_delay: float = 1.0,
+) -> list[dict[str, Any]]:
+    """Fetch public EU-focused tech jobs from Arbeitnow JSON API."""
+    run_ts = ingested_at or datetime.now(tz=UTC).isoformat()
+    owns_client = client is None
+    active_client = client or httpx.AsyncClient(
+        headers={"User-Agent": DEFAULT_USER_AGENT},
+        timeout=DEFAULT_TIMEOUT,
+        follow_redirects=True,
+    )
+    records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    try:
+        for page in range(1, max_pages + 1):
+            url = f"https://www.arbeitnow.com/api/job-board-api?page={page}"
+            payload = await fetch_json_with_retries(
+                active_client, url, max_retries=max_retries, base_delay=base_delay
+            )
+            batch = normalize_arbeitnow_jobs(payload, run_ts)
+            for rec in batch:
+                if rec["source_job_id"] not in seen_ids:
+                    seen_ids.add(rec["source_job_id"])
+                    records.append(rec)
+            next_link = (payload.get("links") or {}).get("next")
+            if not next_link or not batch:
+                break
+    finally:
+        if owns_client:
+            await active_client.aclose()
+    return records
+
+
+async def fetch_hn_hiring(
+    *,
+    ingested_at: str | None = None,
+    client: httpx.AsyncClient | None = None,
+    max_items: int = 500,
+    max_retries: int = MAX_RETRIES,
+    base_delay: float = 1.0,
+) -> list[dict[str, Any]]:
+    """Fetch the latest Ask HN: Who is hiring? thread via Algolia API."""
+    run_ts = ingested_at or datetime.now(tz=UTC).isoformat()
+    owns_client = client is None
+    active_client = client or httpx.AsyncClient(
+        headers={"User-Agent": DEFAULT_USER_AGENT},
+        timeout=DEFAULT_TIMEOUT,
+        follow_redirects=True,
+    )
+    try:
+        search_url = (
+            "https://hn.algolia.com/api/v1/search_by_date"
+            "?query=Ask%20HN%3A%20Who%20is%20hiring"
+            "&tags=story,author_whoishiring&hitsPerPage=1"
+        )
+        search_payload = await fetch_json_with_retries(
+            active_client, search_url, max_retries=max_retries, base_delay=base_delay
+        )
+        hits = search_payload.get("hits") or []
+        if not hits or not hits[0].get("objectID"):
+            return []
+        story_id = str(hits[0]["objectID"])
+        item_url = f"https://hn.algolia.com/api/v1/items/{story_id}"
+        item_payload = await fetch_json_with_retries(
+            active_client, item_url, max_retries=max_retries, base_delay=base_delay
+        )
+        return normalize_hn_hiring_items(item_payload, run_ts, max_items=max_items)
+    finally:
+        if owns_client:
+            await active_client.aclose()

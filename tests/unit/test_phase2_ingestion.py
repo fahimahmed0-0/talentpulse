@@ -18,10 +18,14 @@ from pipeline.ingestion.ats_clients import (
     normalize_workable_jobs,
 )
 from pipeline.ingestion.board_clients import (
+    ATTRIBUTION_REQUIRED,
     fetch_adzuna,
     normalize_adzuna_jobs,
+    normalize_arbeitnow_jobs,
     normalize_himalayas_jobs,
+    normalize_hn_hiring_items,
     normalize_remotive_jobs,
+    parse_hn_hiring_comment,
 )
 from pipeline.ingestion.check_registry import summarize_board_health
 from pipeline.ingestion.enrichment_clients import fetch_fx_rates
@@ -190,3 +194,69 @@ def test_trailing_volume_guardrail(tmp_path: Path) -> None:
     # 400 < 0.5 * 1100 -> fails
     with pytest.raises(RuntimeError, match="guardrail"):
         check_trailing_volume_guardrail(prev_path, "2026-12-09", 400)
+
+
+def test_arbeitnow_and_hn_algolia_mapping() -> None:
+    """Phase 7.2 Arbeitnow EU and HN Who-is-Hiring Algolia parsers map cleanly into Bronze."""
+    ts = "2026-12-09T00:00:00+00:00"
+    assert {"arbeitnow", "hn_hiring"} <= set(ATTRIBUTION_REQUIRED)
+
+    arbeitnow_payload = {
+        "data": [
+            {
+                "slug": "senior-backend-go-berlin-123",
+                "company_name": "EuroCloud GmbH",
+                "title": "Senior Backend Engineer (Go)",
+                "location": "Berlin, Germany",
+                "remote": False,
+                "tags": ["Go", "Kubernetes", "PostgreSQL"],
+                "description": "<p>Build distributed European cloud APIs.</p>",
+                "created_at": 1733700000,
+                "url": "https://www.arbeitnow.com/jobs/companies/eurocloud/senior-backend-go-berlin-123",
+            }
+        ],
+        "links": {"next": None},
+    }
+    ab_recs = normalize_arbeitnow_jobs(arbeitnow_payload, ts)
+    assert len(ab_recs) == 1
+    assert ab_recs[0]["source"] == "arbeitnow"
+    assert ab_recs[0]["region_hint"] == "Global"
+    assert ab_recs[0]["remote_flag"] is False
+    assert "Kubernetes" in ab_recs[0]["description_html"]
+    assert ab_recs[0]["source_posted_at"].startswith("2024-")
+
+    hn_payload = {
+        "children": [
+            {
+                "id": 42001001,
+                "created_at_i": 1765000000,
+                "text": (
+                    "Vectra Systems | Senior ML Engineer | Remote (EU/US) | $180k - $230k"
+                    "<p>Building production PyTorch inference pipelines and FastAPI services.</p>"
+                ),
+            },
+            {
+                "id": 42001002,
+                "created_at_i": 1765000100,
+                "text": "<p>Nice post!</p>",
+            },
+            {
+                "id": 42001003,
+                "created_at_i": 1765000200,
+                "text": (
+                    "HyperScale India is hiring a Staff Data Engineer in Bengaluru"
+                    "<p>Own dbt, DuckDB, and Apache Kafka streaming infrastructure cleanly.</p>"
+                ),
+            },
+        ]
+    }
+    assert parse_hn_hiring_comment("<p>[dead]</p>") is None
+    hn_recs = normalize_hn_hiring_items(hn_payload, ts)
+    assert len(hn_recs) == 2
+    assert hn_recs[0]["source"] == "hn_hiring"
+    assert hn_recs[0]["company_raw"] == "Vectra Systems"
+    assert hn_recs[0]["title_raw"] == "Senior ML Engineer"
+    assert hn_recs[0]["remote_flag"] is True
+    assert json.loads(hn_recs[0]["salary_raw"])["text"] == "$180k - $230k"
+    assert hn_recs[0]["apply_url"] == "https://news.ycombinator.com/item?id=42001001"
+    assert hn_recs[1]["region_hint"] == "India"

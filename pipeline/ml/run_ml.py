@@ -19,6 +19,7 @@ import pyarrow as pa
 from config.settings import Settings, get_settings
 from pipeline.ml.embedder import EmbeddingBackend, run_embedder
 from pipeline.ml.ghost_scorer import run_ghost_scorer
+from pipeline.ml.hype_vs_hiring import run_hype_vs_hiring
 from pipeline.ml.salary_model import run_salary_model
 from pipeline.ml.skill_graph import run_skill_graph
 
@@ -207,6 +208,17 @@ def run_ml(
         settings=cfg,
         output_json_path=public_data_dir / "mart_skill_graph.json",
     )
+    hype_count = 0
+    try:
+        hype_summary = run_hype_vs_hiring(
+            settings=cfg,
+            skill_demand_path=public_data_dir / "mart_skill_demand.json",
+            output_json_path=public_data_dir / "mart_hype_vs_hiring.json",
+        )
+        hype_count = int(hype_summary.get("tracked_skill_count", 0))
+    except Exception as exc:
+        logger.warning("Hype vs Hiring export skipped due to upstream error: %s", exc)
+
     jobs_parquet_path = export_jobs_parquet(
         settings=cfg,
         score_map=score_map,
@@ -227,6 +239,7 @@ def run_ml(
         "companies_scored": ghost_summary["summary"]["total_companies"],
         "graph_nodes": graph_summary["node_count"],
         "graph_edges": graph_summary["edge_count"],
+        "hype_skills": hype_count,
         "jobs_parquet_path": str(jobs_parquet_path),
         "embeddings": embed_summary,
     }

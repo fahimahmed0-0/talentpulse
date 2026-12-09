@@ -289,3 +289,64 @@ def push_artifacts(
         logger.info("Uploaded artifacts/%s to %s", filename, cfg.HF_STATE_REPO)
 
     return artifacts_dir
+
+
+DEFAULT_GIT_ARCHIVE_THRESHOLD_MB = 500.0
+
+
+def measure_git_history_mb(repo_dir: Path | str = Path(".")) -> float:
+    """Measure local .git folder size in megabytes for archive threshold monitoring."""
+    git_dir = Path(repo_dir) / ".git"
+    if not git_dir.exists():
+        return 0.0
+    total_bytes = sum(p.stat().st_size for p in git_dir.rglob("*") if p.is_file())
+    return round(total_bytes / (1024 * 1024), 2)
+
+
+def push_public_gold_exports(
+    settings: Settings | None = None,
+    *,
+    public_data_dir: Path = Path("frontend/public/data"),
+    threshold_mb: float = DEFAULT_GIT_ARCHIVE_THRESHOLD_MB,
+    repo_size_mb: float | None = None,
+    hf_api: Any | None = None,
+) -> dict[str, Any]:
+    """Keep Gold exports in git below ~500 MB; offload above threshold keeping sync_meta.json.
+
+    When repo history crosses ``threshold_mb`` and ``HF_TOKEN`` + ``HF_PUBLIC_GOLD_REPO`` are
+    set, heavy Gold files are pushed to the public Hugging Face Dataset while leaving
+    ``sync_meta.json`` in git so scheduled commits remain lightweight and alive.
+    """
+    cfg = settings or get_settings()
+    git_mb = float(repo_size_mb) if repo_size_mb is not None else measure_git_history_mb()
+    exceeded = git_mb >= threshold_mb
+    uploaded: list[str] = []
+
+    if exceeded and cfg.HF_TOKEN and cfg.HF_PUBLIC_GOLD_REPO:
+        api = hf_api or HfApi(token=cfg.HF_TOKEN)
+        for path in sorted(public_data_dir.iterdir()):
+            if not path.is_file() or path.name == "sync_meta.json":
+                continue
+            api.upload_file(
+                path_or_fileobj=str(path.resolve()),
+                path_in_repo=f"gold/{path.name}",
+                repo_id=cfg.HF_PUBLIC_GOLD_REPO,
+                repo_type="dataset",
+                token=cfg.HF_TOKEN,
+                commit_message=f"chore(gold): offload {path.name} (> {threshold_mb:.0f}MB limit)",
+            )
+            uploaded.append(path.name)
+    elif exceeded:
+        logger.warning(
+            "Git size %.1f MB exceeded %.0f MB; configure HF_PUBLIC_GOLD_REPO to offload Gold.",
+            git_mb,
+            threshold_mb,
+        )
+
+    return {
+        "git_size_mb": git_mb,
+        "threshold_mb": threshold_mb,
+        "offload_recommended": exceeded,
+        "uploaded_files": uploaded,
+        "retained_in_git": ["sync_meta.json"] if uploaded else ["all"],
+    }

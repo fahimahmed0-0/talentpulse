@@ -27,10 +27,15 @@ class Settings(BaseSettings):
     # Hugging Face private dataset for persistent state & artifacts (optional)
     HF_TOKEN: str | None = Field(default=None)
     HF_STATE_REPO: str | None = Field(default=None)
+    # Optional public HF Dataset used when git repo size passes ~500 MB archival threshold
+    HF_PUBLIC_GOLD_REPO: str | None = Field(default=None)
 
     # Adzuna API credentials (optional; Adzuna source is skipped when unset)
     ADZUNA_APP_ID: str | None = Field(default=None)
     ADZUNA_APP_KEY: str | None = Field(default=None)
+
+    # GitHub REST token for Hype vs Hiring telemetry (optional; raises rate limit to 5000/hr)
+    GITHUB_TOKEN: str | None = Field(default=None)
 
     # OpenAI-compatible LLM client settings (optional; template fallback when unset)
     LLM_BASE_URL: str | None = Field(default=None)

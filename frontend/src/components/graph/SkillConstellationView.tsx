@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_FX_INR_PER_USD, formatPct, formatSalary } from "@/lib/formatters";
 import type {
+  HypeQuadrant,
+  HypeVsHiringPayload,
   SkillDemandPayload,
   SkillGraphNode,
   SkillGraphPayload,
@@ -20,8 +22,23 @@ import type {
 interface SkillConstellationViewProps {
   graph: SkillGraphPayload;
   skillDemand: SkillDemandPayload;
+  hypeVsHiring: HypeVsHiringPayload;
   syncMeta: SyncMetaPayload;
 }
+
+const QUADRANT_COLORS: Record<HypeQuadrant, string> = {
+  "Core Standard": "#10b981",
+  "Silent Workhorse": "#38bdf8",
+  "Early Hype": "#f59e0b",
+  "Niche Specialist": "#a78bfa",
+};
+
+const QUADRANT_DESCRIPTIONS: Record<HypeQuadrant, string> = {
+  "Core Standard": "High OSS stars/downloads & high employer hiring share",
+  "Silent Workhorse": "High enterprise hiring volume relative to OSS hype",
+  "Early Hype": "High developer mindshare, still ramping in ATS volume",
+  "Niche Specialist": "Targeted engineering niche across OSS & open jobs",
+};
 
 const CLUSTER_COLORS = ["#38bdf8", "#34d399", "#a78bfa", "#f59e0b", "#fb7185", "#2dd4bf"];
 const CLUSTER_LABELS: Record<number, string> = {
@@ -35,6 +52,7 @@ const CLUSTER_LABELS: Record<number, string> = {
 export function SkillConstellationView({
   graph,
   skillDemand,
+  hypeVsHiring,
   syncMeta,
 }: SkillConstellationViewProps) {
   const { role, region, currency, theme } = useGlobalFilters();
@@ -43,6 +61,7 @@ export function SkillConstellationView({
 
   const [nodeCap, setNodeCap] = useState<number>(85);
   const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
+  const [selectedQuadrant, setSelectedQuadrant] = useState<HypeQuadrant | "All">("All");
   const [selectedSkillId, setSelectedSkillId] = useState<string>(
     graph.nodes[0]?.id ?? "Python"
   );
@@ -172,6 +191,120 @@ export function SkillConstellationView({
       .sort((a, b) => b.filteredCount - a.filteredCount)
       .slice(0, 40);
   }, [region, role, skillDemand.skills, skillQuery]);
+
+  const hypeItems = useMemo(
+    () =>
+      hypeVsHiring.items.filter(
+        (item) =>
+          (item.github_stars !== null || item.ecosystem_downloads_30d > 0) &&
+          (selectedQuadrant === "All" || item.quadrant === selectedQuadrant)
+      ),
+    [hypeVsHiring.items, selectedQuadrant]
+  );
+
+  const hypeOption: EChartsOption = useMemo(() => {
+    const quadrants: HypeQuadrant[] = [
+      "Core Standard",
+      "Silent Workhorse",
+      "Early Hype",
+      "Niche Specialist",
+    ];
+    const axisSplit = theme === "dark" ? "rgba(148,163,184,0.16)" : "rgba(15,23,42,0.12)";
+    const maxJobs = Math.max(1, ...hypeItems.map((i) => i.open_jobs));
+
+    return {
+      backgroundColor: "transparent",
+      tooltip: {
+        trigger: "item",
+        formatter: (params: unknown) => {
+          const p = params as {
+            data?: {
+              name: string;
+              quadrant: HypeQuadrant;
+              openJobs: number;
+              downloads30d: number;
+              stars: number | null;
+            };
+          };
+          if (!p.data) return "";
+          const dlText =
+            p.data.downloads30d > 0 ? `${(p.data.downloads30d / 1_000_000).toFixed(1)}M / 30d` : "N/A";
+          const starsText =
+            p.data.stars != null ? `${(p.data.stars / 1000).toFixed(1)}k stars` : "Rate-limited";
+          return [
+            `<strong>${p.data.name}</strong> (${p.data.quadrant})`,
+            `Open jobs: ${p.data.openJobs.toLocaleString()}`,
+            `30d PyPI/npm: ${dlText}`,
+            `GitHub: ${starsText}`,
+          ].join("<br/>");
+        },
+      },
+      legend: {
+        bottom: 0,
+        textStyle: { color: labelColor, fontSize: 11 },
+        data: quadrants,
+      },
+      grid: { left: 52, right: 32, top: 28, bottom: 72 },
+      xAxis: {
+        name: "OSS Mindshare Score",
+        nameLocation: "middle",
+        nameGap: 26,
+        min: (value: { min: number }) => Math.max(0, Math.floor((value.min - 4) / 5) * 5),
+        max: 103,
+        axisLabel: { color: labelColor, fontSize: 11 },
+        nameTextStyle: { color: labelColor, fontSize: 11 },
+        splitLine: { lineStyle: { color: axisSplit } },
+      },
+      yAxis: {
+        name: "Employer Hiring (0-100)",
+        min: -4,
+        max: 106,
+        axisLabel: { color: labelColor, fontSize: 11 },
+        nameTextStyle: { color: labelColor, fontSize: 11 },
+        splitLine: { lineStyle: { color: axisSplit } },
+      },
+      series: quadrants.map((quad, idx) => ({
+        name: quad,
+        type: "scatter",
+        itemStyle: { color: QUADRANT_COLORS[quad], opacity: 0.9 },
+        label: {
+          show: true,
+          position: "top",
+          formatter: "{b}",
+          color: labelColor,
+          fontSize: 10,
+        },
+        labelLayout: { hideOverlap: true },
+        symbolSize: (val: number[]) => {
+          const jobs = val[2] ?? 1;
+          return Math.max(11, Math.min(34, 9 + Math.sqrt(jobs / maxJobs) * 25));
+        },
+        markLine:
+          idx === 0
+            ? {
+                silent: true,
+                symbol: "none",
+                label: { show: false },
+                lineStyle: { type: "dashed", color: axisSplit, width: 1.5 },
+                data: [
+                  { xAxis: hypeVsHiring.hype_median },
+                  { yAxis: hypeVsHiring.hiring_median },
+                ],
+              }
+            : undefined,
+        data: hypeItems
+          .filter((item) => item.quadrant === quad)
+          .map((item) => ({
+            name: item.canonical_skill,
+            value: [item.hype_score, item.hiring_score, item.open_jobs],
+            quadrant: item.quadrant,
+            openJobs: item.open_jobs,
+            downloads30d: item.ecosystem_downloads_30d,
+            stars: item.github_stars,
+          })),
+      })),
+    };
+  }, [hypeItems, hypeVsHiring.hiring_median, hypeVsHiring.hype_median, labelColor, theme]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -339,6 +472,69 @@ export function SkillConstellationView({
           </Card>
         </div>
       </section>
+
+      {/* Hype vs Hiring Quadrant */}
+      <Card data-testid="hype-vs-hiring-card">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <CardTitle className="text-base">Hype vs. Hiring Matrix (Open-Source vs. ATS Demand)</CardTitle>
+            <CardDescription>
+              Correlates live ATS job share against 30-day PyPI/npm installs &amp; GitHub stars across{" "}
+              {hypeItems.length} skills. Dashed lines mark cohort medians.
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              ["All", "Core Standard", "Silent Workhorse", "Early Hype", "Niche Specialist"] as const
+            ).map((q) => (
+              <Button
+                key={q}
+                type="button"
+                size="sm"
+                variant={selectedQuadrant === q ? "default" : "outline"}
+                onClick={() => setSelectedQuadrant(q)}
+                className="h-7 text-xs"
+              >
+                {q}
+              </Button>
+            ))}
+          </div>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+          <div className="lg:col-span-3">
+            <EChartBox
+              option={hypeOption}
+              height={360}
+              onNodeClick={(params) => {
+                const obj = params as { name?: string };
+                if (obj?.name) setSelectedSkillId(obj.name);
+              }}
+            />
+          </div>
+          <div className="flex flex-col justify-between gap-3 rounded-md border border-border/60 bg-background/40 p-3 text-xs">
+            <div className="flex flex-col gap-2">
+              <div className="font-medium text-foreground">Quadrant Guide</div>
+              {(Object.entries(QUADRANT_DESCRIPTIONS) as Array<[HypeQuadrant, string]>).map(
+                ([quad, desc]) => (
+                  <div key={quad} className="flex flex-col gap-0.5">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <span
+                        className="inline-block size-2 rounded-full"
+                        style={{ backgroundColor: QUADRANT_COLORS[quad] }}
+                      />
+                      <span>{quad}</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">{desc}</p>
+                  </div>
+                )
+              )}
+            </div>
+            <p className="text-[10px] text-muted-foreground">
+              Sources: {hypeVsHiring.telemetry_sources.join(", ")}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Searchable Skill Demand Table */}
       <Card>

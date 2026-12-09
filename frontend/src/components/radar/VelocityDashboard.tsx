@@ -128,7 +128,7 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
               <span>Paste-a-JD Staleness & History Checker</span>
             </CardTitle>
             <CardDescription>
-              Score posting specificity (`0–100`) and check whether the role appears in active ATS
+              Score posting specificity (0–100) and check whether the role appears in active ATS
               history.
             </CardDescription>
           </CardHeader>

@@ -377,7 +377,7 @@ export function MarketPulseDashboard({
           <CardHeader>
             <CardTitle className="text-base">India vs. Global Distribution</CardTitle>
             <CardDescription>
-              Active ATS openings across major engineering tracks (`min_segment_n={minSegmentN}`).
+              Active ATS openings across major engineering tracks (min_segment_n={minSegmentN}).
             </CardDescription>
           </CardHeader>
           <CardContent>

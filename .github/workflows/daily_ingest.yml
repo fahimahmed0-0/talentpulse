@@ -40,6 +40,7 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_STATE_REPO: ${{ vars.HF_STATE_REPO }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FASTEMBED_CACHE_PATH: ${{ runner.temp }}/fastembed_cache
         run: uv run python -m pipeline.run_all
 

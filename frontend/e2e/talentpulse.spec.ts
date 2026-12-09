@@ -229,6 +229,7 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     await page.goto("/skills");
     await expect(page.getByRole("heading", { name: /Skill Constellation/i })).toBeVisible();
     await expect(page.getByTestId("selected-skill-inspector")).toBeVisible();
+    await expect(page.getByTestId("hype-vs-hiring-card")).toBeVisible();
     await expect(page.locator("canvas").first()).toBeVisible();
 
     const searchBox = page.getByLabel("Search market skill demand");

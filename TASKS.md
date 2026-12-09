@@ -218,13 +218,13 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 - [x] **6.4** Screenshots and a demo GIF in `docs/assets/`.
 
 ### Gate 6
-- [ ] A clean local run (`pipeline/run_all.py` -> backend tests -> frontend build -> Playwright) passes.
-- [ ] Every number in the README matches `salary_model.json` and `tests/eval_rag.py` output.
+- [x] A clean local run (`pipeline/run_all.py` -> backend tests -> frontend build -> Playwright) passes.
+- [x] Every number in the README matches `salary_model.json` and `tests/eval_rag.py` output.
 
 ---
 
 ## Phase 7: Stretch Goals
 
-- [ ] **7.1** Hype vs Hiring: hand-built skill -> npm/PyPI/GitHub mapping; `GITHUB_TOKEN`; `mart_hype_vs_hiring.json` + chart.
-- [ ] **7.2** More sources: Arbeitnow (mostly EU jobs), HN "Who is Hiring" via Algolia (free text, needs parsing).
-- [ ] **7.3** If repo history passes ~500 MB: move Gold exports to a public HF Dataset and keep only `sync_meta.json` in git (it keeps the cron alive).
+- [x] **7.1** Hype vs Hiring: hand-built skill -> npm/PyPI/GitHub mapping; `GITHUB_TOKEN`; `mart_hype_vs_hiring.json` + chart.
+- [x] **7.2** More sources: Arbeitnow (mostly EU jobs), HN "Who is Hiring" via Algolia (free text, needs parsing).
+- [x] **7.3** If repo history passes ~500 MB: move Gold exports to a public HF Dataset and keep only `sync_meta.json` in git (it keeps the cron alive).

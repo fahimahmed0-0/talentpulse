@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
@@ -14,6 +15,10 @@ import pytest
 from config.settings import Settings
 from pipeline.ml.embedder import EMBEDDING_DIM, sync_embeddings_incremental
 from pipeline.ml.ghost_scorer import compute_company_velocity, score_job_staleness
+from pipeline.ml.hype_vs_hiring import (
+    SkillEcosystemSpec,
+    build_hype_vs_hiring_payload,
+)
 from pipeline.ml.salary_model import predict_salary_whatif, train_and_evaluate_salary_model
 from pipeline.ml.skill_extractor import get_skill_extractor
 from pipeline.ml.skill_graph import build_skill_graph_payload
@@ -404,3 +409,106 @@ def test_eval_rag_fixtures_and_demo_personas_consistent() -> None:
     for row in labels:
         assert Path(row["resume_path"]).exists()
         assert (row["source"], row["source_job_id"]) in eval_keys
+
+
+def test_hype_vs_hiring_quadrants_and_rate_limit_fallback() -> None:
+    """Verify OSS mindshare vs hiring quadrant assignment and graceful GitHub 403 handling."""
+    demand = {
+        "skills": [
+            {
+                "canonical_skill": "PostgreSQL",
+                "skill_category": "Databases & Storage",
+                "job_count": 600,
+                "share_pct": 0.12,
+                "n_salaries": 300,
+                "median_salary_usd": 195000.0,
+            },
+            {
+                "canonical_skill": "Next.js",
+                "skill_category": "Frontend & Mobile",
+                "job_count": 120,
+                "share_pct": 0.02,
+                "n_salaries": 80,
+                "median_salary_usd": 190000.0,
+            },
+            {
+                "canonical_skill": "TypeScript",
+                "skill_category": "Languages",
+                "job_count": 900,
+                "share_pct": 0.18,
+                "n_salaries": 500,
+                "median_salary_usd": 205000.0,
+            },
+            {
+                "canonical_skill": "Dagster",
+                "skill_category": "Data Engineering",
+                "job_count": 30,
+                "share_pct": 0.005,
+                "n_salaries": 12,
+                "median_salary_usd": None,
+            },
+        ]
+    }
+    specs = (
+        SkillEcosystemSpec(
+            "TypeScript", npm_package="typescript", github_repo="microsoft/TypeScript"
+        ),
+        SkillEcosystemSpec("Next.js", npm_package="next", github_repo="vercel/next.js"),
+        SkillEcosystemSpec(
+            "PostgreSQL", pypi_package="psycopg2-binary", github_repo="postgres/postgres"
+        ),
+        SkillEcosystemSpec("Dagster", pypi_package="dagster", github_repo="dagster-io/dagster"),
+    )
+
+    def _ok_handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "npm" in url and url.endswith("/typescript"):
+            return httpx.Response(200, json={"downloads": 250_000_000})
+        if "npm" in url and url.endswith("/next"):
+            return httpx.Response(200, json={"downloads": 35_000_000})
+        if "pypistats" in url and "/psycopg2-binary/" in url:
+            return httpx.Response(200, json={"data": {"last_month": 8_000_000}})
+        if "pypistats" in url and "/dagster/" in url:
+            return httpx.Response(200, json={"data": {"last_month": 1_000_000}})
+        if "github.com" in url and "TypeScript" in url:
+            return httpx.Response(200, json={"stargazers_count": 105_000})
+        if "github.com" in url and "next.js" in url:
+            return httpx.Response(200, json={"stargazers_count": 132_000})
+        if "github.com" in url and "postgres" in url:
+            return httpx.Response(200, json={"stargazers_count": 17_000})
+        return httpx.Response(200, json={"stargazers_count": 12_000})
+
+    with httpx.Client(transport=httpx.MockTransport(_ok_handler)) as mock_client:
+        res = build_hype_vs_hiring_payload(
+            demand,
+            settings=Settings(),
+            client=mock_client,
+            mapping=specs,
+            polite_delay=0.0,
+        )
+
+    assert res["tracked_skill_count"] == 4
+    assert res["github_rate_limited"] is False
+    by_skill = {item["canonical_skill"]: item for item in res["items"]}
+    assert by_skill["TypeScript"]["quadrant"] == "Core Standard"
+    assert by_skill["PostgreSQL"]["quadrant"] == "Silent Workhorse"
+    assert by_skill["Next.js"]["quadrant"] == "Early Hype"
+    assert by_skill["Dagster"]["quadrant"] == "Niche Specialist"
+
+    # Verify non-fatal degradation when GitHub returns 403 rate limit
+    def _limited_handler(request: httpx.Request) -> httpx.Response:
+        if "api.github.com" in str(request.url):
+            return httpx.Response(403, json={"message": "API rate limit exceeded"})
+        return _ok_handler(request)
+
+    with httpx.Client(transport=httpx.MockTransport(_limited_handler)) as limited_client:
+        limited_res = build_hype_vs_hiring_payload(
+            demand,
+            settings=Settings(),
+            client=limited_client,
+            mapping=specs,
+            polite_delay=0.0,
+        )
+    assert limited_res["github_rate_limited"] is True
+    assert limited_res["tracked_skill_count"] == 4
+    assert all(item["ecosystem_downloads_30d"] > 0 for item in limited_res["items"])

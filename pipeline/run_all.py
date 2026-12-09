@@ -31,6 +31,7 @@ from pipeline.ingestion.state_store import (
     pull_artifacts,
     pull_state,
     push_artifacts,
+    push_public_gold_exports,
     push_state,
 )
 from pipeline.ml.embedder import EmbeddingBackend
@@ -537,6 +538,11 @@ def run_all(
         run_meta["ml_summary"] = ml_summary
         push_artifacts(settings=cfg, hf_api=hf_api)
 
+    run_meta["git_archive_check"] = push_public_gold_exports(
+        settings=cfg,
+        public_data_dir=public_data_dir,
+        hf_api=hf_api,
+    )
     return run_meta
 
 
