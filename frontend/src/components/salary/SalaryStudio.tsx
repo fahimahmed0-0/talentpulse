@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { simulateSalary } from "@/lib/api";
-import { DEFAULT_FX_INR_PER_USD, formatSalary, formatSignedPct } from "@/lib/formatters";
+import { DEFAULT_FX_INR_PER_USD, formatINR, formatSalary, formatSignedPct } from "@/lib/formatters";
 import type {
   MarketRegion,
   RoleFamily,
@@ -26,7 +26,7 @@ interface SalaryStudioProps {
 }
 
 export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
-  const { role, region, currency, theme } = useGlobalFilters();
+  const { role, region, currency, setCurrency, theme } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
   const axisColor = theme === "dark" ? "#949BA8" : "#5C6270";
   const splitColor = theme === "dark" ? "#262932" : "#E5E3DC";
@@ -343,11 +343,43 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
         </Card>
 
         <Card className="lg:col-span-2" data-testid="salary-sim-output">
-          <CardHeader>
-            <CardTitle className="text-base">Predicted Compensation Band</CardTitle>
-            <CardDescription>
-              Empirical IQR interval in {currency} (nominal FX ₹{fxRate.toFixed(2)}/USD).
-            </CardDescription>
+          <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <CardTitle className="text-base">Predicted Compensation Band</CardTitle>
+              <CardDescription>
+                Empirical IQR in {currency === "INR" ? "Indian Rupees (₹)" : "US Dollars ($)"}{" "}
+                (FX ₹{fxRate.toFixed(2)}/$).
+              </CardDescription>
+            </div>
+            <div
+              className="flex shrink-0 items-center gap-0.5 rounded-md border border-border bg-muted/60 p-0.5 text-[11px]"
+              role="group"
+              aria-label="Switch salary prediction currency"
+              data-testid="salary-currency-switch"
+            >
+              <button
+                type="button"
+                onClick={() => setCurrency("USD")}
+                className={`rounded px-2 py-1 font-medium transition-colors ${
+                  currency === "USD"
+                    ? "bg-card text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Dollars ($)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrency("INR")}
+                className={`rounded px-2 py-1 font-medium transition-colors ${
+                  currency === "INR"
+                    ? "bg-card text-foreground shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Rupees (₹)
+              </button>
+            </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {simResult ? (
@@ -365,6 +397,11 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
                     )}
                   </div>
                   <div className="mt-1 font-mono text-xs text-muted-foreground">
+                    {currency === "INR"
+                      ? `${formatINR(simResult.point_estimate_inr ?? simResult.point_estimate_usd * fxRate, false)} / yr · ≈ ${formatSalary(simResult.point_estimate_usd, "USD", fxRate)}`
+                      : `≈ ${formatSalary(simResult.point_estimate_usd, "INR", fxRate, simResult.point_estimate_inr)} (${formatINR(simResult.point_estimate_inr ?? simResult.point_estimate_usd * fxRate, false)})`}
+                  </div>
+                  <div className="mt-1.5 font-mono text-xs text-muted-foreground">
                     IQR Band:{" "}
                     {formatSalary(
                       simResult.low_estimate_usd,
@@ -483,8 +520,12 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
                     <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px]">
                       <span>RMSE (log): {m.rmse_log}</span>
                       <span>R² (log): {m.r2_log}</span>
-                      <span>MAE (USD): ${(m.mae_usd / 1000).toFixed(1)}k</span>
-                      <span>RMSE (USD): ${(m.rmse_usd / 1000).toFixed(1)}k</span>
+                      <span>
+                        MAE ({currency}): {formatSalary(m.mae_usd, currency, fxRate)}
+                      </span>
+                      <span>
+                        RMSE ({currency}): {formatSalary(m.rmse_usd, currency, fxRate)}
+                      </span>
                     </div>
                   </div>
                 );

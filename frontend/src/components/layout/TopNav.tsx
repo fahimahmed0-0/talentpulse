@@ -38,7 +38,7 @@ const REGION_OPTIONS: FilterRegion[] = ["All", "India", "Global"];
 
 export function WorkspaceSidebar({ syncMeta }: TopNavProps) {
   const pathname = usePathname();
-  const { currency, theme, setCurrency, toggleTheme, buildHref } = useGlobalFilters();
+  const { theme, toggleTheme, buildHref } = useGlobalFilters();
 
   const sourceEntries = Object.entries(syncMeta.sources);
   const okCount = sourceEntries.filter(([, info]) => info.status === "ok").length;
@@ -89,28 +89,6 @@ export function WorkspaceSidebar({ syncMeta }: TopNavProps) {
       </div>
 
       <div className="flex flex-col gap-3 border-t border-sidebar-border pt-4 text-xs">
-        <div
-          className="grid grid-cols-2 rounded-md border border-border bg-background/70 p-0.5"
-          role="group"
-          aria-label="Currency display toggle"
-        >
-          {(["USD", "INR"] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => setCurrency(code)}
-              className={cn(
-                "rounded-[5px] py-1 font-mono text-[11px] font-medium transition-colors",
-                currency === code
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {code === "USD" ? "USD ($k)" : "INR (LPA)"}
-            </button>
-          ))}
-        </div>
-
         <div
           data-testid="sync-badge"
           className="flex flex-col gap-1 rounded-md border border-border/70 bg-card/70 px-2.5 py-2 text-[11px]"
@@ -275,9 +253,30 @@ export function TopNav({ syncMeta }: TopNavProps) {
         </div>
 
         <div className="hidden items-center gap-3 text-[11px] text-muted-foreground lg:flex">
-          <span>{syncMeta.registry_health?.ok_boards ?? 0} verified boards</span>
-          <span>·</span>
-          <span>Window {syncMeta.history_start_date}</span>
+          <span className="font-medium uppercase tracking-wider">Currency</span>
+          <div
+            className="flex items-center gap-0.5 rounded-md border border-border bg-card p-0.5"
+            role="group"
+            aria-label="Currency display toggle"
+          >
+            {(["USD", "INR"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setCurrency(code)}
+                className={cn(
+                  "rounded-[5px] px-2.5 py-1 font-mono text-[11px] transition-colors",
+                  currency === code
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {code === "USD" ? "USD ($k)" : "INR (LPA)"}
+              </button>
+            ))}
+          </div>
+          <span className="text-border">|</span>
+          <span>{syncMeta.registry_health?.ok_boards ?? 0} boards</span>
         </div>
       </div>
     </header>
