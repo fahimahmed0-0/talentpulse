@@ -1,0 +1,88 @@
+{
+  "run_date": "2026-12-09",
+  "history_start_date": "2026-12-09",
+  "summary": {
+    "total_open_jobs": 2651,
+    "remote_jobs": 778,
+    "companies_count": 33,
+    "by_role_family": [
+      {
+        "role_family": "SWE / Full-Stack",
+        "open_jobs": 1606,
+        "remote_jobs": 442
+      },
+      {
+        "role_family": "AI / ML",
+        "open_jobs": 693,
+        "remote_jobs": 210
+      },
+      {
+        "role_family": "Data / Cloud",
+        "open_jobs": 352,
+        "remote_jobs": 126
+      }
+    ],
+    "by_region": [
+      {
+        "region": "Global",
+        "open_jobs": 2423,
+        "remote_jobs": 761
+      },
+      {
+        "region": "India",
+        "open_jobs": 228,
+        "remote_jobs": 17
+      }
+    ]
+  },
+  "daily_series": [
+    {
+      "metric_date": "2026-12-09",
+      "role_family": "AI / ML",
+      "region": "Global",
+      "open_jobs": 644,
+      "remote_jobs": 203,
+      "companies_count": 26
+    },
+    {
+      "metric_date": "2026-12-09",
+      "role_family": "AI / ML",
+      "region": "India",
+      "open_jobs": 49,
+      "remote_jobs": 7,
+      "companies_count": 12
+    },
+    {
+      "metric_date": "2026-12-09",
+      "role_family": "Data / Cloud",
+      "region": "Global",
+      "open_jobs": 317,
+      "remote_jobs": 125,
+      "companies_count": 25
+    },
+    {
+      "metric_date": "2026-12-09",
+      "role_family": "Data / Cloud",
+      "region": "India",
+      "open_jobs": 35,
+      "remote_jobs": 1,
+      "companies_count": 14
+    },
+    {
+      "metric_date": "2026-12-09",
+      "role_family": "SWE / Full-Stack",
+      "region": "Global",
+      "open_jobs": 1462,
+      "remote_jobs": 433,
+      "companies_count": 27
+    },
+    {
+      "metric_date": "2026-12-09",
+      "role_family": "SWE / Full-Stack",
+      "region": "India",
+      "open_jobs": 144,
+      "remote_jobs": 9,
+      "companies_count": 13
+    }
+  ]
+}

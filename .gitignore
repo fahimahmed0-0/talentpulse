@@ -10,14 +10,15 @@ dist/
 build/
 
 # Project data, state & local databases (must NEVER be committed)
-data/
+/data/
 *.duckdb
 *.duckdb.wal
 
-# dbt build artifacts
+# dbt build & local user artifacts
 pipeline/dbt_project/target/
 pipeline/dbt_project/dbt_packages/
 pipeline/dbt_project/logs/
+pipeline/dbt_project/.user.yml
 
 # Secrets & environment files
 .env

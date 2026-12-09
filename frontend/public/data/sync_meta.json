@@ -1,0 +1,24 @@
+{
+  "run_date": "2026-12-09",
+  "ingested_at": "2026-12-09T07:29:26.671554+00:00",
+  "history_start_date": "2026-12-09",
+  "total_bronze_rows": 7593,
+  "total_open_target_jobs": 2651,
+  "sources": {
+    "greenhouse": {
+      "status": "ok",
+      "row_count": 4885,
+      "error_count": 0
+    },
+    "lever": {
+      "status": "ok",
+      "row_count": 859,
+      "error_count": 0
+    },
+    "ashby": {
+      "status": "ok",
+      "row_count": 1849,
+      "error_count": 0
+    }
+  }
+}
