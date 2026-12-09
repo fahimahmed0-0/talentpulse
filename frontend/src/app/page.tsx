@@ -1,17 +1,18 @@
-import { TopNav } from "@/components/layout/TopNav";
 import { MarketPulseDashboard } from "@/components/pulse/MarketPulseDashboard";
-import { loadMarketPulse, loadSyncMeta } from "@/lib/data";
+import { loadMarketPulse, loadSkillDemand, loadSyncMeta } from "@/lib/data";
 
 export default async function HomePage() {
-  const [pulse, syncMeta] = await Promise.all([
+  const [pulse, syncMeta, skillDemand] = await Promise.all([
     loadMarketPulse(),
     loadSyncMeta(),
+    loadSkillDemand(),
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <TopNav syncMeta={syncMeta} />
-      <MarketPulseDashboard pulse={pulse} syncMeta={syncMeta} />
-    </div>
+    <MarketPulseDashboard
+      pulse={pulse}
+      syncMeta={syncMeta}
+      skillDemand={skillDemand}
+    />
   );
 }

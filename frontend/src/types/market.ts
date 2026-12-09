@@ -1,5 +1,6 @@
 export type RoleFamily = "SWE / Full-Stack" | "AI / ML" | "Data / Cloud";
 export type MarketRegion = "India" | "Global";
+export type CurrencyCode = "USD" | "INR";
 
 export interface RoleFamilySummary {
   role_family: RoleFamily;
@@ -75,6 +76,288 @@ export interface SyncMetaPayload {
     date: string;
     inr_per_usd?: number | null;
   } | null;
+  registry_health?: {
+    total_boards: number;
+    ok_boards: number;
+    dead_tokens: Array<Record<string, string>>;
+    zero_job_tokens: Array<Record<string, string>>;
+    error_tokens: Array<Record<string, string>>;
+  };
   attributions?: AttributionLink[];
   sources: Record<string, SourceSyncStatus>;
+}
+
+export interface SkillDemandItem {
+  canonical_skill: string;
+  skill_category: string;
+  job_count: number;
+  share_pct: number;
+  india_jobs: number;
+  global_jobs: number;
+  india_share_pct: number;
+  global_share_pct: number;
+  swe_jobs: number;
+  ai_ml_jobs: number;
+  data_cloud_jobs: number;
+  n_salaries: number;
+  median_salary_usd: number | null;
+  median_salary_inr: number | null;
+  delta_30d_pct: number | null;
+}
+
+export interface SkillDemandPayload {
+  generated_at: string;
+  min_segment_n: number;
+  total_open_jobs: number;
+  skill_count: number;
+  skills: SkillDemandItem[];
+}
+
+export interface SkillGraphNode {
+  id: string;
+  label: string;
+  category: string;
+  job_count: number;
+  median_salary_usd: number | null;
+  cluster: number;
+  centrality: number;
+  degree: number;
+}
+
+export interface SkillGraphLink {
+  source: string;
+  target: string;
+  co_count: number;
+  npmi: number;
+}
+
+export interface SkillGraphPayload {
+  generated_at: string;
+  min_co_occurrence: number;
+  n_jobs_with_skills: number;
+  node_count: number;
+  edge_count: number;
+  community_count: number;
+  nodes: SkillGraphNode[];
+  links: SkillGraphLink[];
+}
+
+export interface CompanyVelocityItem {
+  company_raw: string;
+  company_domain: string;
+  primary_region: MarketRegion;
+  open_roles: number;
+  india_roles: number;
+  global_roles: number;
+  fresh_roles: number;
+  watch_roles: number;
+  stale_roles: number;
+  avg_days_open: number;
+  max_days_open: number;
+  repost_rate: number;
+  avg_edit_count: number;
+  pct_missing_salary: number;
+  avg_skill_count: number;
+  avg_staleness_score: number;
+}
+
+export interface CompanyVelocityPayload {
+  generated_at: string;
+  history_start_date: string | null;
+  history_days: number;
+  methodology_note: string;
+  summary: {
+    total_open_roles: number;
+    total_companies: number;
+    fresh_roles: number;
+    watch_roles: number;
+    stale_roles: number;
+    avg_staleness_score: number;
+  };
+  companies: CompanyVelocityItem[];
+}
+
+export interface ModelEvalMetrics {
+  rmse_log: number;
+  mae_log: number;
+  r2_log: number;
+  rmse_usd: number;
+  mae_usd: number;
+}
+
+export interface SkillAssociationItem {
+  canonical_skill: string;
+  skill_category: string;
+  association_pct: number;
+  ridge_association_pct: number;
+  log_effect: number;
+  n_salaried_jobs: number;
+  open_job_count: number;
+  raw_median_usd: number | null;
+}
+
+export interface SegmentBaselineItem {
+  segment: string;
+  n_salaries: number;
+  median_usd: number | null;
+  p10_usd?: number | null;
+  p25_usd?: number | null;
+  p75_usd?: number | null;
+  p90_usd?: number | null;
+}
+
+export interface SalaryModelPayload {
+  generated_at: string;
+  target: string;
+  cv_strategy: string;
+  n_training_rows: number;
+  n_company_groups: number;
+  n_skill_features: number;
+  baseline_median_usd: number;
+  chosen_model: "ridge" | "lightgbm";
+  effect_method: string;
+  methodology_note: string;
+  models: {
+    ridge: ModelEvalMetrics;
+    lightgbm: ModelEvalMetrics;
+  };
+  categories: {
+    role_family: RoleFamily[];
+    seniority: string[];
+    region: MarketRegion[];
+    work_mode: string[];
+  };
+  top_skills: string[];
+  skill_associations: SkillAssociationItem[];
+  top_positive_skills: SkillAssociationItem[];
+  top_negative_skills: SkillAssociationItem[];
+  segment_baselines: Record<string, SegmentBaselineItem[]>;
+}
+
+export interface JobExplorerRow {
+  source: string;
+  source_job_id: string;
+  company_raw: string;
+  company_domain: string;
+  title_raw: string;
+  role_family: RoleFamily;
+  seniority: string;
+  region: MarketRegion;
+  country: string | null;
+  city: string | null;
+  work_mode: string;
+  remote_eligible_india: string;
+  salary_mid_usd: number | null;
+  salary_mid_inr: number | null;
+  salary_currency_orig: string | null;
+  skills: string[];
+  skill_count: number;
+  days_open: number;
+  repost_count: number;
+  staleness_score: number;
+  apply_url: string;
+}
+
+export interface ApiHealthResponse {
+  status: string;
+  artifact_date: string | null;
+  loaded_jobs: number;
+  loaded_embeddings: number;
+  salary_model_loaded: boolean;
+  chosen_salary_model: string | null;
+  llm_configured: boolean;
+}
+
+export interface SalarySimulateRequest {
+  role_family: RoleFamily;
+  seniority: string;
+  region: MarketRegion;
+  work_mode: string;
+  skills: string[];
+}
+
+export interface SalarySimulateResponse {
+  point_estimate_usd: number;
+  low_estimate_usd: number;
+  high_estimate_usd: number;
+  point_estimate_inr: number | null;
+  low_estimate_inr: number | null;
+  high_estimate_inr: number | null;
+  inr_per_usd: number | null;
+  chosen_model: string;
+  cv_rmse_log: number;
+  n_training_rows: number;
+  segment_n_salaries: number | null;
+  matched_skills: string[];
+  matched_skill_associations: Array<{ canonical_skill: string; association_pct: number }>;
+  sample_size_note: string;
+  disclaimer: string;
+}
+
+export interface GhostAnalyzeRequest {
+  title: string;
+  company?: string;
+  description: string;
+  salary_disclosed: boolean;
+  days_open: number;
+  repost_count: number;
+  edit_count: number;
+}
+
+export interface GhostAnalyzeResponse {
+  staleness_score: number;
+  staleness_band: "fresh" | "watch" | "stale";
+  word_count: number;
+  reasons: string[];
+  extracted_skills: string[];
+  seen_before_count: number;
+  history_matches: Array<{
+    source: string;
+    source_job_id: string;
+    company_raw: string;
+    title_raw: string;
+    region: string;
+    days_open: number;
+    repost_count: number;
+    staleness_score: number;
+    apply_url: string;
+  }>;
+  company_velocity: CompanyVelocityItem | null;
+  methodology_note: string;
+}
+
+export interface MatchedJobItem {
+  source: string;
+  source_job_id: string;
+  company_raw: string;
+  title_raw: string;
+  role_family: string;
+  seniority: string;
+  region: string;
+  work_mode: string;
+  salary_mid_usd: number | null;
+  salary_mid_inr: number | null;
+  staleness_score: number;
+  apply_url: string;
+  matched_skills: string[];
+  missing_skills: string[];
+  snippet_preview: string;
+  rrf_score: number;
+  dense_similarity: number;
+}
+
+export interface SkillGapItem {
+  canonical_skill: string;
+  skill_category: string;
+  open_jobs: number;
+  market_share_pct: number;
+  association_pct: number | null;
+}
+
+export interface ResumeMatchResponse {
+  redaction_counts: Record<string, number>;
+  extracted_skills: string[];
+  target_role_family: string | null;
+  matched_jobs: MatchedJobItem[];
+  skill_gaps: SkillGapItem[];
 }

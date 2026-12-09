@@ -8,9 +8,10 @@ interface EChartBoxProps {
   option: EChartsOption;
   height?: number;
   className?: string;
+  onNodeClick?: (params: unknown) => void;
 }
 
-export function EChartBox({ option, height = 320, className }: EChartBoxProps) {
+export function EChartBox({ option, height = 320, className, onNodeClick }: EChartBoxProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<echarts.ECharts | null>(null);
 
@@ -22,6 +23,10 @@ export function EChartBox({ option, height = 320, className }: EChartBoxProps) {
     instanceRef.current = chart;
     chart.setOption(option);
 
+    if (onNodeClick) {
+      chart.on("click", onNodeClick);
+    }
+
     const observer = new ResizeObserver(() => {
       chart.resize();
     });
@@ -32,7 +37,7 @@ export function EChartBox({ option, height = 320, className }: EChartBoxProps) {
       chart.dispose();
       instanceRef.current = null;
     };
-  }, [option]);
+  }, [option, onNodeClick]);
 
   return (
     <div

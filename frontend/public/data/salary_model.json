@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T11:24:15.937077+00:00",
+  "generated_at": "2026-12-09T12:07:20.048726+00:00",
   "target": "log(salary_mid_usd)",
   "cv_strategy": "GroupKFold(n_splits=5, group=company_domain)",
   "n_training_rows": 3812,
@@ -1898,83 +1898,143 @@
       {
         "segment": "SWE / Full-Stack",
         "n_salaries": 2374,
-        "median_usd": 213000.0
+        "p10_usd": 112798.26,
+        "p25_usd": 160360.0,
+        "median_usd": 213000.0,
+        "p75_usd": 270000.0,
+        "p90_usd": 355500.0
       },
       {
         "segment": "AI / ML",
         "n_salaries": 958,
-        "median_usd": 238000.0
+        "p10_usd": 145600.0,
+        "p25_usd": 191662.06,
+        "median_usd": 238000.0,
+        "p75_usd": 292816.25,
+        "p90_usd": 362500.0
       },
       {
         "segment": "Data / Cloud",
         "n_salaries": 480,
-        "median_usd": 205850.0
+        "p10_usd": 114477.87,
+        "p25_usd": 158375.0,
+        "median_usd": 205850.0,
+        "p75_usd": 270000.0,
+        "p90_usd": 333000.0
       }
     ],
     "seniority": [
       {
         "segment": "unknown",
         "n_salaries": 1111,
-        "median_usd": 218000.0
+        "p10_usd": 126910.67,
+        "p25_usd": 167500.0,
+        "median_usd": 218000.0,
+        "p75_usd": 307500.0,
+        "p90_usd": 370000.0
       },
       {
         "segment": "Staff+",
         "n_salaries": 1012,
-        "median_usd": 260225.0
+        "p10_usd": 161640.0,
+        "p25_usd": 214700.0,
+        "median_usd": 260225.0,
+        "p75_usd": 299600.0,
+        "p90_usd": 362500.0
       },
       {
         "segment": "Senior",
         "n_salaries": 1000,
-        "median_usd": 194090.0
+        "p10_usd": 101485.87,
+        "p25_usd": 144475.0,
+        "median_usd": 194090.0,
+        "p75_usd": 220500.0,
+        "p90_usd": 243750.0
       },
       {
         "segment": "Lead/Manager",
         "n_salaries": 462,
-        "median_usd": 253750.0
+        "p10_usd": 146069.2,
+        "p25_usd": 204531.25,
+        "median_usd": 253750.0,
+        "p75_usd": 317000.0,
+        "p90_usd": 376707.91
       },
       {
         "segment": "Intern",
         "n_salaries": 115,
-        "median_usd": 126000.0
+        "p10_usd": 58250.7,
+        "p25_usd": 103000.0,
+        "median_usd": 126000.0,
+        "p75_usd": 145600.0,
+        "p90_usd": 170600.0
       },
       {
         "segment": "Mid / SDE-2",
         "n_salaries": 69,
-        "median_usd": 156325.0
+        "p10_usd": 78145.34,
+        "p25_usd": 104400.0,
+        "median_usd": 156325.0,
+        "p75_usd": 171000.0,
+        "p90_usd": 195000.0
       },
       {
         "segment": "Junior / SDE-1",
         "n_salaries": 43,
-        "median_usd": 143000.0
+        "p10_usd": 126000.0,
+        "p25_usd": 135250.0,
+        "median_usd": 143000.0,
+        "p75_usd": 150000.0,
+        "p90_usd": 156050.0
       }
     ],
     "region": [
       {
         "segment": "Global",
         "n_salaries": 3797,
-        "median_usd": 217550.0
+        "p10_usd": 118500.0,
+        "p25_usd": 167500.0,
+        "median_usd": 217550.0,
+        "p75_usd": 277500.0,
+        "p90_usd": 355500.0
       },
       {
         "segment": "India",
         "n_salaries": 15,
-        "median_usd": null
+        "p10_usd": null,
+        "p25_usd": null,
+        "median_usd": null,
+        "p75_usd": null,
+        "p90_usd": null
       }
     ],
     "work_mode": [
       {
         "segment": "onsite",
         "n_salaries": 2349,
-        "median_usd": 216000.0
+        "p10_usd": 116147.81,
+        "p25_usd": 161300.0,
+        "median_usd": 216000.0,
+        "p75_usd": 277500.0,
+        "p90_usd": 360000.0
       },
       {
         "segment": "remote",
         "n_salaries": 1369,
-        "median_usd": 225000.0
+        "p10_usd": 131178.31,
+        "p25_usd": 181750.0,
+        "median_usd": 225000.0,
+        "p75_usd": 278200.0,
+        "p90_usd": 350000.0
       },
       {
         "segment": "hybrid",
         "n_salaries": 94,
-        "median_usd": 203000.0
+        "p10_usd": 85141.0,
+        "p25_usd": 115375.0,
+        "median_usd": 203000.0,
+        "p75_usd": 245000.0,
+        "p90_usd": 274500.0
       }
     ]
   }

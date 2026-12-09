@@ -1,0 +1,408 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { EChartsOption } from "echarts";
+import { Network, Search, Sparkles } from "lucide-react";
+
+import { EChartBox } from "@/components/charts/EChartBox";
+import { useGlobalFilters } from "@/components/layout/FilterContext";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DEFAULT_FX_INR_PER_USD, formatPct, formatSalary } from "@/lib/formatters";
+import type {
+  SkillDemandPayload,
+  SkillGraphNode,
+  SkillGraphPayload,
+  SyncMetaPayload,
+} from "@/types/market";
+
+interface SkillConstellationViewProps {
+  graph: SkillGraphPayload;
+  skillDemand: SkillDemandPayload;
+  syncMeta: SyncMetaPayload;
+}
+
+const CLUSTER_COLORS = ["#38bdf8", "#34d399", "#a78bfa", "#f59e0b", "#fb7185", "#2dd4bf"];
+const CLUSTER_LABELS: Record<number, string> = {
+  0: "Cloud & Infrastructure",
+  1: "Full-Stack & Storage",
+  2: "Data Engineering",
+  3: "AI / ML & LLM Systems",
+  4: "Product & Telemetry",
+};
+
+export function SkillConstellationView({
+  graph,
+  skillDemand,
+  syncMeta,
+}: SkillConstellationViewProps) {
+  const { role, region, currency, theme } = useGlobalFilters();
+  const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
+  const labelColor = theme === "dark" ? "#e2e8f0" : "#0f172a";
+
+  const [nodeCap, setNodeCap] = useState<number>(85);
+  const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
+  const [selectedSkillId, setSelectedSkillId] = useState<string>(
+    graph.nodes[0]?.id ?? "Python"
+  );
+  const [skillQuery, setSkillQuery] = useState("");
+
+  const visibleSubgraph = useMemo(() => {
+    const filteredNodes = graph.nodes
+      .filter((n) => selectedCluster === null || n.cluster === selectedCluster)
+      .slice(0, nodeCap);
+    const idSet = new Set(filteredNodes.map((n) => n.id));
+    const filteredLinks = graph.links.filter(
+      (l) => idSet.has(l.source) && idSet.has(l.target) && l.npmi >= 0.12
+    );
+    return { nodes: filteredNodes, links: filteredLinks };
+  }, [graph.links, graph.nodes, nodeCap, selectedCluster]);
+
+  const maxJobCount = useMemo(
+    () => Math.max(1, ...visibleSubgraph.nodes.map((n) => n.job_count)),
+    [visibleSubgraph.nodes]
+  );
+
+  const graphOption: EChartsOption = useMemo(() => {
+    const clusters = Array.from(new Set(graph.nodes.map((n) => n.cluster))).sort((a, b) => a - b);
+
+    return {
+      backgroundColor: "transparent",
+      tooltip: { trigger: "item" },
+      legend: [
+        {
+          bottom: 0,
+          textStyle: { color: labelColor, fontSize: 11 },
+          data: clusters.map((cid) => CLUSTER_LABELS[cid] ?? `Cluster ${cid}`),
+        },
+      ],
+      series: [
+        {
+          name: "Skill Co-Occurrence",
+          type: "graph",
+          layout: "force",
+          roam: true,
+          draggable: true,
+          force: {
+            repulsion: 185,
+            gravity: 0.08,
+            edgeLength: [40, 140],
+          },
+          categories: clusters.map((cid) => ({
+            name: CLUSTER_LABELS[cid] ?? `Cluster ${cid}`,
+            itemStyle: { color: CLUSTER_COLORS[cid % CLUSTER_COLORS.length] },
+          })),
+          data: visibleSubgraph.nodes.map((node) => ({
+            id: node.id,
+            name: node.label,
+            value: node.job_count,
+            category: CLUSTER_LABELS[node.cluster] ?? `Cluster ${node.cluster}`,
+            symbolSize: Math.max(12, Math.min(48, 10 + Math.sqrt(node.job_count / maxJobCount) * 38)),
+            itemStyle: {
+              color: CLUSTER_COLORS[node.cluster % CLUSTER_COLORS.length],
+              borderColor: node.id === selectedSkillId ? "#ffffff" : "transparent",
+              borderWidth: node.id === selectedSkillId ? 2 : 0,
+            },
+            label: {
+              show: node.job_count >= maxJobCount * 0.14 || node.id === selectedSkillId,
+              color: labelColor,
+              fontSize: 11,
+            },
+          })),
+          links: visibleSubgraph.links.map((link) => ({
+            source: link.source,
+            target: link.target,
+            value: link.npmi,
+            lineStyle: {
+              width: Math.max(0.6, Math.min(3.5, link.npmi * 4)),
+              opacity: 0.25,
+              color: theme === "dark" ? "#64748b" : "#94a3b8",
+            },
+          })),
+          emphasis: {
+            focus: "adjacency",
+            lineStyle: { width: 3, opacity: 0.85 },
+          },
+        },
+      ],
+    };
+  }, [graph.nodes, labelColor, maxJobCount, selectedSkillId, theme, visibleSubgraph]);
+
+  const activeNode: SkillGraphNode | undefined = useMemo(
+    () => graph.nodes.find((n) => n.id === selectedSkillId) ?? graph.nodes[0],
+    [graph.nodes, selectedSkillId]
+  );
+
+  const connectedNeighbors = useMemo(() => {
+    if (!activeNode) return [];
+    return graph.links
+      .filter((l) => l.source === activeNode.id || l.target === activeNode.id)
+      .sort((a, b) => b.npmi - a.npmi)
+      .slice(0, 8)
+      .map((l) => ({
+        neighbor: l.source === activeNode.id ? l.target : l.source,
+        npmi: l.npmi,
+        co_count: l.co_count,
+      }));
+  }, [activeNode, graph.links]);
+
+  const topBridges = useMemo(
+    () => [...graph.nodes].sort((a, b) => b.centrality - a.centrality).slice(0, 10),
+    [graph.nodes]
+  );
+
+  const demandRows = useMemo(() => {
+    const q = skillQuery.trim().toLowerCase();
+    return skillDemand.skills
+      .map((s) => {
+        const count =
+          region === "India"
+            ? s.india_jobs
+            : role === "SWE / Full-Stack"
+              ? s.swe_jobs
+              : role === "AI / ML"
+                ? s.ai_ml_jobs
+                : role === "Data / Cloud"
+                  ? s.data_cloud_jobs
+                  : s.job_count;
+        return { ...s, filteredCount: count };
+      })
+      .filter((s) => s.filteredCount > 0 && (!q || s.canonical_skill.toLowerCase().includes(q)))
+      .sort((a, b) => b.filteredCount - a.filteredCount)
+      .slice(0, 40);
+  }, [region, role, skillDemand.skills, skillQuery]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            Skill Constellation & Demand Graph
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {graph.node_count} skills connected by {graph.edge_count.toLocaleString()} NPMI
+            co-occurrence edges across {graph.community_count} Louvain ecosystems.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[60, 85, graph.node_count].map((cap) => (
+            <Button
+              key={cap}
+              type="button"
+              size="sm"
+              variant={nodeCap === cap ? "default" : "outline"}
+              onClick={() => setNodeCap(cap)}
+              className="h-7 text-xs"
+            >
+              {cap === graph.node_count ? `All (${cap})` : `Top ${cap}`}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Cluster Pills */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button
+          type="button"
+          size="sm"
+          variant={selectedCluster === null ? "default" : "outline"}
+          onClick={() => setSelectedCluster(null)}
+          className="h-7 text-xs"
+        >
+          All Communities
+        </Button>
+        {Object.entries(CLUSTER_LABELS).map(([cidStr, title]) => {
+          const cid = Number(cidStr);
+          if (!graph.nodes.some((n) => n.cluster === cid)) return null;
+          return (
+            <Button
+              key={cid}
+              type="button"
+              size="sm"
+              variant={selectedCluster === cid ? "default" : "outline"}
+              onClick={() => setSelectedCluster(selectedCluster === cid ? null : cid)}
+              className="h-7 text-xs"
+            >
+              {title}
+            </Button>
+          );
+        })}
+      </div>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Network className="size-4 text-sky-400" />
+              <span>Interactive Force-Directed Co-Occurrence Graph</span>
+            </CardTitle>
+            <CardDescription>
+              Scroll to zoom, drag nodes, or click any skill to inspect NPMI pairs.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <EChartBox
+              option={graphOption}
+              height={460}
+              onNodeClick={(params) => {
+                const obj = params as { dataType?: string; name?: string };
+                if (obj?.dataType === "node" && obj.name) {
+                  setSelectedSkillId(obj.name);
+                }
+              }}
+            />
+          </CardContent>
+        </Card>
+
+        <div className="flex flex-col gap-4">
+          {activeNode && (
+            <Card data-testid="selected-skill-inspector">
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">{activeNode.label}</CardTitle>
+                  <Badge variant="outline">
+                    {CLUSTER_LABELS[activeNode.cluster] ?? `Cluster ${activeNode.cluster}`}
+                  </Badge>
+                </div>
+                <CardDescription>{activeNode.category}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3 text-xs">
+                <div className="grid grid-cols-2 gap-2 rounded-md border border-border/60 bg-background/40 p-2.5 font-mono">
+                  <div>
+                    <div className="text-[10px] text-muted-foreground">OPEN JOBS</div>
+                    <div className="font-semibold">{activeNode.job_count.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-muted-foreground">MEDIAN PAY</div>
+                    <div className="font-semibold">
+                      {activeNode.median_salary_usd != null
+                        ? formatSalary(activeNode.median_salary_usd, currency, fxRate)
+                        : "Masked (<30)"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-muted-foreground">CENTRALITY</div>
+                    <div className="font-semibold">{activeNode.centrality}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-muted-foreground">DEGREE</div>
+                    <div className="font-semibold">{activeNode.degree}</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 font-medium text-foreground">Strongest NPMI Neighbors</div>
+                  <div className="flex flex-col gap-1">
+                    {connectedNeighbors.map((item) => (
+                      <button
+                        key={item.neighbor}
+                        type="button"
+                        onClick={() => setSelectedSkillId(item.neighbor)}
+                        className="flex items-center justify-between rounded px-2 py-1 text-left hover:bg-muted/50"
+                      >
+                        <span>{item.neighbor}</span>
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          NPMI {item.npmi.toFixed(2)} ({item.co_count})
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Sparkles className="size-4 text-amber-400" />
+                <span>Top Bridge Skills (Centrality)</span>
+              </CardTitle>
+              <CardDescription>Skills linking distinct engineering stacks</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-1.5">
+              {topBridges.map((bridge) => (
+                <Button
+                  key={bridge.id}
+                  type="button"
+                  size="sm"
+                  variant={selectedSkillId === bridge.id ? "default" : "outline"}
+                  onClick={() => setSelectedSkillId(bridge.id)}
+                  className="h-7 text-xs"
+                >
+                  {bridge.label} ({bridge.centrality.toFixed(3)})
+                </Button>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Searchable Skill Demand Table */}
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="text-base">Market Skill Demand Leaderboard</CardTitle>
+            <CardDescription>
+              Showing {role === "All" ? "all tracks" : role} ({region === "All" ? "all regions" : region}) ·
+              Medians masked below n={skillDemand.min_segment_n}.
+            </CardDescription>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-2.5 top-2 size-3.5 text-muted-foreground" />
+            <input
+              type="search"
+              value={skillQuery}
+              onChange={(e) => setSkillQuery(e.target.value)}
+              placeholder="Search skills…"
+              aria-label="Search market skill demand"
+              className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-3 text-xs text-foreground"
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto rounded-md border border-border/60">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-border/60 bg-muted/40 text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Skill</th>
+                  <th className="px-3 py-2 font-medium">Category</th>
+                  <th className="px-3 py-2 text-right font-medium">Open Jobs</th>
+                  <th className="px-3 py-2 text-right font-medium">Overall Share</th>
+                  <th className="px-3 py-2 text-right font-medium">Disclosed n</th>
+                  <th className="px-3 py-2 text-right font-medium">Median ({currency})</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50 font-mono">
+                {demandRows.map((row) => (
+                  <tr key={row.canonical_skill} className="hover:bg-muted/25">
+                    <td className="px-3 py-2 font-sans font-medium text-foreground">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSkillId(row.canonical_skill)}
+                        className="hover:underline"
+                      >
+                        {row.canonical_skill}
+                      </button>
+                    </td>
+                    <td className="px-3 py-2 font-sans text-muted-foreground">{row.skill_category}</td>
+                    <td className="px-3 py-2 text-right">{row.filteredCount.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right">{formatPct(row.share_pct)}</td>
+                    <td className="px-3 py-2 text-right">{row.n_salaries.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right">
+                      {row.n_salaries >= skillDemand.min_segment_n && row.median_salary_usd != null
+                        ? formatSalary(row.median_salary_usd, currency, fxRate, row.median_salary_inr)
+                        : "Masked (<30)"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

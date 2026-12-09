@@ -186,27 +186,27 @@ These aren't covered in the plan. Each is handled by the task listed next to it.
 **Can overlap with Phase 4:** 5.1-5.7 only need static JSON from Phase 3.
 
 ### 5A. Shared & static views
-- [ ] **5.1** Global filter bar (role, region, INR/USD) stored in URL search params; `NEXT_PUBLIC_API_URL` env var; `lib/formatters.ts` (LPA, ₹, `$k`).
-- [ ] **5.2** Market Pulse: salary medians with n and disclosure rate, "not enough data" states, attribution footer (Himalayas, Remotive, O*NET).
-- [ ] **5.3** Job table: TanStack Table + DuckDB-Wasm reading `jobs.parquet`, loaded with a dynamic import only when the table opens; favicons via `google.com/s2/favicons?domain=`.
-- [ ] **5.4** Skill Constellation: ECharts `graph` (force layout, color = Louvain cluster, size = frequency) + bridge-skill list.
-- [ ] **5.5** Hiring Velocity & Stale Roles: company table with evidence columns; "collecting history since <date>" until 30 days exist.
-- [ ] **5.6** Salary boxplots from marts, with an "association, not cause" note.
-- [ ] **5.7** Dark/light theme, responsive layout, accessibility (labels, keyboard navigation, contrast).
+- [x] **5.1** Global filter bar (role, region, INR/USD) stored in URL search params; `NEXT_PUBLIC_API_URL` env var; `lib/formatters.ts` (LPA, ₹, `$k`).
+- [x] **5.2** Market Pulse: salary medians with n and disclosure rate, "not enough data" states, attribution footer (Himalayas, Remotive, O*NET).
+- [x] **5.3** Job table: TanStack Table + DuckDB-Wasm reading `jobs.parquet`, loaded with a dynamic import only when the table opens; favicons via `google.com/s2/favicons?domain=`.
+- [x] **5.4** Skill Constellation: ECharts `graph` (force layout, color = Louvain cluster, size = frequency) + bridge-skill list.
+- [x] **5.5** Hiring Velocity & Stale Roles: company table with evidence columns; "collecting history since <date>" until 30 days exist.
+- [x] **5.6** Salary boxplots from marts, with an "association, not cause" note.
+- [x] **5.7** Dark/light theme, responsive layout, accessibility (labels, keyboard navigation, contrast).
 
 ### 5B. API views
-- [ ] **5.8** Salary Simulator form -> `/api/salary/simulate`. Paste-a-JD checker -> `/api/ghost/analyze`. Resume Copilot: upload, 1-click demo personas, matches, gap roadmap, SSE chat.
-- [ ] **5.9** Cold-start handling: if `/api/health` is slow, show "Waking up the backend (about 1-2 min)…" and retry.
+- [x] **5.8** Salary Simulator form -> `/api/salary/simulate`. Paste-a-JD checker -> `/api/ghost/analyze`. Resume Copilot: upload, 1-click demo personas, matches, gap roadmap, SSE chat.
+- [x] **5.9** Cold-start handling: if `/api/health` is slow, show "Waking up the backend (about 1-2 min)…" and retry.
 
 ### 5C. Tests
-- [ ] **5.10** Confirm in the `next build` output that Market Pulse first-load JS doesn't include DuckDB-Wasm.
-- [ ] **5.11** Playwright E2E for all 5 tabs, with no console or page errors. Mock API routes with `page.route` so CI doesn't depend on the Space waking up.
-- [ ] **5.12** Add Playwright to `ci.yml`.
+- [x] **5.10** Confirm in the `next build` output that Market Pulse first-load JS doesn't include DuckDB-Wasm.
+- [x] **5.11** Playwright E2E for all 5 tabs, with no console or page errors. Mock API routes with `page.route` so CI doesn't depend on the Space waking up.
+- [x] **5.12** Add Playwright to `ci.yml`.
 
 ### Gate 5
-- [ ] `npx tsc --noEmit`, `npm run lint`, `npm run build` pass.
-- [ ] Playwright passes for all 5 tabs.
-- [ ] The live Vercel site works against the live Space, cold start included.
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` pass.
+- [x] Playwright passes for all 5 tabs.
+- [ ] The live Vercel site works against the live Space, cold start included. *(Live deploy deferred until local code complete.)*
 
 ---
 

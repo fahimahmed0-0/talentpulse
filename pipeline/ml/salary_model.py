@@ -314,15 +314,25 @@ def train_and_evaluate_salary_model(
         rows: list[dict[str, Any]] = []
         for val, grp in df.groupby(col, dropna=False):
             n = int(len(grp))
-            rows.append(
-                {
-                    "segment": str(val),
-                    "n_salaries": n,
-                    "median_usd": round(float(grp["salary_mid_usd"].median()), 2)
-                    if n >= min_segment_n
-                    else None,
+            if n >= min_segment_n:
+                vals = grp["salary_mid_usd"].to_numpy(dtype=np.float64)
+                q10, q25, q50, q75, q90 = np.percentile(vals, [10, 25, 50, 75, 90])
+                quantiles = {
+                    "p10_usd": round(float(q10), 2),
+                    "p25_usd": round(float(q25), 2),
+                    "median_usd": round(float(q50), 2),
+                    "p75_usd": round(float(q75), 2),
+                    "p90_usd": round(float(q90), 2),
                 }
-            )
+            else:
+                quantiles = {
+                    "p10_usd": None,
+                    "p25_usd": None,
+                    "median_usd": None,
+                    "p75_usd": None,
+                    "p90_usd": None,
+                }
+            rows.append({"segment": str(val), "n_salaries": n, **quantiles})
         rows.sort(key=lambda r: r["n_salaries"], reverse=True)
         segment_baselines[col] = rows
 

@@ -1,0 +1,402 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CalendarClock, ExternalLink, Loader2, Radar, Search, ShieldAlert } from "lucide-react";
+
+import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
+import { useGlobalFilters } from "@/components/layout/FilterContext";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { analyzeGhostPosting } from "@/lib/api";
+import { formatPct } from "@/lib/formatters";
+import type { CompanyVelocityPayload, GhostAnalyzeResponse } from "@/types/market";
+
+interface VelocityDashboardProps {
+  velocity: CompanyVelocityPayload;
+}
+
+const SAMPLE_JDS = [
+  {
+    label: "Sample 1: Specific ML Engineer (OpenAI)",
+    title: "Applied AI Engineer",
+    company: "OpenAI",
+    description:
+      "Build production Python, FastAPI, and Kubernetes workflows powering tool-calling AI Agents and LLMs with automated eval harnesses, observability, and PostgreSQL.",
+    salaryDisclosed: true,
+    daysOpen: 7,
+    repostCount: 0,
+  },
+  {
+    label: "Sample 2: Aged Vague Posting",
+    title: "Software Ninja",
+    company: "",
+    description:
+      "Fast-paced environment! Looking for a self-starter rockstar who wears many hats and hits the ground running with synergy across teams.",
+    salaryDisclosed: false,
+    daysOpen: 72,
+    repostCount: 2,
+  },
+];
+
+export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
+  const { region } = useGlobalFilters();
+  const [companyQuery, setCompanyQuery] = useState("");
+  const [sortKey, setSortKey] = useState<"open_roles" | "avg_staleness_score" | "avg_days_open">(
+    "open_roles"
+  );
+
+  // Paste-a-JD Analyzer State
+  const [jdTitle, setJdTitle] = useState(SAMPLE_JDS[0].title);
+  const [jdCompany, setJdCompany] = useState(SAMPLE_JDS[0].company);
+  const [jdText, setJdText] = useState(SAMPLE_JDS[0].description);
+  const [salaryDisclosed, setSalaryDisclosed] = useState(SAMPLE_JDS[0].salaryDisclosed);
+  const [daysOpen, setDaysOpen] = useState(SAMPLE_JDS[0].daysOpen);
+  const [repostCount, setRepostCount] = useState(SAMPLE_JDS[0].repostCount);
+  const [analysis, setAnalysis] = useState<GhostAnalyzeResponse | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const filteredCompanies = useMemo(() => {
+    const q = companyQuery.trim().toLowerCase();
+    return velocity.companies
+      .filter((c) => {
+        if (region === "India" && c.india_roles === 0) return false;
+        if (region === "Global" && c.global_roles === 0) return false;
+        return !q || c.company_raw.toLowerCase().includes(q) || c.company_domain.toLowerCase().includes(q);
+      })
+      .sort((a, b) => b[sortKey] - a[sortKey])
+      .slice(0, 60);
+  }, [companyQuery, region, sortKey, velocity.companies]);
+
+  const handleAnalyze = async () => {
+    setAnalyzing(true);
+    setError(null);
+    try {
+      const res = await analyzeGhostPosting({
+        title: jdTitle,
+        company: jdCompany || undefined,
+        description: jdText,
+        salary_disclosed: salaryDisclosed,
+        days_open: daysOpen,
+        repost_count: repostCount,
+        edit_count: 0,
+      });
+      setAnalysis(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to score posting.");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          Hiring Velocity & Stale / Reposted Roles
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {velocity.methodology_note}
+        </p>
+      </div>
+
+      {/* History depth callout */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+        <div className="flex items-center gap-2">
+          <CalendarClock className="size-4 shrink-0" />
+          <span>
+            Collecting history since <strong>{velocity.history_start_date ?? "N/A"}</strong> (
+            {velocity.history_days} / 30 days) — full 30-day delta & repost cadence sharpen daily.
+          </span>
+        </div>
+        <div className="flex items-center gap-2 font-mono">
+          <Badge variant="outline">Fresh: {velocity.summary.fresh_roles.toLocaleString()}</Badge>
+          <Badge variant="outline">Watch: {velocity.summary.watch_roles.toLocaleString()}</Badge>
+          <Badge variant="outline">Stale: {velocity.summary.stale_roles.toLocaleString()}</Badge>
+        </div>
+      </div>
+
+      <BackendStatusBanner />
+
+      {/* Paste-a-JD Checker */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Radar className="size-4 text-sky-400" />
+              <span>Paste-a-JD Staleness & History Checker</span>
+            </CardTitle>
+            <CardDescription>
+              Score posting specificity (`0–100`) and check whether the role appears in active ATS
+              history.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {SAMPLE_JDS.map((sample) => (
+                <Button
+                  key={sample.label}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setJdTitle(sample.title);
+                    setJdCompany(sample.company);
+                    setJdText(sample.description);
+                    setSalaryDisclosed(sample.salaryDisclosed);
+                    setDaysOpen(sample.daysOpen);
+                    setRepostCount(sample.repostCount);
+                  }}
+                  className="h-7 text-xs"
+                >
+                  {sample.label}
+                </Button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="text-muted-foreground">Job Title</span>
+                <input
+                  type="text"
+                  value={jdTitle}
+                  onChange={(e) => setJdTitle(e.target.value)}
+                  className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="text-muted-foreground">Company (for history lookup)</span>
+                <input
+                  type="text"
+                  value={jdCompany}
+                  onChange={(e) => setJdCompany(e.target.value)}
+                  placeholder="Optional"
+                  className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
+                />
+              </label>
+            </div>
+
+            <label className="flex flex-col gap-1 text-xs">
+              <span className="text-muted-foreground">Job Description Text</span>
+              <textarea
+                rows={4}
+                value={jdText}
+                onChange={(e) => setJdText(e.target.value)}
+                className="rounded-md border border-input bg-background p-2.5 text-xs text-foreground"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={salaryDisclosed}
+                  onChange={(e) => setSalaryDisclosed(e.target.checked)}
+                />
+                <span>Salary disclosed</span>
+              </label>
+              <label className="flex items-center gap-1.5">
+                <span>Days open:</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  value={daysOpen}
+                  onChange={(e) => setDaysOpen(Number(e.target.value) || 0)}
+                  className="h-7 w-16 rounded border border-input bg-background px-2 text-xs"
+                />
+              </label>
+              <label className="flex items-center gap-1.5">
+                <span>Reposts:</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  value={repostCount}
+                  onChange={(e) => setRepostCount(Number(e.target.value) || 0)}
+                  className="h-7 w-14 rounded border border-input bg-background px-2 text-xs"
+                />
+              </label>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => void handleAnalyze()}
+              disabled={analyzing || jdText.trim().length < 10}
+              data-testid="run-ghost-analyze"
+              className="w-fit gap-2"
+            >
+              {analyzing ? <Loader2 className="size-4 animate-spin" /> : <ShieldAlert className="size-4" />}
+              <span>{analyzing ? "Analyzing…" : "Score Posting & Check History"}</span>
+            </Button>
+
+            {error && (
+              <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">
+                {error}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2" data-testid="ghost-analyze-output">
+          <CardHeader>
+            <CardTitle className="text-base">Posting Signal Result</CardTitle>
+            <CardDescription>Observable lifecycle & technical specificity signals</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {analysis ? (
+              <div className="flex flex-col gap-3 text-xs">
+                <div className="flex items-center justify-between rounded-lg border border-border/70 bg-background/50 p-3">
+                  <div>
+                    <div className="text-[11px] text-muted-foreground">Staleness Score</div>
+                    <div className="text-3xl font-bold font-mono">{analysis.staleness_score}/100</div>
+                  </div>
+                  <Badge variant="outline" className="uppercase font-mono">
+                    {analysis.staleness_band}
+                  </Badge>
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  {analysis.reasons.map((r) => (
+                    <Badge key={r} variant="secondary" className="font-mono text-[10px]">
+                      {r}
+                    </Badge>
+                  ))}
+                  {analysis.reasons.length === 0 && (
+                    <span className="text-emerald-400">No staleness warnings triggered.</span>
+                  )}
+                </div>
+
+                <div>
+                  <div className="mb-1 font-medium">
+                    Extracted Tech Skills ({analysis.extracted_skills.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {analysis.extracted_skills.slice(0, 10).map((s) => (
+                      <Badge key={s} variant="outline" className="text-[10px]">
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-border/60 pt-2">
+                  <div className="mb-1 font-medium">
+                    Seen in Live History: {analysis.seen_before_count} match(es)
+                  </div>
+                  {analysis.history_matches.slice(0, 3).map((m) => (
+                    <div
+                      key={`${m.source}-${m.source_job_id}`}
+                      className="flex items-center justify-between py-1 text-[11px]"
+                    >
+                      <span className="truncate pr-2">
+                        {m.company_raw} · {m.title_raw} ({m.days_open}d)
+                      </span>
+                      <a
+                        href={m.apply_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex shrink-0 items-center gap-0.5 text-sky-400 hover:underline"
+                      >
+                        link <ExternalLink className="size-3" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="py-12 text-center text-xs text-muted-foreground">
+                Paste any job posting or pick a sample above to run a live staleness & history check.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Company Velocity Table */}
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="text-base">Company Velocity & Evidence Breakdown</CardTitle>
+            <CardDescription>
+              Every staleness average shows underlying days open, repost rate, missing salary %,
+              and skill specificity.
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2 size-3.5 text-muted-foreground" />
+              <input
+                type="search"
+                value={companyQuery}
+                onChange={(e) => setCompanyQuery(e.target.value)}
+                placeholder="Search company…"
+                aria-label="Search company velocity"
+                className="h-8 w-44 rounded-md border border-input bg-background pl-8 pr-2 text-xs text-foreground"
+              />
+            </div>
+            {(
+              [
+                ["open_roles", "Open Roles"],
+                ["avg_staleness_score", "Staleness"],
+                ["avg_days_open", "Days Open"],
+              ] as const
+            ).map(([key, label]) => (
+              <Button
+                key={key}
+                type="button"
+                size="sm"
+                variant={sortKey === key ? "default" : "outline"}
+                onClick={() => setSortKey(key)}
+                className="h-7 text-xs"
+              >
+                Sort: {label}
+              </Button>
+            ))}
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto rounded-md border border-border/60">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-border/60 bg-muted/40 text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Company</th>
+                  <th className="px-3 py-2 text-right font-medium">Open Roles</th>
+                  <th className="px-3 py-2 text-right font-medium">Avg Days Open</th>
+                  <th className="px-3 py-2 text-right font-medium">Repost Rate</th>
+                  <th className="px-3 py-2 text-right font-medium">No-Salary %</th>
+                  <th className="px-3 py-2 text-right font-medium">Avg Skills</th>
+                  <th className="px-3 py-2 text-right font-medium">Staleness Score</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50 font-mono">
+                {filteredCompanies.map((c) => (
+                  <tr key={`${c.company_raw}-${c.company_domain}`} className="hover:bg-muted/25">
+                    <td className="px-3 py-2 font-sans font-medium text-foreground">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded bg-secondary text-[10px] font-semibold text-foreground">
+                          {c.company_raw.slice(0, 1).toUpperCase()}
+                        </span>
+                        <span>{c.company_raw}</span>
+                        <Badge variant="outline" className="h-4 px-1 text-[10px]">
+                          {c.primary_region}
+                        </Badge>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-right">{c.open_roles}</td>
+                    <td className="px-3 py-2 text-right">{c.avg_days_open.toFixed(1)}d</td>
+                    <td className="px-3 py-2 text-right">{formatPct(c.repost_rate)}</td>
+                    <td className="px-3 py-2 text-right">{c.pct_missing_salary.toFixed(1)}%</td>
+                    <td className="px-3 py-2 text-right">{c.avg_skill_count.toFixed(1)}</td>
+                    <td className="px-3 py-2 text-right font-semibold">{c.avg_staleness_score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

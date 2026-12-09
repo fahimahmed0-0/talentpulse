@@ -1,0 +1,395 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Bot,
+  ExternalLink,
+  FileUp,
+  Loader2,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
+
+import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
+import { useGlobalFilters } from "@/components/layout/FilterContext";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { matchResume, streamCopilot } from "@/lib/api";
+import { DEFAULT_FX_INR_PER_USD, formatPct, formatSalary, formatSignedPct } from "@/lib/formatters";
+import type { ResumeMatchResponse, SyncMetaPayload } from "@/types/market";
+
+interface ResumeCopilotViewProps {
+  syncMeta: SyncMetaPayload;
+}
+
+const DEMO_PERSONAS = [
+  { id: "mern_fullstack", label: "MERN Full-Stack Dev" },
+  { id: "junior_data_analyst", label: "Junior Data Analyst" },
+  { id: "ai_ml_engineer", label: "AI / ML Engineer" },
+] as const;
+
+export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
+  const { role, region, currency } = useGlobalFilters();
+  const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
+
+  const [selectedPersona, setSelectedPersona] = useState<string | null>(null);
+  const [resumeText, setResumeText] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [matchResult, setMatchResult] = useState<ResumeMatchResponse | null>(null);
+  const [matching, setMatching] = useState(false);
+  const [matchError, setMatchError] = useState<string | null>(null);
+
+  const [question, setQuestion] = useState(
+    "Which roles fit my background best, which skill gaps have the highest leverage, and what 2 projects should I prioritize?"
+  );
+  const [streamedAnswer, setStreamedAnswer] = useState("");
+  const [streaming, setStreaming] = useState(false);
+
+  const runPersonaOrText = async (opts: {
+    file?: File;
+    demoPersona?: string;
+    resumeText?: string;
+  }) => {
+    setMatching(true);
+    setMatchError(null);
+    try {
+      const res = await matchResume({
+        ...opts,
+        region,
+        roleFamily: role,
+        topK: 8,
+      });
+      setMatchResult(res);
+    } catch (err) {
+      setMatchError(err instanceof Error ? err.message : "Resume matching failed.");
+    } finally {
+      setMatching(false);
+    }
+  };
+
+  const handleSelectPersona = async (personaId: string) => {
+    setSelectedPersona(personaId);
+    setSelectedFile(null);
+    setStreamedAnswer("");
+    try {
+      const demoRes = await fetch(`/demo/${personaId}.txt`);
+      if (demoRes.ok) {
+        const text = await demoRes.text();
+        setResumeText(text);
+        await runPersonaOrText({ demoPersona: personaId });
+        return;
+      }
+    } catch {
+      // Fallback directly to API demoPersona lookup
+    }
+    await runPersonaOrText({ demoPersona: personaId });
+  };
+
+  const handleUploadPdf = async (file: File) => {
+    setSelectedFile(file);
+    setSelectedPersona(null);
+    setStreamedAnswer("");
+    await runPersonaOrText({ file });
+  };
+
+  const handleStreamAsk = async () => {
+    setStreaming(true);
+    setStreamedAnswer("");
+    setMatchError(null);
+    try {
+      await streamCopilot(
+        {
+          demo_persona: selectedPersona && !resumeText ? selectedPersona : undefined,
+          resume_text: resumeText.trim().length >= 20 ? resumeText : undefined,
+          question,
+          region,
+          role_family: role,
+          top_k: 6,
+        },
+        {
+          onContext: (ctx) => setMatchResult(ctx),
+          onToken: (delta) => setStreamedAnswer((prev) => prev + delta),
+        }
+      );
+    } catch (err) {
+      setMatchError(err instanceof Error ? err.message : "Copilot stream failed.");
+    } finally {
+      setStreaming(false);
+    }
+  };
+
+  const totalRedacted = matchResult
+    ? Object.values(matchResult.redaction_counts).reduce((a, b) => a + b, 0)
+    : 0;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          Privacy-First Resume Copilot & Gap Roadmap
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Hybrid Dense (`bge-small-en-v1.5`) + BM25 + Skill-Cosine matching processed in memory. Names,
+          emails, phones, URLs, and addresses are scrubbed prior to any LLM call.
+        </p>
+      </div>
+
+      <BackendStatusBanner />
+
+      {/* Input & 1-Click Demo Personas */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <UserCheck className="size-4 text-emerald-400" />
+              <span>1-Click Demo Personas or Upload</span>
+            </CardTitle>
+            <CardDescription>
+              Try immediately without uploading personal files, or drop your own PDF (&le; 2 MB, &le; 10 pages).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-wrap gap-1.5">
+              {DEMO_PERSONAS.map((persona) => (
+                <Button
+                  key={persona.id}
+                  type="button"
+                  size="sm"
+                  variant={selectedPersona === persona.id ? "default" : "outline"}
+                  onClick={() => void handleSelectPersona(persona.id)}
+                  data-testid={`demo-persona-${persona.id}`}
+                  className="h-7 text-xs"
+                >
+                  <Sparkles className="mr-1 size-3" />
+                  {persona.label}
+                </Button>
+              ))}
+            </div>
+
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border p-4 text-center text-xs hover:bg-muted/30">
+              <FileUp className="size-5 text-muted-foreground" />
+              <span className="font-medium text-foreground">
+                {selectedFile ? selectedFile.name : "Upload PDF Resume (processed in RAM only)"}
+              </span>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleUploadPdf(f);
+                }}
+              />
+            </label>
+
+            <label className="flex flex-col gap-1 text-xs">
+              <span className="text-muted-foreground">Or paste resume text</span>
+              <textarea
+                rows={6}
+                value={resumeText}
+                onChange={(e) => {
+                  setResumeText(e.target.value);
+                  setSelectedPersona(null);
+                  setSelectedFile(null);
+                }}
+                placeholder="Paste resume summary & technical skills…"
+                className="rounded-md border border-input bg-background p-2.5 text-xs text-foreground"
+              />
+            </label>
+
+            <Button
+              type="button"
+              onClick={() => void runPersonaOrText({ resumeText })}
+              disabled={matching || resumeText.trim().length < 20}
+              data-testid="run-resume-match"
+              className="gap-2"
+            >
+              {matching ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}
+              <span>{matching ? "Matching…" : "Match Against Open Market"}</span>
+            </Button>
+
+            {matchError && (
+              <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">
+                {matchError}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Results & SSE Career Q&A */}
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          {matchResult ? (
+            <>
+              <Card data-testid="copilot-redaction-summary">
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <ShieldCheck className="size-4 text-emerald-400" />
+                      <span>Extracted Profile & PII Protection</span>
+                    </CardTitle>
+                    <Badge variant="outline" className="font-mono text-[11px]">
+                      {totalRedacted} PII span(s) scrubbed
+                    </Badge>
+                  </div>
+                  <CardDescription>
+                    Inferred track: <strong>{matchResult.target_role_family ?? "All"}</strong> ·
+                    Redactions: {Object.entries(matchResult.redaction_counts)
+                      .map(([k, v]) => `${k}=${v}`)
+                      .join(", ")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-1.5">
+                  {matchResult.extracted_skills.map((sk) => (
+                    <Badge key={sk} variant="secondary" className="text-xs">
+                      {sk}
+                    </Badge>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Interactive Career Copilot (SSE)</CardTitle>
+                  <CardDescription>
+                    Answers strictly cite matched postings and market skill gaps.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="text"
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      aria-label="Ask Career Copilot"
+                      className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-xs text-foreground"
+                    />
+                    <Button
+                      type="button"
+                      onClick={() => void handleStreamAsk()}
+                      disabled={streaming || (!selectedPersona && resumeText.trim().length < 20)}
+                      data-testid="run-copilot-stream"
+                      className="gap-1.5"
+                    >
+                      {streaming ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Send className="size-3.5" />
+                      )}
+                      <span>{streaming ? "Streaming…" : "Ask Copilot"}</span>
+                    </Button>
+                  </div>
+
+                  {streamedAnswer && (
+                    <div
+                      data-testid="copilot-stream-output"
+                      className="whitespace-pre-wrap rounded-md border border-border/70 bg-background/60 p-3 text-xs leading-relaxed text-foreground"
+                    >
+                      {streamedAnswer}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          ) : (
+            <Card>
+              <CardContent className="py-16 text-center text-sm text-muted-foreground">
+                Select a 1-click Demo Persona or upload a resume to inspect hybrid matches, skill gaps,
+                and streaming Copilot recommendations.
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </section>
+
+      {matchResult && (
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2" data-testid="copilot-matched-jobs">
+            <CardHeader>
+              <CardTitle className="text-base">
+                Top Hybrid RRF Role Matches ({matchResult.matched_jobs.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {matchResult.matched_jobs.map((job) => (
+                <div
+                  key={`${job.source}-${job.source_job_id}`}
+                  className="rounded-lg border border-border/70 bg-background/40 p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-foreground">{job.title_raw}</div>
+                      <div className="text-muted-foreground">
+                        {job.company_raw} · {job.region} · {job.work_mode} ·{" "}
+                        {job.salary_mid_usd != null
+                          ? formatSalary(job.salary_mid_usd, currency, fxRate, job.salary_mid_inr)
+                          : "Pay undisclosed"}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        Freshness {job.staleness_score}/100
+                      </Badge>
+                      <a
+                        href={job.apply_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-sky-400 hover:underline"
+                      >
+                        Apply <ExternalLink className="size-3" />
+                      </a>
+                    </div>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-[11px] text-muted-foreground">
+                    {job.snippet_preview}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {job.matched_skills.slice(0, 5).map((s) => (
+                      <Badge key={s} variant="secondary" className="text-[10px]">
+                        ✓ {s}
+                      </Badge>
+                    ))}
+                    {job.missing_skills.slice(0, 4).map((s) => (
+                      <Badge key={s} variant="outline" className="text-[10px] text-amber-400">
+                        + {s}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card data-testid="copilot-skill-gaps">
+            <CardHeader>
+              <CardTitle className="text-base">Market Skill Gap Roadmap</CardTitle>
+              <CardDescription>High-demand skills missing from your profile</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {matchResult.skill_gaps.map((gap) => (
+                <div
+                  key={gap.canonical_skill}
+                  className="flex items-center justify-between rounded-md border border-border/60 px-3 py-2 text-xs"
+                >
+                  <div>
+                    <div className="font-medium text-foreground">{gap.canonical_skill}</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {gap.open_jobs.toLocaleString()} jobs ({formatPct(gap.market_share_pct)})
+                    </div>
+                  </div>
+                  {gap.association_pct != null && (
+                    <Badge variant="outline" className="font-mono text-[10px]">
+                      {formatSignedPct(gap.association_pct)}
+                    </Badge>
+                  )}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+    </div>
+  );
+}
