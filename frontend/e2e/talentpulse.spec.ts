@@ -218,6 +218,9 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     await expect(page.getByTestId("salary-sim-output")).toContainText("₹213 LPA");
     await page.getByRole("button", { name: "Dollars ($)", exact: true }).click();
     await expect(page.getByTestId("salary-sim-output")).toContainText("$231k");
+    await expect(page.getByTestId("offer-comparator-card")).toBeVisible();
+    await page.getByTestId("offer-amount-input").fill("250000");
+    await expect(page.getByTestId("offer-benchmark-output")).toContainText("Percentile");
     await expect(page.getByTestId("salary-boxplot-card")).toBeVisible();
     await expect(page.locator("canvas").first()).toBeVisible();
     expect(errors).toEqual([]);

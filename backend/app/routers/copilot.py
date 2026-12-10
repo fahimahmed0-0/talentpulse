@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import json
 import re
-from collections import Counter
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Annotated, Any
@@ -17,10 +16,10 @@ from pypdf.errors import PdfReadError
 from slowapi import Limiter
 
 from app.schemas import CopilotStreamRequest, ResumeMatchResponse
-from app.services.pii_redactor import RedactionResult, redact_pii
-from app.state import AppState, compute_skill_gaps
+from app.services.intelligence import run_resume_matching
+from app.services.pii_redactor import redact_pii
+from app.state import AppState
 from config.settings import Settings
-from pipeline.ml.skill_extractor import get_skill_extractor
 
 _PERSONA_SLUG_RE = re.compile(r"^[a-z0-9_]{2,40}$")
 
@@ -72,46 +71,6 @@ async def _extract_pdf_text_in_memory(
             detail="PDF contained too little extractable text.",
         )
     return extracted
-
-
-def _run_resume_matching(
-    *,
-    tp: AppState,
-    raw_text: str,
-    region: str | None,
-    role_family: str | None,
-    work_mode: str | None,
-    top_k: int,
-) -> tuple[RedactionResult, list[str], str | None, list[dict[str, Any]], list[dict[str, Any]]]:
-    redaction = redact_pii(raw_text)
-    extractor = get_skill_extractor()
-    extracted_skills = [skill for skill, _ in extractor.extract(None, redaction.redacted_text)]
-
-    matched_jobs = (
-        tp.vector_store.search(
-            redaction.redacted_text,
-            query_skills=extracted_skills,
-            top_k=top_k,
-            region=region,
-            role_family=role_family,
-            work_mode=work_mode,
-        )
-        if tp.vector_store is not None
-        else []
-    )
-
-    inferred_role = role_family
-    if (not inferred_role or inferred_role.lower() == "all") and matched_jobs:
-        role_counts = Counter(job["role_family"] for job in matched_jobs)
-        inferred_role = role_counts.most_common(1)[0][0]
-
-    skill_gaps = compute_skill_gaps(
-        extracted_skills,
-        tp,
-        role_family=inferred_role if inferred_role and inferred_role.lower() != "all" else None,
-        limit=8,
-    )
-    return redaction, extracted_skills, inferred_role, matched_jobs, skill_gaps
 
 
 def _format_sse(event: str, data: dict[str, Any]) -> str:
@@ -169,7 +128,7 @@ def build_copilot_router(limiter: Limiter, settings: Settings) -> APIRouter:
                 ),
             )
 
-        redaction, skills, target_role, matches, gaps = _run_resume_matching(
+        redaction, skills, target_role, matches, gaps = run_resume_matching(
             tp=tp,
             raw_text=raw_text,
             region=region,
@@ -203,7 +162,7 @@ def build_copilot_router(limiter: Limiter, settings: Settings) -> APIRouter:
                 detail="Provide resume_text (min 20 chars) or demo_persona.",
             )
 
-        redaction, skills, target_role, matches, gaps = _run_resume_matching(
+        redaction, skills, target_role, matches, gaps = run_resume_matching(
             tp=tp,
             raw_text=raw_text,
             region=body.region,

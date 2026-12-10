@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { EChartsOption } from "echarts";
-import { Loader2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Check, Copy, Loader2, Scale, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { EChartBox } from "@/components/charts/EChartBox";
 import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
@@ -12,6 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { simulateSalary } from "@/lib/api";
 import { DEFAULT_FX_INR_PER_USD, formatINR, formatSalary, formatSignedPct } from "@/lib/formatters";
+import {
+  benchmarkOfferAgainstMarket,
+  buildOfferNegotiationBrief,
+  formatOrdinal,
+  type OfferInputUnit,
+} from "@/lib/offerBenchmark";
 import type {
   MarketRegion,
   RoleFamily,
@@ -46,6 +52,58 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
   const [simResult, setSimResult] = useState<SalarySimulateResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Offer Percentile Comparator State
+  const [offerInputUnit, setOfferInputUnit] = useState<OfferInputUnit>(
+    currency === "INR" ? "INR_LPA" : "USD"
+  );
+  const [offerAmountStr, setOfferAmountStr] = useState<string>(
+    currency === "INR" ? "35" : "215000"
+  );
+  const [offerRole, setOfferRole] = useState<RoleFamily>(role === "All" ? "AI / ML" : role);
+  const [offerSeniority, setOfferSeniority] = useState<string>("Senior");
+  const [offerRegion, setOfferRegion] = useState<MarketRegion>(
+    region === "All" ? "Global" : region
+  );
+  const [copiedBrief, setCopiedBrief] = useState(false);
+
+  const offerBenchmark = useMemo(() => {
+    const parsed = Number.parseFloat(offerAmountStr);
+    return benchmarkOfferAgainstMarket(salaryModel, {
+      amount: Number.isFinite(parsed) && parsed > 0 ? parsed : 0,
+      unit: offerInputUnit,
+      roleFamily: offerRole,
+      seniority: offerSeniority,
+      region: offerRegion,
+      fxRate,
+    });
+  }, [fxRate, offerAmountStr, offerInputUnit, offerRegion, offerRole, offerSeniority, salaryModel]);
+
+  const handleLoadFromSimulator = () => {
+    if (!simResult) return;
+    setOfferRole(simRole);
+    setOfferSeniority(simSeniority);
+    setOfferRegion(simRegion);
+    if (currency === "INR") {
+      const inr = simResult.point_estimate_inr ?? simResult.point_estimate_usd * fxRate;
+      setOfferInputUnit("INR_LPA");
+      setOfferAmountStr((inr / 100_000).toFixed(1));
+    } else {
+      setOfferInputUnit("USD");
+      setOfferAmountStr(String(Math.round(simResult.point_estimate_usd)));
+    }
+  };
+
+  const handleCopyBrief = async () => {
+    try {
+      const text = buildOfferNegotiationBrief(offerBenchmark, currency, fxRate);
+      await navigator.clipboard.writeText(text);
+      setCopiedBrief(true);
+      setTimeout(() => setCopiedBrief(false), 2000);
+    } catch {
+      setCopiedBrief(false);
+    }
+  };
 
   const visibleSkillOptions = useMemo(() => {
     const q = skillSearch.trim().toLowerCase();
@@ -462,6 +520,231 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
           </CardContent>
         </Card>
       </section>
+
+      {/* Offer Percentile Comparator & Negotiation Brief */}
+      <Card data-testid="offer-comparator-card">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2 font-sans text-base font-semibold">
+              <Scale className="size-4 text-primary" />
+              <span>Offer Percentile Comparator &amp; Negotiation Brief</span>
+            </CardTitle>
+            <CardDescription>
+              Benchmark any offer in Dollars or Rupees against disclosed P10–P90 employer distributions.
+            </CardDescription>
+          </div>
+          {simResult && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleLoadFromSimulator}
+              className="w-fit text-xs"
+            >
+              Load Simulated Estimate
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+          <div className="flex flex-col gap-3 lg:col-span-2">
+            <div className="flex flex-col gap-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-muted-foreground">Your Cash Offer</span>
+                <div
+                  className="flex items-center gap-0.5 rounded-md border border-border bg-muted/60 p-0.5 text-[10px]"
+                  role="group"
+                  aria-label="Offer input unit"
+                >
+                  {(
+                    [
+                      ["USD", "USD ($)"],
+                      ["INR_LPA", "INR (LPA)"],
+                      ["INR", "INR (₹)"],
+                    ] as const
+                  ).map(([unitKey, label]) => (
+                    <button
+                      key={unitKey}
+                      type="button"
+                      onClick={() => {
+                        setOfferInputUnit(unitKey);
+                        if (unitKey === "INR_LPA" && offerInputUnit === "USD") {
+                          setOfferAmountStr("35");
+                        } else if (unitKey === "USD" && offerInputUnit !== "USD") {
+                          setOfferAmountStr("215000");
+                        } else if (unitKey === "INR" && offerInputUnit !== "INR") {
+                          setOfferAmountStr("3500000");
+                        }
+                      }}
+                      className={`rounded px-1.5 py-0.5 font-mono transition-colors ${
+                        offerInputUnit === unitKey
+                          ? "bg-card font-medium text-foreground shadow-2xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input
+                type="number"
+                min={0}
+                step={offerInputUnit === "INR_LPA" ? "0.5" : "1000"}
+                value={offerAmountStr}
+                onChange={(e) => setOfferAmountStr(e.target.value)}
+                aria-label="Offer amount"
+                data-testid="offer-amount-input"
+                className="h-9 rounded-md border border-input bg-background px-3 font-mono text-sm text-foreground"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="font-medium text-muted-foreground">Track</span>
+                <select
+                  value={offerRole}
+                  onChange={(e) => setOfferRole(e.target.value as RoleFamily)}
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+                >
+                  {salaryModel.categories.role_family.map((rf) => (
+                    <option key={rf} value={rf}>
+                      {rf}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="font-medium text-muted-foreground">Seniority</span>
+                <select
+                  value={offerSeniority}
+                  onChange={(e) => setOfferSeniority(e.target.value)}
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+                >
+                  {seniorities.map((sen) => (
+                    <option key={sen} value={sen}>
+                      {sen}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs">
+                <span className="font-medium text-muted-foreground">Region</span>
+                <select
+                  value={offerRegion}
+                  onChange={(e) => setOfferRegion(e.target.value as MarketRegion)}
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+                >
+                  {salaryModel.categories.region.map((reg) => (
+                    <option key={reg} value={reg}>
+                      {reg}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {offerBenchmark.sparseRegionWarning && (
+              <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-800 dark:text-amber-300">
+                {offerBenchmark.sparseRegionWarning}
+              </p>
+            )}
+          </div>
+
+          <div
+            data-testid="offer-benchmark-output"
+            className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-muted/35 p-4 lg:col-span-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Estimated Market Position ({offerBenchmark.benchmarkSegment ?? offerRole} · n=
+                  {offerBenchmark.benchmarkN.toLocaleString()})
+                </div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+                  <span className="font-serif text-3xl font-medium tabular-nums text-foreground">
+                    {offerBenchmark.percentile != null
+                      ? `${formatOrdinal(offerBenchmark.percentile)} Percentile`
+                      : "N/A"}
+                  </span>
+                  <Badge variant="outline" className="text-[11px]">
+                    {offerBenchmark.tierLabel}
+                  </Badge>
+                </div>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">
+                  {formatSalary(offerBenchmark.offerUsd, "USD", fxRate)} ·{" "}
+                  {formatINR(offerBenchmark.offerInr, true)} ({formatINR(offerBenchmark.offerInr, false)}
+                  /yr)
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void handleCopyBrief()}
+                className="h-8 gap-1.5 bg-card text-xs"
+              >
+                {copiedBrief ? <Check className="size-3.5 text-teal-600" /> : <Copy className="size-3.5" />}
+                <span>{copiedBrief ? "Copied Brief" : "Copy Market Brief"}</span>
+              </Button>
+            </div>
+
+            {offerBenchmark.quantiles && offerBenchmark.bandPositionPct != null && (
+              <div className="flex flex-col gap-2">
+                <div className="relative h-2.5 w-full rounded-full bg-border">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full bg-primary/25"
+                    style={{ width: `${offerBenchmark.bandPositionPct}%` }}
+                  />
+                  <div
+                    className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow-sm"
+                    style={{ left: `${offerBenchmark.bandPositionPct}%` }}
+                    title="Your Offer"
+                  />
+                </div>
+                <div className="grid grid-cols-5 text-[10px] font-mono text-muted-foreground">
+                  <div>
+                    P10 {formatSalary(offerBenchmark.quantiles.p10Usd, currency, fxRate)}
+                  </div>
+                  <div className="text-center">
+                    P25 {formatSalary(offerBenchmark.quantiles.p25Usd, currency, fxRate)}
+                  </div>
+                  <div className="text-center font-semibold text-foreground">
+                    P50 {formatSalary(offerBenchmark.quantiles.medianUsd, currency, fxRate)}
+                  </div>
+                  <div className="text-center">
+                    P75 {formatSalary(offerBenchmark.quantiles.p75Usd, currency, fxRate)}
+                  </div>
+                  <div className="text-right">
+                    P90 {formatSalary(offerBenchmark.quantiles.p90Usd, currency, fxRate)}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {offerBenchmark.gapToMedianUsd != null && offerBenchmark.gapToP75Usd != null && (
+              <div className="grid grid-cols-1 gap-2 border-t border-border/60 pt-3 text-xs sm:grid-cols-2">
+                <div className="flex items-center justify-between rounded bg-card px-2.5 py-1.5 border border-border/70">
+                  <span className="text-muted-foreground">Delta vs. P50 Median</span>
+                  <span className="font-mono font-medium text-foreground">
+                    {offerBenchmark.gapToMedianUsd >= 0 ? "+" : "-"}
+                    {formatSalary(Math.abs(offerBenchmark.gapToMedianUsd), currency, fxRate)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded bg-card px-2.5 py-1.5 border border-border/70">
+                  <span className="text-muted-foreground">Delta vs. P75 Upper</span>
+                  <span className="font-mono font-medium text-foreground">
+                    {offerBenchmark.gapToP75Usd >= 0 ? "+" : "-"}
+                    {formatSalary(Math.abs(offerBenchmark.gapToP75Usd), currency, fxRate)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Salary Boxplot Across Tracks & Seniority */}
       <Card data-testid="salary-boxplot-card">

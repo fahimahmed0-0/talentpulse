@@ -22,7 +22,11 @@ dependencies = [
     "slowapi>=0.1.9",
     "talentpulse",
     "uvicorn[standard]>=0.32.0",
+    "mcp>=1.2.0",
 ]
+
+[project.scripts]
+talentpulse-mcp = "app.mcp_server:main"
 
 [tool.uv.sources]
 talentpulse = { workspace = true }

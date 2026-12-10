@@ -46,13 +46,13 @@ flowchart TB
         HypeIndex --> GoldJSON
     end
 
-    subgraph Serving ["5. Split Production Runtime ($0/mo)"]
-        Vercel["Vercel Next.js 16 App Router UI\nStatic Gold Charts + Lazy DuckDB-Wasm Explorer"]
-        Render["Render Free Tier FastAPI Container\n(512 MB RAM · /api/salary · /api/ghost · /api/copilot)"]
+    subgraph Serving ["5. Split Production Runtime & MCP Protocol ($0/mo)"]
+        Vercel["Vercel Next.js 16 App Router UI\nStatic Gold Charts · Offer Comparator · Lazy DuckDB-Wasm"]
+        Render["Render Free Tier FastAPI + Stdio MCP Server\n(512 MB RAM · REST/SSE + 6 MCP tools via app/services/intelligence.py)"]
         GoldJSON --> Vercel
         PublicDuckDB -. "Lazy load on modal click\n(0 bytes on initial page load)" .-> Vercel
         NextState --> Render
-        Render <--> |"REST + SSE (with wake-up banner)"| Vercel
+        Render <--> |"REST + SSE (with wake-up pill)"| Vercel
     end
 ```
 
@@ -128,6 +128,7 @@ Evaluated across `27` golden persona-to-role test pairs over a `500`-job frozen 
 
 - **Zero PII Persistence:** Before running any LLM call or returning analysis, `pii_redactor.py` strips emails, phone numbers, URLs/LinkedIn links, street addresses, and detected candidate names from both resume text and follow-up messages in RAM.
 - **Zero-Key Template Fallback:** When `LLM_API_KEY` is unset, `llm_client.py` switches seamlessly to deterministic SSE streaming grounded in the retrieved roles and matched/missing skills.
+- **Shared Service Core for FastAPI & MCP (`backend/app/services/intelligence.py`, `backend/app/mcp_server.py`):** All query, salary simulation, offer percentile interpolation (`benchmark_job_offer`), staleness, and Hybrid RRF resume matching helpers live once in `intelligence.py` and serve both REST/SSE routes and 6 read-only MCP stdio tools (`uv run talentpulse-mcp`), logging strictly to `stderr` so JSON-RPC frames remain uncorrupted.
 
 ---
 

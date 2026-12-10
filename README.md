@@ -20,10 +20,11 @@
 2. **Real Lakehouse Separation & `$0/mo` Budget Engineering:**
    - Git stores only lightweight aggregated JSON marts and a sanitized, text-stripped explorer table (`jobs.parquet`), with automated `500 MB` git-size archival overflow into `HF_PUBLIC_GOLD_REPO`. Copyrighted descriptions stay out of git and public bundles.
    - Semantic retrieval uses **`FastEmbed` (`BAAI/bge-small-en-v1.5`, 384-dim ONNX CPU)** rather than heavy PyTorch images, fitting comfortably inside Render Free Tier's `512 MB RAM` ceiling.
-3. **Hype vs. Hiring Radar, Lazy DuckDB-Wasm Explorer & Privacy-First RAG Copilot:**
-   - Correlates live ATS demand against open-source velocity (`pypistats.org` + `api.npmjs.org` 30-day installs + GitHub stars) to separate **Silent Workhorses** from **Early Hype**.
-   - Initial dashboard paint hits **`0` DuckDB requests** (`DUCKDB_HITS: 0`); clicking **Explore Open Jobs** dynamically downloads DuckDB-Wasm in-browser for client-side SQL slicing.
-   - Resume uploads and pastes are scrubbed in RAM (`name`, `email`, `phone`, `url`, `address`) **before** retrieval or optional LLM SSE streaming, with a full deterministic template fallback when `LLM_API_KEY` is unset.
+3. **Hype vs. Hiring Radar, Offer Percentile Benchmark, Lazy DuckDB-Wasm & MCP Server:**
+   - **Hype vs. Hiring Matrix:** Correlates live ATS demand against open-source velocity (`pypistats.org` + `api.npmjs.org` 30-day installs + GitHub stars) to separate **Silent Workhorses** from **Early Hype**.
+   - **Offer Percentile Comparator (`/salary`):** Benchmarks real job offers in **Dollars (`$`) or Rupees (`₹ / LPA`)** against empirical `P10–P90` disclosures with one-click copyable negotiation briefs.
+   - **Model Context Protocol (`talentpulse-mcp`):** Exposes all 6 intelligence capabilities cleanly to Claude Desktop, Cursor, or Antigravity via stdio (`uv run talentpulse-mcp`) with zero duplicated business logic.
+   - **Zero-Hit Explorer & Privacy Copilot:** Initial load hits **`0` DuckDB requests** (`DUCKDB_HITS: 0`); clicking **Explore All Open Jobs** loads DuckDB-Wasm lazily. Resume uploads/pastes are scrubbed in RAM (`name`, `email`, `phone`, `url`, `address`) **before** retrieval or SSE generation.
 
 ---
 
@@ -34,7 +35,7 @@ flowchart LR
     A["10 Live ATS & Hiring Feeds\nGreenhouse · Ashby · Lever · Arbeitnow\nHimalayas · SmartRecruiters · HN Algolia\nRecruitee · Remotive · Workable + FX"] -->|Daily ELT| B["DuckDB + dbt Lakehouse\nBronze -> Silver -> Gold\n(55 dbt checks)"]
     B -->|SCD Lifecycle & Vectors| C["Private HF Dataset\nRaw Parquet + Embeddings\n(Zero full-JD leaks in git)"]
     B -->|GroupKFold ML + NPMI + Hype| D["Git Gold Exports (<500 MB)\nfrontend/public/data/*.json\n+ sanitized jobs.parquet"]
-    C --> E["FastAPI Runtime\nRender 512MB Free Tier\nLightGBM · Hybrid RRF · PII Scrub"]
+    C --> E["FastAPI & MCP Services\nRender 512MB REST + SSE · stdio MCP Server\nLightGBM · Offer Quantiles · Hybrid RRF · PII Scrub"]
     D --> F["Next.js 16 UI (Vercel)\n5 Tabs · Apache ECharts\nLazy DuckDB-Wasm Explorer"]
     E <-->|REST + SSE| F
 ```
@@ -57,7 +58,7 @@ Every number below is measured directly from committed outputs (`frontend/public
 | **Skill Graph & Hype Index** | **`207` nodes · `4,598` NPMI edges · `4` communities** (`Python`: `2,796` / `45.87%`) · **`32` Hype vs. Hiring skills** (`28` plotted live) | [`mart_skill_graph.json`](frontend/public/data/mart_skill_graph.json) |
 | **Velocity & Staleness** | **`2,578` fresh · `3,489` watch · `28` stale** (`avg_staleness_score = 26.92`) | [`mart_company_velocity.json`](frontend/public/data/mart_company_velocity.json) |
 | **Hybrid RAG Evaluation** | **Hybrid RRF `MRR = 1.0000`, `Recall@10 = 0.3333`** vs Dense (`0.1852`) & BM25 (`0.2963`) on `500` jobs / `27` pairs | [`tests/eval_rag.py`](tests/eval_rag.py) |
-| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`42` pytest PASS** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
+| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`43` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
 
 ---
 
@@ -95,9 +96,23 @@ In a second terminal, start the Next.js frontend:
 cd frontend
 npm run dev
 ```
-Open **[`http://localhost:3000`](http://localhost:3000)** — all 5 pages, live LightGBM salary simulation, JD staleness checker, Hype vs. Hiring explorer, lazy SQL Job Explorer, and SSE Resume Copilot work locally without any API keys.
+Open **[`http://localhost:3000`](http://localhost:3000)** — all 5 pages, live LightGBM salary simulation, **Dollars ↔ Rupees Offer Percentile Comparator**, JD staleness checker, Hype vs. Hiring explorer, lazy SQL Job Explorer, and SSE Resume Copilot work locally without any API keys.
 
-### 3. Re-Run the Daily ELT + ML + Verification Pipeline (Optional)
+### 3. Connect TalentPulse as an MCP Server (Claude Desktop / Cursor / Codex)
+Expose all 6 read-only tools (`get_market_overview`, `search_open_jobs`, `simulate_salary`, `compare_job_offer`, `check_posting_staleness`, `match_resume_hybrid`) and 2 resources over stdio:
+
+```json
+{
+  "mcpServers": {
+    "talentpulse": {
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/job-market-intelligence", "run", "talentpulse-mcp"]
+    }
+  }
+}
+```
+
+### 4. Re-Run the Daily ELT + ML + Verification Pipeline (Optional)
 ```bash
 # Re-ingest 10 public ATS/board feeds -> dbt build -> ML, Hype & embeddings -> Gold exports
 uv run python -m pipeline.run_all
@@ -129,6 +144,6 @@ TalentPulse never commits full third-party job description text to git or public
 ## Resume-Ready Bullet Points
 
 - **Architected an end-to-end `$0/month` job market lakehouse** (`DuckDB`, `dbt-duckdb`, Python, `Next.js 16`, `FastAPI`), ingesting `18,350` multi-source ATS & community postings (`10` live feeds, `120/123` boards healthy) into `6,095` deduplicated roles with `55` automated dbt quality checks and zero copyrighted text leakage in git.
-- **Engineered a leakage-safe compensation simulator** (`LightGBM` vs `Ridge` under `GroupKFold` across `173` company groups / `3,859` disclosed rows, reducing log RMSE to `0.4632` vs `0.4826`), enforcing `MIN_SEGMENT_N = 30` sample-size masking and SHAP partial associations across `135` skills.
-- **Built a privacy-first Hybrid RAG Career Copilot** fusing `FastEmbed` (`BAAI/bge-small-en-v1.5` ONNX CPU), `bm25s`, and O\*NET/ESCO skill-cosine via Reciprocal Rank Fusion (`MRR = 1.0000`, `Recall@10 = 0.3333`, `+80%` recall lift over dense-only), with in-RAM PII scrubbing and SSE streaming.
+- **Engineered a leakage-safe compensation simulator & offer benchmark** (`LightGBM` vs `Ridge` under `GroupKFold` across `173` company groups / `3,859` disclosed rows, reducing log RMSE to `0.4632` vs `0.4826`), enforcing `MIN_SEGMENT_N = 30` sample masking, USD ↔ INR/LPA offer percentile interpolation, and SHAP partial associations.
+- **Built a multi-surface Hybrid RAG & MCP Career Platform** fusing `FastEmbed` (`BAAI/bge-small-en-v1.5` ONNX CPU), `bm25s`, and O\*NET/ESCO skill-cosine via Reciprocal Rank Fusion (`MRR = 1.0000`, `Recall@10 = 0.3333`), exposed over both FastAPI SSE streaming and a 6-tool **Model Context Protocol (`mcp`)** server with in-RAM PII scrubbing.
 - **Cut initial web bundle overhead to zero DuckDB bytes** (`DUCKDB_HITS: 0` via Playwright E2E) by lazy-loading `@duckdb/duckdb-wasm` on demand while rendering interactive Apache ECharts Louvain skill networks (`207` nodes, `4,598` edges) and a live PyPI/npm/GitHub **Hype vs. Hiring** matrix.
