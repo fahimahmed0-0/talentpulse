@@ -122,6 +122,7 @@ class HybridVectorStore:
             ]
             matrix = np.vstack(rows).astype(np.float32)
 
+        del emb_table, hash_to_vec
         return cls(snippets_df, matrix, embedding_backend=embedding_backend)
 
     def _get_embedder(self) -> EmbeddingBackend:
