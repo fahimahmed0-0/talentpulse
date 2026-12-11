@@ -19,7 +19,8 @@ def _load_fx_rates(fx_fallback_rel) -> dict[str, float]:
 
     fx_path_env = os.environ.get("TP_FX_RATES_PATH")
     candidates = [Path(fx_path_env)] if fx_path_env else []
-    candidates.append(Path(__file__).resolve().parents[4] / "data" / "fx_rates.json")
+    for base in (*Path(__file__).resolve().parents, Path.cwd(), *Path.cwd().parents):
+        candidates.append(base / "data" / "fx_rates.json")
 
     for fx_file in candidates:
         if fx_file.exists():
