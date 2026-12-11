@@ -7,6 +7,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_LINK_MODE=copy \
+    PYTHONPATH=/app:/app/backend \
     FASTEMBED_CACHE_PATH=/app/.cache/fastembed
 
 COPY pyproject.toml uv.lock README.md ./

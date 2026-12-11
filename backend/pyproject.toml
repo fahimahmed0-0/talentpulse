@@ -13,6 +13,7 @@ dependencies = [
     "lightgbm>=4.5.0",
     "numpy>=2.0.0",
     "openai>=1.50.0",
+    "pandas>=2.2.0",
     "pyarrow>=18.0.0",
     "pydantic>=2.9.0",
     "pydantic-settings>=2.5.0",

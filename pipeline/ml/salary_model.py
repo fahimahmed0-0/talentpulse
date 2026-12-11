@@ -22,7 +22,6 @@ import duckdb
 import joblib
 import numpy as np
 import pandas as pd
-import shap
 from lightgbm import LGBMRegressor
 from sklearn.linear_model import RidgeCV
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
@@ -119,6 +118,8 @@ def _compute_skill_effects(
         method = "ridge_log_coef"
         raw_log_effects = list(ridge_coefs)
     else:
+        import shap
+
         method = "shap_mean_diff"
         explainer = shap.TreeExplainer(fitted_model)
         shap_vals = np.asarray(explainer.shap_values(X), dtype=np.float64)
