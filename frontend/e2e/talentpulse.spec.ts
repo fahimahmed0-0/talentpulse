@@ -88,6 +88,7 @@ async function mockApiRoutes(page: Page, opts?: { coldStartOnce?: boolean }) {
       contentType: "application/json",
       body: JSON.stringify({
         redaction_counts: { name: 2, email: 1, phone: 1, url: 0, address: 0 },
+        redacted_text: "[CANDIDATE_NAME]\nSenior AI Engineer building Python, PyTorch, LLMs, RAG, FastAPI.",
         extracted_skills: ["Python", "PyTorch", "LLMs", "RAG", "FastAPI", "Kubernetes"],
         target_role_family: "AI / ML",
         matched_jobs: [
@@ -283,12 +284,28 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     await page.getByTestId("demo-persona-ai_ml_engineer").click();
     await expect(page.getByTestId("copilot-redaction-summary")).toContainText("PII span(s) scrubbed");
     await expect(page.getByTestId("copilot-matched-jobs")).toContainText("Applied AI Engineer");
+    await expect(page.getByTestId("copilot-matched-jobs")).toContainText("Skills 4/5 (80%)");
     await expect(page.getByTestId("copilot-skill-gaps")).toContainText("AI Agents");
+    await expect(page.getByTestId("handoff-salary-sim")).toHaveAttribute("href", /\/salary\?.*skills=/);
+
+    await page.getByTestId("toggle-scrubbed-preview").click();
+    await expect(page.getByTestId("scrubbed-text-preview")).toContainText("[CANDIDATE_NAME]");
+
+    // Simulate uploading a PDF directly and ensure Ask Copilot stays enabled for PDF uploads
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "candidate_resume.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 mock"),
+    });
+    await expect(page.getByTestId("clear-pdf-upload")).toBeVisible();
+    await expect(page.getByTestId("run-copilot-stream")).toBeEnabled();
 
     await page.getByTestId("run-copilot-stream").click();
     await expect(page.getByTestId("copilot-stream-output")).toContainText(
       "Prioritize AI Agents and production evals"
     );
+    await page.getByTestId("clear-pdf-upload").click();
+    await expect(page.getByTestId("clear-pdf-upload")).toBeHidden();
     expect(errors).toEqual([]);
   });
 });

@@ -24,7 +24,7 @@
    - **Hype vs. Hiring Matrix:** Correlates live ATS demand against open-source velocity (`pypistats.org` + `api.npmjs.org` 30-day installs + GitHub stars) to separate **Silent Workhorses** from **Early Hype**.
    - **Offer Percentile Comparator (`/salary`):** Benchmarks real job offers in **Dollars (`$`) or Rupees (`₹ / LPA`)** against empirical `P10–P90` disclosures with one-click copyable negotiation briefs.
    - **Model Context Protocol (`talentpulse-mcp`):** Exposes all 6 intelligence capabilities cleanly to Claude Desktop, Cursor, or Antigravity via stdio (`uv run talentpulse-mcp`) with zero duplicated business logic.
-   - **Zero-Hit Explorer & Privacy Copilot:** Initial load hits **`0` DuckDB requests** (`DUCKDB_HITS: 0`); clicking **Explore All Open Jobs** loads DuckDB-Wasm lazily. Resume uploads/pastes are scrubbed in RAM (`name`, `email`, `phone`, `url`, `address`) **before** retrieval or SSE generation.
+   - **Zero-Hit Explorer & Privacy Copilot:** Initial load hits **`0` DuckDB requests** (`DUCKDB_HITS: 0`); clicking **Explore All Open Jobs** loads DuckDB-Wasm lazily. Resume uploads/pastes are scrubbed in RAM (`name`, `email`, `phone`, `url`, `address` including Indian `(+91)` / `Road` / `Ward` formats & social handles), inspectable via **View scrubbed text**, filterable by **Target Level**, linked directly to `/salary` and `/skills`, and runnable offline or via any local OpenAI-compatible **Open LLM** (`LLM_BASE_URL` e.g. Ollama).
 
 ---
 
@@ -58,7 +58,7 @@ Every number below is measured directly from committed outputs (`frontend/public
 | **Skill Graph & Hype Index** | **`207` nodes · `4,598` NPMI edges · `4` communities** (`Python`: `2,796` / `45.87%`) · **`32` Hype vs. Hiring skills** (`28` plotted live) | [`mart_skill_graph.json`](frontend/public/data/mart_skill_graph.json) |
 | **Velocity & Staleness** | **`2,578` fresh · `3,489` watch · `28` stale** (`avg_staleness_score = 26.92`) | [`mart_company_velocity.json`](frontend/public/data/mart_company_velocity.json) |
 | **Hybrid RAG Evaluation** | **Hybrid RRF `MRR = 1.0000`, `Recall@10 = 0.3333`** vs Dense (`0.1852`) & BM25 (`0.2963`) on `500` jobs / `27` pairs | [`tests/eval_rag.py`](tests/eval_rag.py) |
-| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`43` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
+| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`45` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
 
 ---
 
@@ -97,6 +97,8 @@ cd frontend
 npm run dev
 ```
 Open **[`http://localhost:3000`](http://localhost:3000)** — all 5 pages, live LightGBM salary simulation, **Dollars ↔ Rupees Offer Percentile Comparator**, JD staleness checker, Hype vs. Hiring explorer, lazy SQL Job Explorer, and SSE Resume Copilot work locally without any API keys.
+
+*(Optional)* Connect a **free local Open-Weight LLM** (e.g. **Ollama** with `qwen2.5:7b` or `llama3.2:3b`) without an API key by starting the FastAPI backend with `LLM_BASE_URL=http://localhost:11434/v1` and `LLM_MODEL=qwen2.5:7b` (falls back automatically to the grounded `Offline coach` if unreachable).
 
 ### 3. Connect TalentPulse as an MCP Server (Claude Desktop / Cursor / Codex)
 Expose all 6 read-only tools (`get_market_overview`, `search_open_jobs`, `simulate_salary`, `compare_job_offer`, `check_posting_staleness`, `match_resume_hybrid`) and 2 resources over stdio:

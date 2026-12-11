@@ -60,3 +60,31 @@ def test_redact_pii_keeps_job_title_first_line_and_handles_explicit_name() -> No
     assert "priya.dev@outlook.com" not in res.redacted_text
     assert "98111" not in res.redacted_text
     assert "Kubernetes" in res.redacted_text
+
+
+def test_redact_pii_catches_indian_parenthesized_phone_road_ward_and_handles() -> None:
+    """Verify (+91) 5+5 phones, unnumbered Road/Ward addresses, and LinkedIn/GitHub handles."""
+    raw = (
+        "FAHIM MEHTAB AHMED\n"
+        "Pound Road, Ward No.4, Dhubri, Assam | (+91) 86389 49113 | dev.user@gmail.com\n"
+        "LinkedIn: example-profile-handle | Github: exampleuser0-0\n"
+        "Full Stack Developer using PHP, Laravel, MongoDB, Express.js, React, Node.js, PostgreSQL."
+    )
+    res = redact_pii(raw)
+    cleaned = res.redacted_text
+
+    assert "FAHIM MEHTAB AHMED" not in cleaned
+    assert "Pound Road" not in cleaned
+    assert "Ward No.4" not in cleaned
+    assert "86389" not in cleaned
+    assert "dev.user@gmail.com" not in cleaned
+    assert "example-profile-handle" not in cleaned
+    assert "exampleuser0-0" not in cleaned
+
+    assert res.counts["name"] >= 1
+    assert res.counts["address"] >= 1
+    assert res.counts["phone"] >= 1
+    assert res.counts["email"] == 1
+    assert res.counts["url"] == 2
+    for tech in ("PHP", "Laravel", "MongoDB", "Node.js", "PostgreSQL"):
+        assert tech in cleaned

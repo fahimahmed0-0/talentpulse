@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { EChartsOption } from "echarts";
 import { Check, Copy, Loader2, Scale, SlidersHorizontal, Sparkles } from "lucide-react";
 
@@ -32,22 +33,30 @@ interface SalaryStudioProps {
 }
 
 export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
+  const searchParams = useSearchParams();
   const { role, region, currency, setCurrency, theme } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
   const axisColor = theme === "dark" ? "#949BA8" : "#5C6270";
   const splitColor = theme === "dark" ? "#262932" : "#E5E3DC";
   const labelColor = theme === "dark" ? "#F1F3F5" : "#14171F";
 
+  const preselectedSkills = useMemo(() => {
+    const raw = searchParams.get("skills");
+    if (!raw) return ["Python", "PyTorch", "LLMs", "Kubernetes"];
+    const allowed = new Set(salaryModel.top_skills);
+    const matched = raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => allowed.has(s))
+      .slice(0, 15);
+    return matched.length > 0 ? matched : ["Python", "PyTorch", "LLMs", "Kubernetes"];
+  }, [salaryModel.top_skills, searchParams]);
+
   const [simRole, setSimRole] = useState<RoleFamily>(role === "All" ? "AI / ML" : role);
   const [simSeniority, setSimSeniority] = useState<string>("Senior");
   const [simRegion, setSimRegion] = useState<MarketRegion>(region === "All" ? "Global" : region);
   const [simWorkMode, setSimWorkMode] = useState<string>("remote");
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([
-    "Python",
-    "PyTorch",
-    "LLMs",
-    "Kubernetes",
-  ]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(preselectedSkills);
   const [skillSearch, setSkillSearch] = useState("");
   const [simResult, setSimResult] = useState<SalarySimulateResponse | null>(null);
   const [loading, setLoading] = useState(false);

@@ -136,6 +136,7 @@ class HybridVectorStore:
         region: str | None = None,
         role_family: str | None = None,
         work_mode: str | None = None,
+        seniority: str | None = None,
     ) -> np.ndarray:
         mask = np.ones(len(self.df), dtype=bool)
         if region and region.lower() != "all":
@@ -144,6 +145,10 @@ class HybridVectorStore:
             mask &= self.df["role_family"].astype(str).str.lower() == role_family.lower()
         if work_mode and work_mode.lower() != "all":
             mask &= self.df["work_mode"].astype(str).str.lower() == work_mode.lower()
+        if seniority and seniority.lower() != "all":
+            allowed = {item.strip().lower() for item in seniority.split(",") if item.strip()}
+            if allowed:
+                mask &= self.df["seniority"].astype(str).str.lower().isin(allowed)
         return np.flatnonzero(mask)
 
     def search(
@@ -155,6 +160,7 @@ class HybridVectorStore:
         region: str | None = None,
         role_family: str | None = None,
         work_mode: str | None = None,
+        seniority: str | None = None,
     ) -> list[dict[str, Any]]:
         """Rank open jobs using Dense + bm25s + Skill-Cosine Reciprocal Rank Fusion."""
         if self.df.empty:
@@ -164,6 +170,7 @@ class HybridVectorStore:
             region=region,
             role_family=role_family,
             work_mode=work_mode,
+            seniority=seniority,
         )
         if len(eligible_idx) == 0:
             return []

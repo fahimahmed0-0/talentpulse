@@ -17,7 +17,7 @@ interface FilterContextValue {
   setRegion: (region: FilterRegion) => void;
   setCurrency: (currency: CurrencyCode) => void;
   toggleTheme: () => void;
-  buildHref: (path: string) => string;
+  buildHref: (path: string, extra?: Record<string, string>) => string;
 }
 
 const VALID_ROLES = new Set<FilterRole>(["All", "SWE / Full-Stack", "AI / ML", "Data / Cloud"]);
@@ -100,11 +100,20 @@ export function FilterProvider({ children }: { children: React.ReactNode }) {
   );
 
   const buildHref = useCallback(
-    (targetPath: string) => {
-      const qs = searchParams.toString();
+    (targetPath: string, extra?: Record<string, string>) => {
+      const params = new URLSearchParams();
+      if (role !== "All") params.set("role", role);
+      if (region !== "All") params.set("region", region);
+      if (currency !== "USD") params.set("currency", currency);
+      if (extra) {
+        for (const [k, v] of Object.entries(extra)) {
+          if (v) params.set(k, v);
+        }
+      }
+      const qs = params.toString();
       return qs ? `${targetPath}?${qs}` : targetPath;
     },
-    [searchParams]
+    [currency, region, role]
   );
 
   return (

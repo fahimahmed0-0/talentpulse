@@ -266,6 +266,7 @@ export interface ApiHealthResponse {
   salary_model_loaded: boolean;
   chosen_salary_model: string | null;
   llm_configured: boolean;
+  llm_model?: string | null;
 }
 
 export interface SalarySimulateRequest {
@@ -356,6 +357,7 @@ export interface SkillGapItem {
 
 export interface ResumeMatchResponse {
   redaction_counts: Record<string, number>;
+  redacted_text?: string | null;
   extracted_skills: string[];
   target_role_family: string | null;
   matched_jobs: MatchedJobItem[];

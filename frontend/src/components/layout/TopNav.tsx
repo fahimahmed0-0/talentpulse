@@ -138,7 +138,7 @@ export function TopNav({ syncMeta }: TopNavProps) {
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-6">
         {/* Mobile Brand + Nav Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
           <Link href={buildHref("/")} className="flex items-center gap-2">
@@ -219,7 +219,7 @@ export function TopNav({ syncMeta }: TopNavProps) {
                 type="button"
                 onClick={() => setRole(opt)}
                 className={cn(
-                  "rounded-[5px] px-2.5 py-1 text-[11px] transition-colors",
+                  "whitespace-nowrap rounded-[5px] px-2 py-1 text-[11px] transition-colors",
                   role === opt
                     ? "bg-primary font-medium text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -233,14 +233,14 @@ export function TopNav({ syncMeta }: TopNavProps) {
           <span className="hidden pl-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground sm:inline">
             Region
           </span>
-          <div className="flex items-center gap-0.5 rounded-md border border-border bg-card p-0.5">
+          <div className="flex shrink-0 items-center gap-0.5 rounded-md border border-border bg-card p-0.5">
             {REGION_OPTIONS.map((opt) => (
               <button
                 key={opt}
                 type="button"
                 onClick={() => setRegion(opt)}
                 className={cn(
-                  "rounded-[5px] px-2.5 py-1 text-[11px] transition-colors",
+                  "whitespace-nowrap rounded-[5px] px-2.5 py-1 text-[11px] transition-colors",
                   region === opt
                     ? "bg-primary font-medium text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -252,10 +252,10 @@ export function TopNav({ syncMeta }: TopNavProps) {
           </div>
         </div>
 
-        <div className="hidden items-center gap-3 text-[11px] text-muted-foreground lg:flex">
-          <span className="font-medium uppercase tracking-wider">Currency</span>
+        <div className="hidden shrink-0 items-center gap-2 text-[11px] text-muted-foreground lg:flex">
+          <span className="hidden font-medium uppercase tracking-wider xl:inline">Currency</span>
           <div
-            className="flex items-center gap-0.5 rounded-md border border-border bg-card p-0.5"
+            className="flex shrink-0 items-center gap-0.5 rounded-md border border-border bg-card p-0.5"
             role="group"
             aria-label="Currency display toggle"
           >
@@ -265,7 +265,7 @@ export function TopNav({ syncMeta }: TopNavProps) {
                 type="button"
                 onClick={() => setCurrency(code)}
                 className={cn(
-                  "rounded-[5px] px-2.5 py-1 font-mono text-[11px] transition-colors",
+                  "whitespace-nowrap rounded-[5px] px-2.5 py-1 font-mono text-[11px] transition-colors",
                   currency === code
                     ? "bg-primary font-medium text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -276,7 +276,7 @@ export function TopNav({ syncMeta }: TopNavProps) {
             ))}
           </div>
           <span className="text-border">|</span>
-          <span>{syncMeta.registry_health?.ok_boards ?? 0} boards</span>
+          <span className="whitespace-nowrap">{syncMeta.registry_health?.ok_boards ?? 0} boards</span>
         </div>
       </div>
     </header>

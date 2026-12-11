@@ -112,6 +112,7 @@ export async function matchResume(input: {
   region?: string;
   roleFamily?: string;
   workMode?: string;
+  seniority?: string;
   topK?: number;
 }): Promise<ResumeMatchResponse> {
   let res: Response;
@@ -121,6 +122,7 @@ export async function matchResume(input: {
     if (input.region && input.region !== "All") form.append("region", input.region);
     if (input.roleFamily && input.roleFamily !== "All") form.append("role_family", input.roleFamily);
     if (input.workMode && input.workMode !== "All") form.append("work_mode", input.workMode);
+    if (input.seniority && input.seniority !== "All") form.append("seniority", input.seniority);
     if (input.topK) form.append("top_k", String(input.topK));
     res = await fetch(`${getApiBaseUrl()}/api/resume/match`, {
       method: "POST",
@@ -136,6 +138,7 @@ export async function matchResume(input: {
         region: input.region === "All" ? undefined : input.region,
         role_family: input.roleFamily === "All" ? undefined : input.roleFamily,
         work_mode: input.workMode === "All" ? undefined : input.workMode,
+        seniority: input.seniority === "All" ? undefined : input.seniority,
         top_k: input.topK ?? 8,
       }),
     });
@@ -155,6 +158,7 @@ export async function streamCopilot(
     region?: string;
     role_family?: string;
     work_mode?: string;
+    seniority?: string;
     top_k?: number;
   },
   handlers: {

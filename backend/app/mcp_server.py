@@ -184,6 +184,7 @@ def create_mcp_server(tp_state: AppState | None = None) -> MCPServer:
         role_family: str | None = None,
         region: str | None = None,
         work_mode: str | None = None,
+        seniority: str | None = None,
         top_k: int = 6,
     ) -> dict[str, Any]:
         clamped_k = max(1, min(15, top_k))
@@ -193,6 +194,7 @@ def create_mcp_server(tp_state: AppState | None = None) -> MCPServer:
             region=region,
             role_family=role_family,
             work_mode=work_mode,
+            seniority=seniority,
             top_k=clamped_k,
         )
         return {

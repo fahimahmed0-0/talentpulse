@@ -91,6 +91,7 @@ def build_copilot_router(limiter: Limiter, settings: Settings) -> APIRouter:
         region: Annotated[str | None, Form()] = None,
         role_family: Annotated[str | None, Form()] = None,
         work_mode: Annotated[str | None, Form()] = None,
+        seniority: Annotated[str | None, Form()] = None,
         top_k: Annotated[int, Form()] = 8,
     ) -> ResumeMatchResponse:
         tp: AppState = request.app.state.tp
@@ -106,6 +107,7 @@ def build_copilot_router(limiter: Limiter, settings: Settings) -> APIRouter:
             region = payload.get("region")
             role_family = payload.get("role_family")
             work_mode = payload.get("work_mode")
+            seniority = payload.get("seniority")
             top_k = int(payload.get("top_k") or 8)
 
         top_k = max(1, min(15, top_k))
@@ -134,10 +136,12 @@ def build_copilot_router(limiter: Limiter, settings: Settings) -> APIRouter:
             region=region,
             role_family=role_family,
             work_mode=work_mode,
+            seniority=seniority,
             top_k=top_k,
         )
         return ResumeMatchResponse(
             redaction_counts=redaction.counts,
+            redacted_text=redaction.redacted_text,
             extracted_skills=skills,
             target_role_family=target_role,
             matched_jobs=matches,
@@ -168,6 +172,7 @@ def build_copilot_router(limiter: Limiter, settings: Settings) -> APIRouter:
             region=body.region,
             role_family=body.role_family,
             work_mode=body.work_mode,
+            seniority=body.seniority,
             top_k=body.top_k,
         )
         clean_question = redact_pii(

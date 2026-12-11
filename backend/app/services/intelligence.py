@@ -32,6 +32,14 @@ def get_health_payload(tp: AppState) -> dict[str, Any]:
             else tp.salary_meta.get("chosen_model")
         ),
         "llm_configured": bool(tp.llm_client and tp.llm_client.is_configured),
+        "llm_model": (
+            (
+                tp.settings.LLM_MODEL
+                or ("llama3.2" if tp.settings.LLM_BASE_URL else "llama-3.3-70b-versatile")
+            )
+            if (tp.llm_client and tp.llm_client.is_configured)
+            else None
+        ),
     }
 
 
@@ -440,6 +448,7 @@ def run_resume_matching(
     region: str | None = None,
     role_family: str | None = None,
     work_mode: str | None = None,
+    seniority: str | None = None,
     top_k: int = 8,
 ) -> tuple[RedactionResult, list[str], str | None, list[dict[str, Any]], list[dict[str, Any]]]:
     """Scrub PII in memory, extract canonical skills, run Hybrid RRF search, and rank gaps."""
@@ -455,6 +464,7 @@ def run_resume_matching(
             region=region,
             role_family=role_family,
             work_mode=work_mode,
+            seniority=seniority,
         )
         if tp.vector_store is not None
         else []

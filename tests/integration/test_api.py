@@ -404,14 +404,35 @@ def test_all_api_endpoints_and_pdf_and_no_key_sse(tmp_path: Path) -> None:
         assert "Python" in demo_res.json()["extracted_skills"]
 
         pdf_bytes = _make_minimal_pdf_with_text(
-            "Experienced AI ML Engineer proficient in Python PyTorch LLMs FastAPI and Docker"
+            "Rohan Verma | (+91) 86389 49113 | Experienced AI ML Engineer "
+            "proficient in Python, PyTorch, LLMs, FastAPI, and Docker"
         )
         pdf_resp = client.post(
             "/api/resume/match",
             files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
         )
         assert pdf_resp.status_code == 200
-        assert "PyTorch" in pdf_resp.json()["extracted_skills"]
+        pdf_data = pdf_resp.json()
+        assert "PyTorch" in pdf_data["extracted_skills"]
+        assert pdf_data["redacted_text"]
+        assert "86389" not in pdf_data["redacted_text"]
+        assert "Rohan Verma" not in pdf_data["redacted_text"]
+
+        senior_filtered = client.post(
+            "/api/resume/match",
+            json={"demo_persona": "ai_ml_engineer", "seniority": "Intern,Junior / SDE-1"},
+        )
+        assert senior_filtered.status_code == 200
+        assert senior_filtered.json()["matched_jobs"] == []
+        pdf_sse = client.post(
+            "/api/copilot/stream",
+            json={
+                "resume_text": pdf_data["redacted_text"],
+                "question": "Which roles fit me best?",
+            },
+        )
+        assert pdf_sse.status_code == 200
+        assert _parse_sse_events(pdf_sse.text)[-1] == ("done", {"status": "complete"})
 
         # Reject 12-page PDF (> 10 page cap)
         writer = PdfWriter()
@@ -487,6 +508,21 @@ def test_copilot_stream_with_mock_llm_sends_only_redacted_text(tmp_path: Path) -
     assert "github.com/meeranair" not in prompt_blob
     assert "[CANDIDATE_NAME]" in prompt_blob
     assert "[EMAIL]" in prompt_blob
+
+
+def test_open_llm_base_url_enables_client_without_api_key(tmp_path: Path) -> None:
+    """Verify local OpenAI-compatible URLs (e.g. Ollama) configure without requiring an API key."""
+    from app.services.llm_client import CopilotLLMClient
+
+    local_cfg = Settings(
+        DATA_DIR=tmp_path / "data",
+        LLM_BASE_URL="http://localhost:11434/v1",
+        LLM_MODEL="qwen2.5:7b",
+        _env_file=tmp_path / "none.env",
+    )
+    client = CopilotLLMClient(local_cfg)
+    assert client.is_configured is True
+    assert client._get_client().api_key == "local-open-llm"
 
 
 def test_rate_limit_429_and_body_size_cap_413(tmp_path: Path) -> None:

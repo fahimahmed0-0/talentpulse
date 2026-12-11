@@ -1,15 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
+  ArrowUpRight,
   Bot,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileUp,
   Loader2,
   Send,
   ShieldCheck,
   Sparkles,
   UserCheck,
+  X,
 } from "lucide-react";
 
 import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
@@ -29,6 +34,14 @@ const DEMO_PERSONAS = [
   { id: "mern_fullstack", label: "MERN Full-Stack Dev" },
   { id: "junior_data_analyst", label: "Junior Data Analyst" },
   { id: "ai_ml_engineer", label: "AI / ML Engineer" },
+] as const;
+
+const LEVEL_FILTERS = [
+  { value: "All", label: "All Levels" },
+  { value: "Intern,Junior / SDE-1", label: "Intern / Entry" },
+  { value: "Mid / SDE-2", label: "Mid / SDE-2" },
+  { value: "Senior", label: "Senior" },
+  { value: "Staff+", label: "Staff+" },
 ] as const;
 
 function renderInlineBoldAndCode(text: string): React.ReactNode[] {
@@ -92,12 +105,15 @@ function FormattedCopilotResponse({ content }: { content: string }) {
 }
 
 export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
-  const { role, region, currency } = useGlobalFilters();
+  const { role, region, currency, buildHref } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
 
   const [selectedPersona, setSelectedPersona] = useState<string | null>(null);
   const [resumeText, setResumeText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadedRedactedText, setUploadedRedactedText] = useState<string | null>(null);
+  const [showScrubbed, setShowScrubbed] = useState(false);
+  const [seniorityFilter, setSeniorityFilter] = useState<string>("All");
   const [matchResult, setMatchResult] = useState<ResumeMatchResponse | null>(null);
   const [matching, setMatching] = useState(false);
   const [matchError, setMatchError] = useState<string | null>(null);
@@ -112,17 +128,34 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
     file?: File;
     demoPersona?: string;
     resumeText?: string;
+    seniority?: string;
+    preservePdfContext?: boolean;
   }) => {
     setMatching(true);
     setMatchError(null);
     try {
       const res = await matchResume({
-        ...opts,
+        file: opts.file,
+        demoPersona: opts.demoPersona,
+        resumeText: opts.resumeText,
         region,
         roleFamily: role,
+        seniority: opts.seniority ?? seniorityFilter,
         topK: 8,
       });
-      setMatchResult(res);
+      if (opts.file) {
+        setUploadedRedactedText(res.redacted_text ?? null);
+        setMatchResult(res);
+      } else if (opts.preservePdfContext) {
+        setMatchResult((prev) =>
+          prev
+            ? { ...res, redaction_counts: prev.redaction_counts, redacted_text: prev.redacted_text }
+            : res
+        );
+      } else {
+        setUploadedRedactedText(null);
+        setMatchResult(res);
+      }
     } catch (err) {
       setMatchError(err instanceof Error ? err.message : "Resume matching failed.");
     } finally {
@@ -133,6 +166,7 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
   const handleSelectPersona = async (personaId: string) => {
     setSelectedPersona(personaId);
     setSelectedFile(null);
+    setUploadedRedactedText(null);
     setStreamedAnswer("");
     try {
       const demoRes = await fetch(`/demo/${personaId}.txt`);
@@ -151,26 +185,69 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
   const handleUploadPdf = async (file: File) => {
     setSelectedFile(file);
     setSelectedPersona(null);
+    setUploadedRedactedText(null);
+    setShowScrubbed(false);
     setStreamedAnswer("");
     await runPersonaOrText({ file });
+  };
+
+  const handleClearUpload = () => {
+    setSelectedFile(null);
+    setSelectedPersona(null);
+    setUploadedRedactedText(null);
+    setResumeText("");
+    setMatchResult(null);
+    setStreamedAnswer("");
+    setShowScrubbed(false);
+  };
+
+  const handleLevelChange = async (nextLevel: string) => {
+    setSeniorityFilter(nextLevel);
+    if (selectedFile && uploadedRedactedText) {
+      await runPersonaOrText({
+        resumeText: uploadedRedactedText,
+        seniority: nextLevel,
+        preservePdfContext: true,
+      });
+    } else if (selectedPersona) {
+      await runPersonaOrText({ demoPersona: selectedPersona, seniority: nextLevel });
+    } else if (resumeText.trim().length >= 20) {
+      await runPersonaOrText({ resumeText, seniority: nextLevel });
+    }
   };
 
   const handleStreamAsk = async () => {
     setStreaming(true);
     setStreamedAnswer("");
     setMatchError(null);
+    const activeResumeText =
+      resumeText.trim().length >= 20
+        ? resumeText
+        : uploadedRedactedText && uploadedRedactedText.trim().length >= 20
+          ? uploadedRedactedText
+          : undefined;
     try {
       await streamCopilot(
         {
-          demo_persona: selectedPersona && !resumeText ? selectedPersona : undefined,
-          resume_text: resumeText.trim().length >= 20 ? resumeText : undefined,
+          demo_persona: selectedPersona && !activeResumeText ? selectedPersona : undefined,
+          resume_text: activeResumeText,
           question,
           region,
           role_family: role,
-          top_k: 6,
+          seniority: seniorityFilter !== "All" ? seniorityFilter : undefined,
+          top_k: 8,
         },
         {
-          onContext: (ctx) => setMatchResult(ctx),
+          onContext: (ctx) =>
+            setMatchResult((prev) =>
+              selectedFile && prev
+                ? {
+                    ...ctx,
+                    redaction_counts: prev.redaction_counts,
+                    redacted_text: prev.redacted_text,
+                  }
+                : ctx
+            ),
           onToken: (delta) => setStreamedAnswer((prev) => prev + delta),
         }
       );
@@ -230,21 +307,65 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
               ))}
             </div>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border p-4 text-center text-xs hover:bg-muted/30">
-              <FileUp className="size-5 text-muted-foreground" />
-              <span className="font-medium text-foreground">
-                {selectedFile ? selectedFile.name : "Upload PDF Resume (processed in RAM only)"}
+            <div className="flex flex-col gap-1.5">
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border p-4 text-center text-xs hover:bg-muted/30">
+                <FileUp className="size-5 text-muted-foreground" />
+                <span className="font-medium text-foreground">
+                  {selectedFile
+                    ? `${selectedFile.name} (scrubbed & ready)`
+                    : "Upload PDF Resume (processed in RAM only)"}
+                </span>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.currentTarget.value = "";
+                    if (f) void handleUploadPdf(f);
+                  }}
+                />
+              </label>
+              {selectedFile && (
+                <button
+                  type="button"
+                  onClick={handleClearUpload}
+                  data-testid="clear-pdf-upload"
+                  className="inline-flex w-fit items-center gap-1 self-end text-[11px] text-muted-foreground hover:text-foreground"
+                >
+                  <X className="size-3" />
+                  <span>Clear PDF</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Target Level
               </span>
-              <input
-                type="file"
-                accept=".pdf,application/pdf"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleUploadPdf(f);
-                }}
-              />
-            </label>
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Target seniority level"
+              >
+                {LEVEL_FILTERS.map((lvl) => (
+                  <button
+                    key={lvl.value}
+                    type="button"
+                    disabled={matching}
+                    onClick={() => void handleLevelChange(lvl.value)}
+                    data-testid={`level-filter-${lvl.value}`}
+                    className={`rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                      seniorityFilter === lvl.value
+                        ? "border-primary bg-primary font-medium text-primary-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {lvl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <label className="flex flex-col gap-1 text-xs">
               <span className="text-muted-foreground">Or paste resume text</span>
@@ -255,6 +376,7 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                   setResumeText(e.target.value);
                   setSelectedPersona(null);
                   setSelectedFile(null);
+                  setUploadedRedactedText(null);
                 }}
                 placeholder="Paste resume summary & technical skills…"
                 className="rounded-md border border-input bg-background p-2.5 text-xs text-foreground"
@@ -302,12 +424,56 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                       .join(", ")}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="flex flex-wrap gap-1.5">
-                  {matchResult.extracted_skills.map((sk) => (
-                    <Badge key={sk} variant="secondary" className="text-xs">
-                      {sk}
-                    </Badge>
-                  ))}
+                <CardContent className="flex flex-col gap-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {matchResult.extracted_skills.map((sk) => (
+                      <Badge key={sk} variant="secondary" className="text-xs">
+                        {sk}
+                      </Badge>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+                    {matchResult.redacted_text ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowScrubbed((v) => !v)}
+                        data-testid="toggle-scrubbed-preview"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                      >
+                        {showScrubbed ? (
+                          <EyeOff className="size-3.5" />
+                        ) : (
+                          <Eye className="size-3.5" />
+                        )}
+                        <span>
+                          {showScrubbed ? "Hide scrubbed preview" : "View scrubbed text sent to coach"}
+                        </span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <Link
+                      href={buildHref("/salary", {
+                        skills: matchResult.extracted_skills.slice(0, 15).join(","),
+                        ...(matchResult.target_role_family
+                          ? { role: matchResult.target_role_family }
+                          : {}),
+                      })}
+                      data-testid="handoff-salary-sim"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                    >
+                      <span>Estimate Salary for My Profile</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </div>
+                  {showScrubbed && matchResult.redacted_text && (
+                    <pre
+                      data-testid="scrubbed-text-preview"
+                      className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-border/70 bg-muted/40 p-2.5 font-mono text-[11px] text-muted-foreground"
+                    >
+                      {matchResult.redacted_text}
+                    </pre>
+                  )}
                 </CardContent>
               </Card>
 
@@ -330,7 +496,12 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                     <Button
                       type="button"
                       onClick={() => void handleStreamAsk()}
-                      disabled={streaming || (!selectedPersona && resumeText.trim().length < 20)}
+                      disabled={
+                        streaming ||
+                        (!selectedPersona &&
+                          resumeText.trim().length < 20 &&
+                          (uploadedRedactedText?.trim().length ?? 0) < 20)
+                      }
                       data-testid="run-copilot-stream"
                       className="gap-1.5"
                     >
@@ -382,7 +553,27 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                           : "Pay undisclosed"}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {job.seniority !== "unknown" && (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {job.seniority}
+                        </Badge>
+                      )}
+                      {job.matched_skills.length + job.missing_skills.length > 0 && (
+                        <Badge variant="outline" className="font-mono text-[10px]">
+                          Skills {job.matched_skills.length}/
+                          {job.matched_skills.length + job.missing_skills.length} (
+                          {Math.round(
+                            (job.matched_skills.length /
+                              (job.matched_skills.length + job.missing_skills.length)) *
+                              100
+                          )}
+                          %)
+                        </Badge>
+                      )}
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        RRF {job.rrf_score.toFixed(3)}
+                      </Badge>
                       <Badge variant="outline" className="font-mono text-[10px]">
                         Freshness {job.staleness_score}/100
                       </Badge>
@@ -427,12 +618,16 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
               {matchResult.skill_gaps.map((gap) => (
-                <div
+                <Link
                   key={gap.canonical_skill}
-                  className="flex items-center justify-between rounded-md border border-border/60 px-3 py-2 text-xs"
+                  href={buildHref("/skills", { skill: gap.canonical_skill })}
+                  className="group flex items-center justify-between rounded-md border border-border/60 px-3 py-2 text-xs transition-colors hover:border-primary/50 hover:bg-muted/30"
                 >
                   <div>
-                    <div className="font-medium text-foreground">{gap.canonical_skill}</div>
+                    <div className="flex items-center gap-1 font-medium text-foreground group-hover:text-primary">
+                      <span>{gap.canonical_skill}</span>
+                      <ArrowUpRight className="size-3 opacity-60" />
+                    </div>
                     <div className="text-[11px] text-muted-foreground">
                       {gap.open_jobs.toLocaleString()} jobs ({formatPct(gap.market_share_pct)})
                     </div>
@@ -442,7 +637,7 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                       {formatSignedPct(gap.association_pct)}
                     </Badge>
                   )}
-                </div>
+                </Link>
               ))}
             </CardContent>
           </Card>

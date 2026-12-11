@@ -74,7 +74,7 @@ export function BackendStatusBanner({ onReady }: BackendStatusBannerProps) {
         <span>·</span>
         <span>{health.loaded_jobs.toLocaleString()} postings</span>
         <span>·</span>
-        <span>{health.llm_configured ? "AI coach" : "Offline coach"}</span>
+        <span>{health.llm_configured ? `Open LLM · ${health.llm_model ?? "ready"}` : "Offline coach"}</span>
       </div>
     );
   }

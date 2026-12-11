@@ -12,13 +12,14 @@ from dataclasses import dataclass
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _URL_RE = re.compile(
     r"(?:https?://|www\.)[^\s<>()\"'\]]+"
-    r"|\b(?:linkedin\.com/in|github\.com|gitlab\.com)/[A-Za-z0-9_.-]+/?",
+    r"|\b(?:linkedin\.com/in|github\.com|gitlab\.com)/[A-Za-z0-9_.-]+/?"
+    r"|\b(?:linkedin|github|gitlab)\s*:\s*(?:in/|u/)?@?[A-Za-z0-9][A-Za-z0-9_.-]{1,60}",
     re.IGNORECASE,
 )
 _PHONE_RE = re.compile(
     r"(?:"
-    r"\+91[\s.-]?(?:\d[\s.-]?){10}"
-    r"|\+\d{1,3}[\s.-]?\(?\d{2,5}\)?[\s.-]?\d{3,5}[\s.-]?\d{4}"
+    r"\(?\+91\)?[\s.-]?(?:\d[\s.-]?){10}"
+    r"|\(?\+\d{1,3}\)?[\s.-]?\(?\d{2,5}\)?[\s.-]?\d{3,5}[\s.-]?\d{4,5}"
     r"|\(\d{3}\)[\s.-]?\d{3}[\s.-]?\d{4}"
     r"|\b\d{3}[\s.-]\d{3}[\s.-]\d{4}\b"
     r"|\b0?[6-9]\d{9}\b"
@@ -26,12 +27,22 @@ _PHONE_RE = re.compile(
 )
 _STREET_ADDRESS_RE = re.compile(
     r"(?:"
-    r"\b\d{1,5}[A-Za-z]?\s+[A-Za-z0-9.\s,'-]{2,45}?"
+    r"\b\d{1,5}[A-Za-z]?[ \t]+[A-Za-z0-9. \t,'-]{2,45}?"
     r"\b(?:Street|St\.?|Road|Rd\.?|Avenue|Ave\.?|Boulevard|Blvd\.?|Lane|Ln\.?|"
     r"Drive|Dr\.?|Court|Ct\.?|Way|Layout|Nagar|Colony|Marg)\b(?:[^\n;|]{0,40})"
-    r"|\b(?:Flat|Apt\.?|Apartment|House|Plot|Sector|Phase)\s*(?:No\.?\s*)?#?[A-Za-z0-9-]+"
+    r"|\b(?:Flat|Apt\.?|Apartment|House|Plot|Sector|Phase)"
+    r"[ \t]*(?:No\.?[ \t]*)?#?[A-Za-z0-9-]+"
     r"(?:[^\n;|]{0,45})"
     r")",
+    re.IGNORECASE,
+)
+_NAMED_ROAD_ADDRESS_RE = re.compile(
+    r"\b(?:[A-Z][A-Za-z0-9.'-]{1,20}[ \t]+){1,3}"
+    r"(?:Road|Rd\.?|Street|St\.?|Avenue|Ave\.?|Marg|Nagar|Colony|Layout|Vihar|Enclave|Lane|Ln\.?)"
+    r"\b(?:[^\n;|]{0,55})"
+)
+_WARD_ADDRESS_RE = re.compile(
+    r"\bWard[ \t]*(?:No\.?[ \t]*)?#?\d+[A-Za-z0-9-]*(?:[^\n;|]{0,45})",
     re.IGNORECASE,
 )
 _PIN_ZIP_RE = re.compile(
@@ -200,6 +211,8 @@ def redact_pii(
     working = _sub_counter(_PHONE_RE, "[PHONE]", "phone", working)
     # 6. Street addresses and postal PIN/ZIP codes
     working = _sub_counter(_STREET_ADDRESS_RE, "[ADDRESS]", "address", working)
+    working = _sub_counter(_NAMED_ROAD_ADDRESS_RE, "[ADDRESS]", "address", working)
+    working = _sub_counter(_WARD_ADDRESS_RE, "[ADDRESS]", "address", working)
     working = _sub_counter(_PIN_ZIP_RE, "[PIN]", "address", working)
 
     return RedactionResult(

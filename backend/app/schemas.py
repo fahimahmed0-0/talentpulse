@@ -17,6 +17,7 @@ class HealthResponse(BaseModel):
     salary_model_loaded: bool
     chosen_salary_model: str | None
     llm_configured: bool
+    llm_model: str | None = None
 
 
 class MarketSummaryResponse(BaseModel):
@@ -181,6 +182,7 @@ class ResumeMatchResponse(BaseModel):
     """Structured resume-to-market match payload (never echoes raw PII)."""
 
     redaction_counts: dict[str, int]
+    redacted_text: str | None = None
     extracted_skills: list[str]
     target_role_family: str | None = None
     matched_jobs: list[MatchedJobOut]
@@ -203,4 +205,5 @@ class CopilotStreamRequest(BaseModel):
     region: str | None = Field(default=None, max_length=30)
     role_family: str | None = Field(default=None, max_length=50)
     work_mode: str | None = Field(default=None, max_length=30)
+    seniority: str | None = Field(default=None, max_length=60)
     top_k: int = Field(default=6, ge=1, le=15)

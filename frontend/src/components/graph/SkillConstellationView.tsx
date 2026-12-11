@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { EChartsOption } from "echarts";
 import { Network, Search, Sparkles } from "lucide-react";
 
@@ -55,17 +56,25 @@ export function SkillConstellationView({
   hypeVsHiring,
   syncMeta,
 }: SkillConstellationViewProps) {
+  const searchParams = useSearchParams();
   const { role, region, currency, theme } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
   const labelColor = theme === "dark" ? "#F1F3F5" : "#14171F";
 
+  const initialSkillParam = searchParams.get("skill");
+  const matchedInitialSkill =
+    initialSkillParam &&
+    graph.nodes.some((n) => n.id.toLowerCase() === initialSkillParam.toLowerCase())
+      ? (graph.nodes.find((n) => n.id.toLowerCase() === initialSkillParam.toLowerCase())?.id ??
+        graph.nodes[0]?.id ??
+        "Python")
+      : (graph.nodes[0]?.id ?? "Python");
+
   const [nodeCap, setNodeCap] = useState<number>(85);
   const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
   const [selectedQuadrant, setSelectedQuadrant] = useState<HypeQuadrant | "All">("All");
-  const [selectedSkillId, setSelectedSkillId] = useState<string>(
-    graph.nodes[0]?.id ?? "Python"
-  );
-  const [skillQuery, setSkillQuery] = useState("");
+  const [selectedSkillId, setSelectedSkillId] = useState<string>(matchedInitialSkill);
+  const [skillQuery, setSkillQuery] = useState(initialSkillParam ?? "");
 
   const visibleSubgraph = useMemo(() => {
     const filteredNodes = graph.nodes

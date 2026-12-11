@@ -84,14 +84,18 @@ class CopilotLLMClient:
 
     @property
     def is_configured(self) -> bool:
-        """Return True when an explicit LLM API key (or injected mock client) is present."""
-        return bool(self._custom_client is not None or self.settings.LLM_API_KEY)
+        """Return True when an API key, custom base_url (e.g. Ollama), or mock is set."""
+        return bool(
+            self._custom_client is not None
+            or self.settings.LLM_API_KEY
+            or self.settings.LLM_BASE_URL
+        )
 
     def _get_client(self) -> Any:
         if self._custom_client is not None:
             return self._custom_client
         return AsyncOpenAI(
-            api_key=self.settings.LLM_API_KEY,
+            api_key=self.settings.LLM_API_KEY or "local-open-llm",
             base_url=self.settings.LLM_BASE_URL or "https://api.groq.com/openai/v1",
             timeout=25.0,
         )
