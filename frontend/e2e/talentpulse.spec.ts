@@ -292,8 +292,8 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     // Switching Region to India updates Velocity summary strip & company counts cleanly
     const allFresh = await page.getByTestId("velocity-fresh-roles").innerText();
     await page.getByRole("button", { name: "India", exact: true }).click();
-    const indiaFresh = await page.getByTestId("velocity-fresh-roles").innerText();
-    expect(indiaFresh).not.toEqual(allFresh);
+    await expect(page).toHaveURL(/region=India/);
+    await expect(page.getByTestId("velocity-fresh-roles")).not.toHaveText(allFresh);
 
     // Clearing title disables analyze button rather than allowing HTTP 422
     await page.getByLabel("Job Title").fill("");
