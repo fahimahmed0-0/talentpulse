@@ -83,33 +83,33 @@ A core design rule of TalentPulse is **honest statistical presentation**: sample
 
 | Segment | Open Postings | Salaried Rows (`n`) | Pay Disclosure Rate | Median Annualized Comp (USD) |
 | :--- | ---: | ---: | ---: | ---: |
-| **All Active Roles** | `6,095` | `3,859` | `63.31%` | `$216,104.00` (`₹19,998,264.16` @ `92.54`) |
-| **SWE / Full-Stack** | `3,729` | `2,396` | `64.25%` | `$213,000.00` |
-| **AI / ML** | `1,535` | `981` | `63.91%` | `$237,262.50` |
-| **Data / Cloud** | `831` | `482` | `58.00%` | `$204,100.00` |
-| **Global Market** | `5,636` | `3,841` | `68.15%` | `$216,104.00` |
-| **India Market** | `459` | `18` | `3.92%` | **Masked (`n < 30`)** |
+| **All Active Roles** | `6,095` | `3,848` | `63.13%` | `$216,104.00` (`₹19,998,264.16` @ `92.54`) |
+| **SWE / Full-Stack** | `3,729` | `2,389` | `64.07%` | `$213,000.00` |
+| **AI / ML** | `1,535` | `978` | `63.71%` | `$237,262.50` |
+| **Data / Cloud** | `831` | `481` | `57.88%` | `$205,700.00` |
+| **Global Market** | `5,643` | `3,836` | `67.98%` | `$216,177.00` |
+| **India Market** | `452` | `12` | `2.65%` | **Masked (`n < 30`)** |
 
 ### Why India Compensation Is Masked (`MIN_SEGMENT_N = 30`)
-Across `459` active India-tagged roles in the current public snapshot, only **`18` postings (`3.92%`) disclose explicit compensation**, whereas **`3,841 / 5,636` (`68.15%`) Global roles disclose compensation** (driven strongly by US state pay-transparency laws such as CA, NY, WA, and CO). Because reporting a median on `n = 18` self-selected rows misleads job seekers, any segment with `n < MIN_SEGMENT_N (30)` automatically returns `null` medians/quantiles with an explicit insufficient-sample badge (`18 < 30`). Global benchmarks are never silently backfilled as India estimates.
+Across `452` active India-tagged roles in the current public snapshot, only **`12` postings (`2.65%`) disclose explicit compensation**, whereas **`3,836 / 5,643` (`67.98%`) Global roles disclose compensation** (driven strongly by US state pay-transparency laws such as CA, NY, WA, and CO). Because reporting a median on `n = 12` self-selected rows misleads job seekers, any segment with `n < MIN_SEGMENT_N (30)` automatically returns `null` medians/quantiles with an explicit insufficient-sample badge (`12 < 30`). Global benchmarks are never silently backfilled as India estimates.
 
 ---
 
 ## 4. Machine Learning & Retrieval Engineering Decisions
 
-### Salary Associative Model: Why `LightGBM` Beat `Ridge` (and Why `R²` Is `0.0745`)
-Every model is evaluated using **`GroupKFold` cross-validation grouped by company (`173` company groups across `3,859` salaried rows)** targeting `log(salary_mid_usd)`. Grouping by company prevents data leakage where a tree memorizes a single employer's narrow compensation band across train/test splits.
+### Salary Associative Model: Why `LightGBM` Beat `Ridge` (and Why `R²` Is `0.1051`)
+Every model is evaluated using **`GroupKFold` cross-validation grouped by company (`174` company groups across `3,848` salaried rows)** targeting `log(salary_mid_usd)`. Grouping by company prevents data leakage where a tree memorizes a single employer's narrow compensation band across train/test splits.
 
 | Model | `RMSE (log)` | `MAE (log)` | `R² (log)` | `RMSE (USD)` | `MAE (USD)` | Verdict |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| **`Ridge`** (Linear L2) | `0.4826` | `0.3488` | `-0.0047` | `$98,867.51` | `$72,697.67` | Baseline |
-| **`LightGBM`** (Selected) | **`0.4632`** | **`0.3308`** | **`0.0745`** | **`$94,279.81`** | **`$68,673.30`** | **Winner** |
+| **`Ridge`** (Linear L2) | `0.4253` | `0.3195` | `0.0697` | `$95,368.16` | `$69,590.40` | Baseline |
+| **`LightGBM`** (Selected) | **`0.4171`** | **`0.3124`** | **`0.1051`** | **`$92,562.94`** | **`$67,675.37`** | **Winner** |
 
-- **Why LightGBM Won:** Non-linear interactions between skill bundles (e.g., `Kubernetes` + `Go` or `AI Agents` + `PyTorch`), seniority tiers, and remote indicators reduce log RMSE from `0.4826` to `0.4632` and dollar MAE by `$4,024.37` without leaking employer baselines across folds.
-- **Why `R² = 0.0745` Is Explicitly Reported (Not Hidden):** Public ATS and startup job boards omit internal leveling codes (L4 vs L6), RSU/equity grants, hiring-manager budgets, and city-level cost multipliers. Expanding startup coverage via Arbeitnow and HN Who is Hiring (`133 -> 173` company groups) increased inter-company pay dispersion cleanly captured by `GroupKFold`. Every estimate and SHAP partial driver is framed strictly as **"association, not cause"** alongside non-parametric empirical segment quantiles (`p10`, `p25`, `median`, `p75`, `p90`).
+- **Why LightGBM Won:** Non-linear interactions between skill bundles (e.g., `Kubernetes` + `Go` or `AI Agents` + `PyTorch`), seniority tiers, and remote indicators reduce log RMSE from `0.4253` to `0.4171` and dollar MAE by `$1,915.03` without leaking employer baselines across folds.
+- **Why `R² = 0.1051` Is Explicitly Reported (Not Hidden):** Public ATS and startup job boards omit internal leveling codes (L4 vs L6), RSU/equity grants, hiring-manager budgets, and city-level cost multipliers. Expanding startup coverage via Arbeitnow and HN Who is Hiring (`133 -> 174` company groups) increased inter-company pay dispersion cleanly captured by `GroupKFold`. Every estimate and SHAP partial driver is framed strictly as **"association, not cause"** alongside non-parametric empirical segment quantiles (`p10`, `p25`, `median`, `p75`, `p90`).
 
 ### Staleness & Hype Telemetry (`mart_company_velocity.json`, `mart_hype_vs_hiring.json`)
-- **Stale & Reposted Roles:** Deterministic lifecycle rules score `0–100` using active duration, `repost_count`, edit counts, salary disclosure absence, and skill specificity (`2,578` fresh, `3,489` watch, `28` stale; mean score `26.92` across `431` employers) without accusing companies of fake hiring.
+- **Stale & Reposted Roles:** Deterministic lifecycle rules score `0–100` using active duration, `repost_count`, edit counts, salary disclosure absence, and skill specificity (`2,572` fresh, `3,495` watch, `28` stale; mean score `26.93` across `431` employers) without accusing companies of fake hiring.
 - **Hype vs. Hiring Index (`pipeline/ml/hype_vs_hiring.py`):** Correlates open-source adoption (`pypistats.org` + `api.npmjs.org` 30-day downloads and `api.github.com` stargazers, optionally authenticated via `GITHUB_TOKEN`) with live ATS job volume across `32` curated developer skills (`28` plotted above non-null OSS threshold across `Core Standard`, `Silent Workhorse`, `Early Hype`, and `Niche Specialist`).
 
 ### Hybrid Skill Graph & Resume RAG (`tests/eval_rag.py`)

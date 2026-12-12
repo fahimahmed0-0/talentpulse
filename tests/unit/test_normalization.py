@@ -832,3 +832,53 @@ def test_cross_source_dedupe_and_repost_detection(tmp_path: Path) -> None:
     con.close()
     assert repost_row is not None
     assert repost_row[0] >= 1
+
+
+def test_multicountry_location_precedence_preserves_india_remote_flag(tmp_path: Path) -> None:
+    """Multi-country US|India roles classify as Global while keeping remote_eligible_india."""
+    registry = tmp_path / "reg.json"
+    registry.write_text("[]", encoding="utf-8")
+    bronze_dir = tmp_path / "bronze"
+    bronze_dir.mkdir()
+
+    rows = [
+        _bronze_row(
+            source="ashby",
+            job_id="ch-1",
+            company="ClickHouse",
+            domain="clickhouse.com",
+            region_hint="Global",
+            title="Senior Software Engineer",
+            location="United States | Canada | United Kingdom | India",
+            remote_flag=True,
+        ),
+        _bronze_row(
+            source="greenhouse",
+            job_id="gl-1",
+            company="GitLab",
+            domain="gitlab.com",
+            region_hint="Global",
+            title="Engineering Manager",
+            location="Bangalore, India; Remote, United States",
+            remote_flag=True,
+        ),
+    ]
+    pq.write_table(pa.Table.from_pylist(rows), bronze_dir / "jobs.parquet")
+    settings = Settings(DATA_DIR=tmp_path / "data", _env_file=tmp_path / "none.env")
+    pull_state(settings=settings)
+    run_dbt_build(
+        settings=settings,
+        bronze_glob=f"{bronze_dir.as_posix()}/*.parquet",
+        run_date="2026-12-09",
+        registry_path=registry,
+    )
+    con = duckdb.connect(str(settings.duckdb_path), read_only=True)
+    got = dict(
+        con.execute(
+            "SELECT source_job_id, region || '|' || remote_eligible_india "
+            "FROM int_deduped_jobs"
+        ).fetchall()
+    )
+    con.close()
+    assert got["ch-1"] == "Global|true"
+    assert got["gl-1"] == "India|true"

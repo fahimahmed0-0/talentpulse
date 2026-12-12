@@ -143,10 +143,14 @@ def test_ghost_scorer_bounds_and_company_velocity() -> None:
         df_jobs, history_start_date="2026-12-01", history_days=8
     )
     assert payload["summary"]["total_open_roles"] == 2
+    assert payload["region_summaries"]["India"]["total_open_roles"] == 1
+    assert payload["region_summaries"]["Global"]["total_open_roles"] == 1
     assert payload["history_days"] == 8
     assert score_map[("greenhouse", "1")] < score_map[("greenhouse", "2")]
     company = payload["companies"][0]
     assert company["open_roles"] == 2
+    assert company["by_region"]["India"]["open_roles"] == 1
+    assert company["by_region"]["Global"]["open_roles"] == 1
     assert company["repost_rate"] == 0.5
     assert company["pct_missing_salary"] == 50.0
 

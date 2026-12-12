@@ -100,6 +100,8 @@ class SalarySimulateResponse(BaseModel):
     cv_rmse_log: float
     n_training_rows: int
     segment_n_salaries: int | None = None
+    region_n_salaries: int | None = None
+    is_region_extrapolated: bool = False
     matched_skills: list[str] = Field(default_factory=list)
     matched_skill_associations: list[SkillAssociationOut] = Field(default_factory=list)
     sample_size_note: str

@@ -74,6 +74,11 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const activeSummary = useMemo(
+    () => velocity.region_summaries?.[region] ?? velocity.summary,
+    [region, velocity.region_summaries, velocity.summary]
+  );
+
   const filteredCompanies = useMemo(() => {
     const q = companyQuery.trim().toLowerCase();
     return velocity.companies
@@ -82,21 +87,42 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
         if (region === "Global" && c.global_roles === 0) return false;
         return !q || c.company_raw.toLowerCase().includes(q) || c.company_domain.toLowerCase().includes(q);
       })
-      .sort((a, b) => b[sortKey] - a[sortKey])
+      .map((c) => {
+        const regSlice = region === "All" ? undefined : c.by_region?.[region];
+        const sliceRoles =
+          regSlice?.open_roles ??
+          (region === "India" ? c.india_roles : region === "Global" ? c.global_roles : c.open_roles);
+        return {
+          ...c,
+          active: {
+            open_roles: sliceRoles,
+            avg_days_open: regSlice?.avg_days_open ?? c.avg_days_open,
+            repost_rate: regSlice?.repost_rate ?? c.repost_rate,
+            pct_missing_salary: regSlice?.pct_missing_salary ?? c.pct_missing_salary,
+            avg_skill_count: regSlice?.avg_skill_count ?? c.avg_skill_count,
+            avg_staleness_score: regSlice?.avg_staleness_score ?? c.avg_staleness_score,
+          },
+        };
+      })
+      .sort((a, b) => b.active[sortKey] - a.active[sortKey])
       .slice(0, 60);
   }, [companyQuery, region, sortKey, velocity.companies]);
 
+  const titleValid = jdTitle.trim().length >= 2;
+  const textValid = jdText.trim().length >= 10;
+
   const handleAnalyze = async () => {
+    if (!titleValid || !textValid) return;
     setAnalyzing(true);
     setError(null);
     try {
       const res = await analyzeGhostPosting({
-        title: jdTitle,
-        company: jdCompany || undefined,
+        title: jdTitle.trim(),
+        company: jdCompany.trim() || undefined,
         description: jdText,
         salary_disclosed: salaryDisclosed,
-        days_open: daysOpen,
-        repost_count: repostCount,
+        days_open: Math.max(0, Math.min(3650, Math.round(Number(daysOpen) || 0))),
+        repost_count: Math.max(0, Math.min(100, Math.round(Number(repostCount) || 0))),
         edit_count: 0,
       });
       setAnalysis(res);
@@ -125,28 +151,37 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
       <section className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
         <div className="flex flex-col gap-1 px-5 py-3.5">
           <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Fresh Roles
+            Fresh Roles {region !== "All" ? `(${region})` : ""}
           </span>
-          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
-            {velocity.summary.fresh_roles.toLocaleString()}
+          <span
+            data-testid="velocity-fresh-roles"
+            className="font-serif text-2xl font-medium tabular-nums text-foreground"
+          >
+            {activeSummary.fresh_roles.toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">Recent &amp; high specificity</span>
         </div>
         <div className="flex flex-col gap-1 px-5 py-3.5">
           <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Watch List
+            Watch List {region !== "All" ? `(${region})` : ""}
           </span>
-          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
-            {velocity.summary.watch_roles.toLocaleString()}
+          <span
+            data-testid="velocity-watch-roles"
+            className="font-serif text-2xl font-medium tabular-nums text-foreground"
+          >
+            {activeSummary.watch_roles.toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">Aging or missing pay</span>
         </div>
         <div className="flex flex-col gap-1 px-5 py-3.5">
           <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Stale Signals
+            Stale Signals {region !== "All" ? `(${region})` : ""}
           </span>
-          <span className="font-serif text-2xl font-medium tabular-nums text-foreground">
-            {velocity.summary.stale_roles.toLocaleString()}
+          <span
+            data-testid="velocity-stale-roles"
+            className="font-serif text-2xl font-medium tabular-nums text-foreground"
+          >
+            {activeSummary.stale_roles.toLocaleString()}
           </span>
           <span className="text-[11px] text-muted-foreground">Open &ge; 45d or vague text</span>
         </div>
@@ -267,13 +302,18 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
             <Button
               type="button"
               onClick={() => void handleAnalyze()}
-              disabled={analyzing || jdText.trim().length < 10}
+              disabled={analyzing || !titleValid || !textValid}
               data-testid="run-ghost-analyze"
               className="w-fit gap-2"
             >
               {analyzing ? <Loader2 className="size-4 animate-spin" /> : <ShieldAlert className="size-4" />}
               <span>{analyzing ? "Analyzing…" : "Score Posting & Check History"}</span>
             </Button>
+            {(!titleValid || !textValid) && (
+              <p className="text-[11px] text-muted-foreground">
+                Enter a role title (&ge;2 chars) and description (&ge;10 chars) to score.
+              </p>
+            )}
 
             {error && (
               <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">
@@ -408,7 +448,9 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
               <thead className="border-b border-border/60 bg-muted/40 text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">Company</th>
-                  <th className="px-3 py-2 text-right font-medium">Open Roles</th>
+                  <th className="px-3 py-2 text-right font-medium">
+                    Open Roles {region !== "All" ? `(${region})` : ""}
+                  </th>
                   <th className="px-3 py-2 text-right font-medium">Avg Days Open</th>
                   <th className="px-3 py-2 text-right font-medium">Repost Rate</th>
                   <th className="px-3 py-2 text-right font-medium">No-Salary %</th>
@@ -430,12 +472,16 @@ export function VelocityDashboard({ velocity }: VelocityDashboardProps) {
                         </Badge>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-right">{c.open_roles}</td>
-                    <td className="px-3 py-2 text-right">{c.avg_days_open.toFixed(1)}d</td>
-                    <td className="px-3 py-2 text-right">{formatPct(c.repost_rate)}</td>
-                    <td className="px-3 py-2 text-right">{c.pct_missing_salary.toFixed(1)}%</td>
-                    <td className="px-3 py-2 text-right">{c.avg_skill_count.toFixed(1)}</td>
-                    <td className="px-3 py-2 text-right font-semibold">{c.avg_staleness_score}</td>
+                    <td className="px-3 py-2 text-right">{c.active.open_roles}</td>
+                    <td className="px-3 py-2 text-right">{c.active.avg_days_open.toFixed(1)}d</td>
+                    <td className="px-3 py-2 text-right">{formatPct(c.active.repost_rate)}</td>
+                    <td className="px-3 py-2 text-right">
+                      {c.active.pct_missing_salary.toFixed(1)}%
+                    </td>
+                    <td className="px-3 py-2 text-right">{c.active.avg_skill_count.toFixed(1)}</td>
+                    <td className="px-3 py-2 text-right font-semibold">
+                      {c.active.avg_staleness_score}
+                    </td>
                   </tr>
                 ))}
               </tbody>

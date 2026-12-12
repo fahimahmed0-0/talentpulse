@@ -549,7 +549,9 @@ export function ResumeCopilotView({ syncMeta }: ResumeCopilotViewProps) {
                       <div className="text-muted-foreground">
                         {job.company_raw} · {job.region} · {job.work_mode} ·{" "}
                         {job.salary_mid_usd != null
-                          ? formatSalary(job.salary_mid_usd, currency, fxRate, job.salary_mid_inr)
+                          ? `${formatSalary(job.salary_mid_usd, currency, fxRate, job.salary_mid_inr)}${
+                              currency === "INR" && job.region !== "India" ? " (FX)" : ""
+                            }`
                           : "Pay undisclosed"}
                       </div>
                     </div>

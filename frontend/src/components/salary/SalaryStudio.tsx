@@ -62,6 +62,10 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const indiaSalaryN =
+    salaryModel.segment_baselines.region?.find((r) => r.segment === "India")?.n_salaries ?? 0;
+  const indiaExtrapolated = simRegion === "India" && indiaSalaryN < 30;
+
   // Offer Percentile Comparator State
   const [offerInputUnit, setOfferInputUnit] = useState<OfferInputUnit>(
     currency === "INR" ? "INR_LPA" : "USD"
@@ -345,6 +349,17 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
               </label>
             </div>
 
+            {indiaExtrapolated && (
+              <div
+                data-testid="salary-india-warning"
+                className="rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300"
+              >
+                <strong>Sparse India sample (n={indiaSalaryN} &lt; 30):</strong> Because &gt;99% of
+                disclosed salary postings are Global/US roles, the simulator returns a{" "}
+                <strong>Global USD benchmark at FX</strong> rather than local Indian compensation.
+              </div>
+            )}
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted-foreground">
@@ -452,8 +467,19 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
             {simResult ? (
               <>
                 <div className="rounded-lg border border-border bg-muted/40 p-4">
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    Model Point Estimate
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                      Model Point Estimate
+                    </span>
+                    {(simResult.is_region_extrapolated || indiaExtrapolated) && (
+                      <Badge
+                        variant="outline"
+                        className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-800 dark:text-amber-300"
+                      >
+                        Global FX Benchmark · India n={simResult.region_n_salaries ?? indiaSalaryN}{" "}
+                        (&lt;30)
+                      </Badge>
+                    )}
                   </div>
                   <div className="mt-1 font-serif text-4xl font-medium tabular-nums text-foreground">
                     {formatSalary(
@@ -521,8 +547,10 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
                   live prediction.
                 </p>
                 <p className="font-mono">
-                  Baseline disclosed median:{" "}
+                  Global baseline median:{" "}
                   {formatSalary(salaryModel.baseline_median_usd, currency, fxRate)}
+                  {currency === "INR" ? " (FX eq.)" : ""} · n=
+                  {salaryModel.n_training_rows.toLocaleString()}
                 </p>
               </div>
             )}
@@ -668,7 +696,9 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Estimated Market Position ({offerBenchmark.benchmarkSegment ?? offerRole} · n=
+                  Estimated Market Position (
+                  {offerBenchmark.sparseRegionWarning ? "vs. Global Benchmark · " : ""}
+                  {offerBenchmark.benchmarkSegment ?? offerRole} · n=
                   {offerBenchmark.benchmarkN.toLocaleString()})
                 </div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
@@ -762,8 +792,9 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
             Disclosed Compensation Distribution Boxplots (P10 / P25 / Median / P75 / P90)
           </CardTitle>
           <CardDescription>
-            Empirical quantiles across role families and seniorities with disclosed sample size n
-            (segments below n=30 masked; association, not cause).
+            Empirical quantiles across predominantly global role families and seniorities (segments
+            below n=30 masked{currency === "INR" ? "; USD converted at nominal FX" : ""};
+            association, not cause).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -828,6 +859,9 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Seniority Medians (Masked &lt; 30)</CardTitle>
+              {currency === "INR" && (
+                <CardDescription>Predominantly Global roles converted via nominal FX.</CardDescription>
+              )}
             </CardHeader>
             <CardContent className="flex flex-col gap-1.5 text-xs">
               {(salaryModel.segment_baselines.seniority ?? []).map((row) => (

@@ -246,7 +246,7 @@ def export_gold_json(
                 SELECT
                     COUNT(*) AS total_open_jobs,
                     COUNT(*) FILTER (WHERE coalesce(j.remote_flag, false)) AS remote_jobs,
-                    COUNT(DISTINCT j.company_domain) AS companies_count,
+                    COUNT(DISTINCT nullif(j.company_domain, '')) AS companies_count,
                     CAST(MIN(j.first_seen_at) AS VARCHAR) AS history_start_date,
                     COUNT(s.salary_mid_usd) AS n_salaries,
                     MEDIAN(s.salary_mid_usd) AS median_salary_usd,
@@ -263,6 +263,7 @@ def export_gold_json(
                     j.role_family,
                     COUNT(*) AS open_jobs,
                     COUNT(*) FILTER (WHERE coalesce(j.remote_flag, false)) AS remote_jobs,
+                    COUNT(DISTINCT nullif(j.company_domain, '')) AS companies_count,
                     COUNT(s.salary_mid_usd) AS n_salaries,
                     MEDIAN(s.salary_mid_usd) AS median_salary_usd,
                     MEDIAN(s.salary_mid_inr) AS median_salary_inr
@@ -280,6 +281,7 @@ def export_gold_json(
                     j.region,
                     COUNT(*) AS open_jobs,
                     COUNT(*) FILTER (WHERE coalesce(j.remote_flag, false)) AS remote_jobs,
+                    COUNT(DISTINCT nullif(j.company_domain, '')) AS companies_count,
                     COUNT(s.salary_mid_usd) AS n_salaries,
                     MEDIAN(s.salary_mid_usd) AS median_salary_usd,
                     MEDIAN(s.salary_mid_inr) AS median_salary_inr
@@ -291,13 +293,32 @@ def export_gold_json(
                 ORDER BY open_jobs DESC, j.region ASC
                 """
             ).fetchall()
+            role_region_rows = con.execute(
+                f"""
+                SELECT
+                    j.role_family,
+                    j.region,
+                    COUNT(*) AS open_jobs,
+                    COUNT(*) FILTER (WHERE coalesce(j.remote_flag, false)) AS remote_jobs,
+                    COUNT(DISTINCT nullif(j.company_domain, '')) AS companies_count,
+                    COUNT(s.salary_mid_usd) AS n_salaries,
+                    MEDIAN(s.salary_mid_usd) AS median_salary_usd,
+                    MEDIAN(s.salary_mid_inr) AS median_salary_inr
+                FROM {base_jobs_table} AS j
+                LEFT JOIN int_salaries_fx AS s
+                    ON j.source = s.source AND j.source_job_id = s.source_job_id
+                WHERE j.is_open = true
+                GROUP BY j.role_family, j.region
+                ORDER BY j.role_family ASC, j.region ASC
+                """
+            ).fetchall()
         else:
             row_s = con.execute(
                 f"""
                 SELECT
                     COUNT(*),
                     COUNT(*) FILTER (WHERE coalesce(remote_flag, false)),
-                    COUNT(DISTINCT company_domain),
+                    COUNT(DISTINCT nullif(company_domain, '')),
                     CAST(MIN(first_seen_at) AS VARCHAR)
                 FROM {base_jobs_table}
                 WHERE is_open = true
@@ -309,7 +330,8 @@ def export_gold_json(
                 for r in con.execute(
                     f"""
                     SELECT role_family, COUNT(*),
-                        COUNT(*) FILTER (WHERE coalesce(remote_flag, false))
+                        COUNT(*) FILTER (WHERE coalesce(remote_flag, false)),
+                        COUNT(DISTINCT nullif(company_domain, ''))
                     FROM {base_jobs_table} WHERE is_open = true
                     GROUP BY role_family ORDER BY 2 DESC, 1 ASC
                     """
@@ -320,9 +342,22 @@ def export_gold_json(
                 for r in con.execute(
                     f"""
                     SELECT region, COUNT(*),
-                        COUNT(*) FILTER (WHERE coalesce(remote_flag, false))
+                        COUNT(*) FILTER (WHERE coalesce(remote_flag, false)),
+                        COUNT(DISTINCT nullif(company_domain, ''))
                     FROM {base_jobs_table} WHERE is_open = true
                     GROUP BY region ORDER BY 2 DESC, 1 ASC
+                    """
+                ).fetchall()
+            ]
+            role_region_rows = [
+                (*r, 0, None, None)
+                for r in con.execute(
+                    f"""
+                    SELECT role_family, region, COUNT(*),
+                        COUNT(*) FILTER (WHERE coalesce(remote_flag, false)),
+                        COUNT(DISTINCT nullif(company_domain, ''))
+                    FROM {base_jobs_table} WHERE is_open = true
+                    GROUP BY role_family, region ORDER BY 1 ASC, 2 ASC
                     """
                 ).fetchall()
             ]
@@ -409,10 +444,11 @@ def export_gold_json(
                     "role_family": r[0],
                     "open_jobs": int(r[1]),
                     "remote_jobs": int(r[2]),
-                    "n_salaries": int(r[3]),
-                    "disclosure_rate": round(int(r[3]) / int(r[1]), 4) if int(r[1]) else 0.0,
-                    "median_salary_usd": _masked_med(r[4], int(r[3])),
-                    "median_salary_inr": _masked_med(r[5], int(r[3])),
+                    "companies_count": int(r[3]),
+                    "n_salaries": int(r[4]),
+                    "disclosure_rate": round(int(r[4]) / int(r[1]), 4) if int(r[1]) else 0.0,
+                    "median_salary_usd": _masked_med(r[5], int(r[4])),
+                    "median_salary_inr": _masked_med(r[6], int(r[4])),
                 }
                 for r in role_rows
             ],
@@ -421,12 +457,27 @@ def export_gold_json(
                     "region": r[0],
                     "open_jobs": int(r[1]),
                     "remote_jobs": int(r[2]),
-                    "n_salaries": int(r[3]),
-                    "disclosure_rate": round(int(r[3]) / int(r[1]), 4) if int(r[1]) else 0.0,
-                    "median_salary_usd": _masked_med(r[4], int(r[3])),
-                    "median_salary_inr": _masked_med(r[5], int(r[3])),
+                    "companies_count": int(r[3]),
+                    "n_salaries": int(r[4]),
+                    "disclosure_rate": round(int(r[4]) / int(r[1]), 4) if int(r[1]) else 0.0,
+                    "median_salary_usd": _masked_med(r[5], int(r[4])),
+                    "median_salary_inr": _masked_med(r[6], int(r[4])),
                 }
                 for r in region_rows
+            ],
+            "by_role_region": [
+                {
+                    "role_family": r[0],
+                    "region": r[1],
+                    "open_jobs": int(r[2]),
+                    "remote_jobs": int(r[3]),
+                    "companies_count": int(r[4]),
+                    "n_salaries": int(r[5]),
+                    "disclosure_rate": round(int(r[5]) / int(r[2]), 4) if int(r[2]) else 0.0,
+                    "median_salary_usd": _masked_med(r[6], int(r[5])),
+                    "median_salary_inr": _masked_med(r[7], int(r[5])),
+                }
+                for r in role_region_rows
             ],
         },
         "daily_series": daily_series,

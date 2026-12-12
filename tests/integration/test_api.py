@@ -358,7 +358,23 @@ def test_all_api_endpoints_and_pdf_and_no_key_sse(tmp_path: Path) -> None:
             < sim_data["high_estimate_usd"]
         )
         assert sim_data["point_estimate_inr"] > sim_data["point_estimate_usd"]
+        assert sim_data["is_region_extrapolated"] is False
         assert "not a guaranteed offer" in sim_data["disclaimer"].lower()
+
+        sim_india = client.post(
+            "/api/salary/simulate",
+            json={
+                "role_family": "AI / ML",
+                "seniority": "Senior",
+                "region": "India",
+                "work_mode": "remote",
+                "skills": ["Python", "PyTorch"],
+            },
+        )
+        assert sim_india.status_code == 200
+        india_data = sim_india.json()
+        assert india_data["is_region_extrapolated"] is True
+        assert "sparse" in india_data["sample_size_note"].lower()
 
         # 3. /api/ghost/analyze (with seen-before lookup)
         ghost = client.post(

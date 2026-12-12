@@ -225,15 +225,17 @@ def run_salary_simulation(
     segment_n = (
         min(x for x in (role_n, region_n) if x is not None) if (role_n or region_n) else None
     )
+    is_region_extrapolated = region == "India" and (region_n or 0) < tp.settings.MIN_SEGMENT_N
 
     sample_note = (
         f"Trained on {prediction['n_training_rows']} disclosed USD-normalized postings "
         f"(out-of-fold CV RMSE_log={prediction['cv_rmse_log']})."
     )
-    if region == "India" and (region_n or 0) < tp.settings.MIN_SEGMENT_N:
-        sample_note += (
-            f" India salary disclosure sample is small (n={region_n or 0} < "
-            f"{tp.settings.MIN_SEGMENT_N}); USD global associations heavily inform estimate."
+    if is_region_extrapolated:
+        sample_note = (
+            f"India salary disclosures are sparse (n={region_n or 0} < "
+            f"{tp.settings.MIN_SEGMENT_N}); because >99% of training rows are Global/US roles, "
+            "this model outputs a Global USD benchmark at FX rather than local Indian pay."
         )
 
     return {
@@ -248,6 +250,8 @@ def run_salary_simulation(
         "cv_rmse_log": prediction["cv_rmse_log"],
         "n_training_rows": prediction["n_training_rows"],
         "segment_n_salaries": segment_n,
+        "region_n_salaries": region_n,
+        "is_region_extrapolated": is_region_extrapolated,
         "matched_skills": prediction["matched_skills"],
         "matched_skill_associations": prediction["matched_skill_associations"],
         "sample_size_note": sample_note,
@@ -479,6 +483,7 @@ def run_resume_matching(
         extracted_skills,
         tp,
         role_family=inferred_role if inferred_role and inferred_role.lower() != "all" else None,
+        region=region if region and region.lower() != "all" else None,
         limit=8,
     )
     return redaction, extracted_skills, inferred_role, matched_jobs, skill_gaps

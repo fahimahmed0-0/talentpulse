@@ -123,3 +123,69 @@ def test_rejects_noise_and_out_of_bounds_figures() -> None:
     assert parse_salary(None, "Includes $2,000 annual learning stipend.", FX_RATES) is None
     assert parse_salary(None, "Compensation $500/year", FX_RATES) is None
     assert parse_salary(None, "Compensation $5,000,000/year", FX_RATES) is None
+    assert (
+        parse_salary(
+            None,
+            "New hire equity: $24,000 - $36,000 USD. Annual Refresh: $7,500.",
+            FX_RATES,
+        )
+        is None
+    )
+
+
+def test_preceding_and_structured_monthly_hourly_periods() -> None:
+    """Monthly/hourly cues before ranges, after gross/word separators, or in JSON titles work."""
+    zoox = parse_salary(
+        None,
+        "Compensation: The monthly salary range for this position is $5,500 to $9,500.",
+        FX_RATES,
+    )
+    assert zoox is not None
+    assert zoox.salary_mid_usd == 7_500.0 * 12.0
+
+    salland = parse_salary(
+        None,
+        "A competitive salary ranging from $3,500 to $4,500 gross per month.",
+        FX_RATES,
+    )
+    assert salland is not None
+    assert salland.salary_mid_usd == 4_000.0 * 12.0
+
+    affirm_hr = parse_salary(
+        None,
+        "USA hourly base pay: $60.58. Remote-first benefits.",
+        FX_RATES,
+    )
+    assert affirm_hr is not None
+    assert round(affirm_hr.salary_mid_usd, 2) == round(60.58 * 2_080.0, 2)
+
+    doordash_fellow = json.dumps(
+        [
+            {
+                "title": "Base Pay (Monthly)",
+                "blurb": "<p>The fellow starting pay will fall within the monthly pay range.</p>",
+                "currency_type": "USD",
+                "min_cents": 850_000,
+                "max_cents": 1_600_000,
+            }
+        ]
+    )
+    dd_res = parse_salary(doordash_fellow, "", FX_RATES)
+    assert dd_res is not None
+    assert dd_res.salary_mid_usd == 12_250.0 * 12.0
+
+    # Annual range whose PTO bullet mentions "hours/month" must remain annualized.
+    doordash_annual = json.dumps(
+        [
+            {
+                "title": "The national base pay range for this position within the United States",
+                "blurb": "<p>For hourly roles: accrued at about 6.7 hours/month.</p>",
+                "currency_type": "USD",
+                "min_cents": 10_740_000,
+                "max_cents": 15_800_000,
+            }
+        ]
+    )
+    dd_ann = parse_salary(doordash_annual, "", FX_RATES)
+    assert dd_ann is not None
+    assert dd_ann.salary_mid_usd == 132_700.0

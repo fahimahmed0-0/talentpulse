@@ -39,24 +39,71 @@ def export_mart_skill_demand_json(
         open_count_row = con.execute(
             "SELECT COUNT(*) FROM main.int_deduped_jobs WHERE is_open = true"
         ).fetchone()
-        rows = con.execute(
+        region_totals_rows = con.execute(
+            "SELECT region, COUNT(*) FROM main.int_deduped_jobs WHERE is_open = true GROUP BY 1"
+        ).fetchall()
+        role_totals_rows = con.execute(
+            "SELECT role_family, COUNT(*) FROM main.int_deduped_jobs "
+            "WHERE is_open = true GROUP BY 1"
+        ).fetchall()
+        role_region_rows = con.execute(
             """
-            SELECT
-                canonical_skill,
-                skill_category,
-                job_count,
-                share_pct,
-                india_jobs,
-                global_jobs,
-                india_share_pct,
-                global_share_pct,
-                swe_jobs,
-                ai_ml_jobs,
-                data_cloud_jobs,
-                n_salaries,
-                median_salary_usd,
-                median_salary_inr,
-                delta_30d_pct
+            SELECT role_family, region, COUNT(*)
+            FROM main.int_deduped_jobs
+            WHERE is_open = true
+            GROUP BY 1, 2
+            """
+        ).fetchall()
+        cols = [
+            "canonical_skill",
+            "skill_category",
+            "job_count",
+            "share_pct",
+            "india_jobs",
+            "global_jobs",
+            "india_share_pct",
+            "global_share_pct",
+            "swe_jobs",
+            "ai_ml_jobs",
+            "data_cloud_jobs",
+            "india_swe_jobs",
+            "india_ai_ml_jobs",
+            "india_data_cloud_jobs",
+            "global_swe_jobs",
+            "global_ai_ml_jobs",
+            "global_data_cloud_jobs",
+            "n_salaries",
+            "median_salary_usd",
+            "median_salary_inr",
+            "india_n_salaries",
+            "india_median_salary_usd",
+            "india_median_salary_inr",
+            "global_n_salaries",
+            "global_median_salary_usd",
+            "global_median_salary_inr",
+            "swe_n_salaries",
+            "swe_median_salary_usd",
+            "swe_median_salary_inr",
+            "ai_ml_n_salaries",
+            "ai_ml_median_salary_usd",
+            "ai_ml_median_salary_inr",
+            "data_cloud_n_salaries",
+            "data_cloud_median_salary_usd",
+            "data_cloud_median_salary_inr",
+            "global_swe_n_salaries",
+            "global_swe_median_salary_usd",
+            "global_swe_median_salary_inr",
+            "global_ai_ml_n_salaries",
+            "global_ai_ml_median_salary_usd",
+            "global_ai_ml_median_salary_inr",
+            "global_data_cloud_n_salaries",
+            "global_data_cloud_median_salary_usd",
+            "global_data_cloud_median_salary_inr",
+            "delta_30d_pct",
+        ]
+        rows = con.execute(
+            f"""
+            SELECT {", ".join(cols)}
             FROM main.mart_skill_demand
             ORDER BY job_count DESC, canonical_skill ASC
             """
@@ -64,31 +111,35 @@ def export_mart_skill_demand_json(
     finally:
         con.close()
 
-    skills = [
-        {
-            "canonical_skill": str(r[0]),
-            "skill_category": str(r[1]),
-            "job_count": int(r[2]),
-            "share_pct": float(r[3]) if r[3] is not None else 0.0,
-            "india_jobs": int(r[4]),
-            "global_jobs": int(r[5]),
-            "india_share_pct": float(r[6]) if r[6] is not None else 0.0,
-            "global_share_pct": float(r[7]) if r[7] is not None else 0.0,
-            "swe_jobs": int(r[8]),
-            "ai_ml_jobs": int(r[9]),
-            "data_cloud_jobs": int(r[10]),
-            "n_salaries": int(r[11]),
-            "median_salary_usd": float(r[12]) if r[12] is not None else None,
-            "median_salary_inr": float(r[13]) if r[13] is not None else None,
-            "delta_30d_pct": float(r[14]) if r[14] is not None else None,
-        }
-        for r in rows
-    ]
+    def _opt_float(val: Any) -> float | None:
+        return float(val) if val is not None else None
 
+    skills: list[dict[str, Any]] = []
+    for r in rows:
+        item: dict[str, Any] = {}
+        for idx, col in enumerate(cols):
+            val = r[idx]
+            if col in {"canonical_skill", "skill_category"}:
+                item[col] = str(val)
+            elif col in {"job_count", "n_salaries"} or col.endswith(("_jobs", "_n_salaries")):
+                item[col] = int(val)
+            elif col in {"share_pct", "india_share_pct", "global_share_pct"}:
+                item[col] = float(val) if val is not None else 0.0
+            else:
+                item[col] = _opt_float(val)
+        skills.append(item)
+
+    total_open = int(open_count_row[0]) if open_count_row else 0
     payload: dict[str, Any] = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "min_segment_n": cfg.MIN_SEGMENT_N,
-        "total_open_jobs": int(open_count_row[0]) if open_count_row else 0,
+        "total_open_jobs": total_open,
+        "segment_totals": {
+            "overall": total_open,
+            "by_region": {str(r[0]): int(r[1]) for r in region_totals_rows},
+            "by_role_family": {str(r[0]): int(r[1]) for r in role_totals_rows},
+            "by_role_region": {f"{r[0]}|{r[1]}": int(r[2]) for r in role_region_rows},
+        },
         "skill_count": len(skills),
         "skills": skills,
     }

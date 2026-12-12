@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T12:25:41.755517+00:00",
+  "generated_at": "2026-12-12T18:22:06.192662+00:00",
   "min_co_occurrence": 5,
   "n_jobs_with_skills": 5872,
   "node_count": 207,
@@ -11,7 +11,7 @@
       "label": "Python",
       "category": "Languages",
       "job_count": 2796,
-      "median_salary_usd": 211500.0,
+      "median_salary_usd": 212750.0,
       "cluster": 2,
       "centrality": 0.0225,
       "degree": 142
@@ -41,7 +41,7 @@
       "label": "Observability / SRE",
       "category": "Practices & Tooling",
       "job_count": 1768,
-      "median_salary_usd": 210000.0,
+      "median_salary_usd": 210038.5,
       "cluster": 0,
       "centrality": 0.0022,
       "degree": 113
@@ -51,7 +51,7 @@
       "label": "AWS",
       "category": "Cloud & DevOps",
       "job_count": 1762,
-      "median_salary_usd": 205253.45,
+      "median_salary_usd": 206500.0,
       "cluster": 0,
       "centrality": 0.0123,
       "degree": 143
@@ -61,7 +61,7 @@
       "label": "LLMs",
       "category": "AI / ML & LLM",
       "job_count": 1421,
-      "median_salary_usd": 236125.0,
+      "median_salary_usd": 236000.0,
       "cluster": 2,
       "centrality": 0.0106,
       "degree": 89
@@ -91,7 +91,7 @@
       "label": "Java",
       "category": "Languages",
       "job_count": 1241,
-      "median_salary_usd": 183263.75,
+      "median_salary_usd": 181527.5,
       "cluster": 1,
       "centrality": 0.0076,
       "degree": 100
@@ -121,7 +121,7 @@
       "label": "System Design",
       "category": "Practices & Tooling",
       "job_count": 1085,
-      "median_salary_usd": 222750.0,
+      "median_salary_usd": 223000.0,
       "cluster": 1,
       "centrality": 0.0004,
       "degree": 91
@@ -141,7 +141,7 @@
       "label": "TypeScript",
       "category": "Languages",
       "job_count": 1015,
-      "median_salary_usd": 200000.0,
+      "median_salary_usd": 198275.0,
       "cluster": 1,
       "centrality": 0.0231,
       "degree": 94
@@ -191,7 +191,7 @@
       "label": "React",
       "category": "Frontend & Mobile",
       "job_count": 770,
-      "median_salary_usd": 193930.0,
+      "median_salary_usd": 194465.0,
       "cluster": 1,
       "centrality": 0.0218,
       "degree": 89
@@ -201,7 +201,7 @@
       "label": "JavaScript",
       "category": "Languages",
       "job_count": 708,
-      "median_salary_usd": 185750.0,
+      "median_salary_usd": 185000.0,
       "cluster": 1,
       "centrality": 0.02,
       "degree": 88
@@ -251,7 +251,7 @@
       "label": "PostgreSQL",
       "category": "Databases & Storage",
       "job_count": 589,
-      "median_salary_usd": 192447.63,
+      "median_salary_usd": 192484.5,
       "cluster": 1,
       "centrality": 0.0291,
       "degree": 109
@@ -271,7 +271,7 @@
       "label": "Agile / Scrum",
       "category": "Practices & Tooling",
       "job_count": 514,
-      "median_salary_usd": 182750.0,
+      "median_salary_usd": 184500.0,
       "cluster": 0,
       "centrality": 0.0052,
       "degree": 89
@@ -311,7 +311,7 @@
       "label": "Snowflake",
       "category": "Data Engineering & Analytics",
       "job_count": 399,
-      "median_salary_usd": 224000.0,
+      "median_salary_usd": 225000.0,
       "cluster": 3,
       "centrality": 0.006,
       "degree": 76
@@ -331,7 +331,7 @@
       "label": "Rust",
       "category": "Languages",
       "job_count": 391,
-      "median_salary_usd": 243750.0,
+      "median_salary_usd": 241875.0,
       "cluster": 0,
       "centrality": 0.0111,
       "degree": 61
@@ -361,7 +361,7 @@
       "label": "Kotlin",
       "category": "Languages",
       "job_count": 339,
-      "median_salary_usd": 206500.0,
+      "median_salary_usd": 207805.75,
       "cluster": 1,
       "centrality": 0.0076,
       "degree": 41
@@ -411,7 +411,7 @@
       "label": "C",
       "category": "Languages",
       "job_count": 287,
-      "median_salary_usd": 207500.0,
+      "median_salary_usd": 207000.0,
       "cluster": 0,
       "centrality": 0.0018,
       "degree": 33
@@ -481,7 +481,7 @@
       "label": "MySQL",
       "category": "Databases & Storage",
       "job_count": 242,
-      "median_salary_usd": 195900.0,
+      "median_salary_usd": 203000.0,
       "cluster": 1,
       "centrality": 0.0012,
       "degree": 85
@@ -511,7 +511,7 @@
       "label": "Great Expectations",
       "category": "Data Engineering & Analytics",
       "job_count": 230,
-      "median_salary_usd": 228542.63,
+      "median_salary_usd": 228135.25,
       "cluster": 3,
       "centrality": 0.0007,
       "degree": 41
@@ -521,7 +521,7 @@
       "label": "dbt",
       "category": "Data Engineering & Analytics",
       "job_count": 226,
-      "median_salary_usd": 193600.0,
+      "median_salary_usd": 194700.0,
       "cluster": 3,
       "centrality": 0.0076,
       "degree": 67
@@ -531,7 +531,7 @@
       "label": "Cloudflare",
       "category": "Cloud & DevOps",
       "job_count": 219,
-      "median_salary_usd": 210750.0,
+      "median_salary_usd": 206500.0,
       "cluster": 0,
       "centrality": 0.0027,
       "degree": 46
@@ -591,7 +591,7 @@
       "label": "Apache Airflow",
       "category": "Data Engineering & Analytics",
       "job_count": 200,
-      "median_salary_usd": 214375.0,
+      "median_salary_usd": 215000.0,
       "cluster": 3,
       "centrality": 0.0062,
       "degree": 73
@@ -661,7 +661,7 @@
       "label": "TensorFlow",
       "category": "AI / ML & LLM",
       "job_count": 158,
-      "median_salary_usd": 236631.25,
+      "median_salary_usd": 237262.5,
       "cluster": 2,
       "centrality": 0.0028,
       "degree": 37
@@ -791,7 +791,7 @@
       "label": "DynamoDB",
       "category": "Databases & Storage",
       "job_count": 119,
-      "median_salary_usd": 165000.0,
+      "median_salary_usd": 172760.5,
       "cluster": 1,
       "centrality": 0.0047,
       "degree": 52
@@ -891,7 +891,7 @@
       "label": "C#",
       "category": "Languages",
       "job_count": 101,
-      "median_salary_usd": 183033.0,
+      "median_salary_usd": 180316.0,
       "cluster": 1,
       "centrality": 0.0029,
       "degree": 52
@@ -901,7 +901,7 @@
       "label": "Hugging Face",
       "category": "AI / ML & LLM",
       "job_count": 100,
-      "median_salary_usd": 260000.0,
+      "median_salary_usd": 260025.0,
       "cluster": 2,
       "centrality": 0.0052,
       "degree": 50
@@ -921,7 +921,7 @@
       "label": "CUDA",
       "category": "AI / ML & LLM",
       "job_count": 98,
-      "median_salary_usd": 260050.0,
+      "median_salary_usd": 263525.0,
       "cluster": 2,
       "centrality": 0.0107,
       "degree": 36
@@ -931,7 +931,7 @@
       "label": "Vue.js",
       "category": "Frontend & Mobile",
       "job_count": 93,
-      "median_salary_usd": 158000.0,
+      "median_salary_usd": 170500.0,
       "cluster": 1,
       "centrality": 0.0045,
       "degree": 42
@@ -941,7 +941,7 @@
       "label": "React Native",
       "category": "Frontend & Mobile",
       "job_count": 88,
-      "median_salary_usd": 201241.25,
+      "median_salary_usd": 202482.5,
       "cluster": 1,
       "centrality": 0.0029,
       "degree": 26

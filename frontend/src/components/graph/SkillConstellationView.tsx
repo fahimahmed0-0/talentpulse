@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_FX_INR_PER_USD, formatPct, formatSalary } from "@/lib/formatters";
+import { getSkillSliceMetrics } from "@/lib/skillSlice";
 import type {
   HypeQuadrant,
   HypeVsHiringPayload,
@@ -167,6 +168,12 @@ export function SkillConstellationView({
     [graph.nodes, selectedSkillId]
   );
 
+  const activeNodeSlice = useMemo(() => {
+    if (!activeNode) return null;
+    const item = skillDemand.skills.find((s) => s.canonical_skill === activeNode.id);
+    return item ? getSkillSliceMetrics(item, skillDemand, role, region) : null;
+  }, [activeNode, region, role, skillDemand]);
+
   const connectedNeighbors = useMemo(() => {
     if (!activeNode) return [];
     return graph.links
@@ -188,23 +195,14 @@ export function SkillConstellationView({
   const demandRows = useMemo(() => {
     const q = skillQuery.trim().toLowerCase();
     return skillDemand.skills
-      .map((s) => {
-        const count =
-          region === "India"
-            ? s.india_jobs
-            : role === "SWE / Full-Stack"
-              ? s.swe_jobs
-              : role === "AI / ML"
-                ? s.ai_ml_jobs
-                : role === "Data / Cloud"
-                  ? s.data_cloud_jobs
-                  : s.job_count;
-        return { ...s, filteredCount: count };
-      })
-      .filter((s) => s.filteredCount > 0 && (!q || s.canonical_skill.toLowerCase().includes(q)))
-      .sort((a, b) => b.filteredCount - a.filteredCount)
+      .map((s) => ({
+        ...s,
+        slice: getSkillSliceMetrics(s, skillDemand, role, region),
+      }))
+      .filter((s) => s.slice.jobs > 0 && (!q || s.canonical_skill.toLowerCase().includes(q)))
+      .sort((a, b) => b.slice.jobs - a.slice.jobs)
       .slice(0, 40);
-  }, [region, role, skillDemand.skills, skillQuery]);
+  }, [region, role, skillDemand, skillQuery]);
 
   const hypeItems = useMemo(
     () =>
@@ -386,7 +384,8 @@ export function SkillConstellationView({
               <span>Interactive Co-Occurrence Network</span>
             </CardTitle>
             <CardDescription>
-              Scroll to zoom, drag nodes, or click any skill to inspect NPMI pairs.
+              Scroll to zoom, drag nodes, or click any skill to inspect NPMI pairs (all open
+              postings combined).
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -413,20 +412,36 @@ export function SkillConstellationView({
                     {CLUSTER_LABELS[activeNode.cluster] ?? `Cluster ${activeNode.cluster}`}
                   </Badge>
                 </div>
-                <CardDescription>{activeNode.category}</CardDescription>
+                <CardDescription>
+                  {activeNode.category}
+                  {role !== "All" || region !== "All" ? ` · ${role} (${region})` : ""}
+                </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-3 text-xs">
                 <div className="grid grid-cols-2 gap-2 rounded-md border border-border/60 bg-background/40 p-2.5 font-mono">
                   <div>
-                    <div className="text-[10px] text-muted-foreground">OPEN JOBS</div>
-                    <div className="font-semibold">{activeNode.job_count.toLocaleString()}</div>
+                    <div className="text-[10px] text-muted-foreground">OPEN JOBS (SLICE)</div>
+                    <div className="font-semibold">
+                      {(activeNodeSlice?.jobs ?? activeNode.job_count).toLocaleString()}
+                    </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-muted-foreground">MEDIAN PAY</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      MEDIAN PAY ({currency})
+                    </div>
                     <div className="font-semibold">
-                      {activeNode.median_salary_usd != null
-                        ? formatSalary(activeNode.median_salary_usd, currency, fxRate)
-                        : "Masked (<30)"}
+                      {activeNodeSlice
+                        ? !activeNodeSlice.salaryMasked && activeNodeSlice.medianUsd != null
+                          ? formatSalary(
+                              activeNodeSlice.medianUsd,
+                              currency,
+                              fxRate,
+                              activeNodeSlice.medianInr
+                            )
+                          : `Masked (n=${activeNodeSlice.nSalaries} < ${skillDemand.min_segment_n})`
+                        : activeNode.median_salary_usd != null
+                          ? formatSalary(activeNode.median_salary_usd, currency, fxRate)
+                          : `Masked (<${skillDemand.min_segment_n})`}
                     </div>
                   </div>
                   <div>
@@ -493,8 +508,8 @@ export function SkillConstellationView({
           <div>
             <CardTitle className="text-base">Hype vs. Hiring Matrix (Open-Source vs. ATS Demand)</CardTitle>
             <CardDescription>
-              Correlates live ATS job share against 30-day PyPI/npm installs &amp; GitHub stars across{" "}
-              {hypeItems.length} skills. Dashed lines mark cohort medians.
+              Correlates overall open ATS job share against 30-day PyPI/npm installs &amp; GitHub
+              stars across {hypeItems.length} skills. Dashed lines mark cohort medians.
             </CardDescription>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -557,7 +572,8 @@ export function SkillConstellationView({
             <CardTitle className="text-base">Market Skill Demand Leaderboard</CardTitle>
             <CardDescription>
               Showing {role === "All" ? "all tracks" : role} ({region === "All" ? "all regions" : region}) ·
-              Medians masked below n={skillDemand.min_segment_n}.
+              Medians masked below n={skillDemand.min_segment_n}
+              {currency === "INR" ? " · USD figures converted at nominal FX" : ""}.
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
@@ -580,7 +596,7 @@ export function SkillConstellationView({
                   <th className="px-3 py-2 font-medium">Skill</th>
                   <th className="px-3 py-2 font-medium">Category</th>
                   <th className="px-3 py-2 text-right font-medium">Open Jobs</th>
-                  <th className="px-3 py-2 text-right font-medium">Overall Share</th>
+                  <th className="px-3 py-2 text-right font-medium">Slice Share</th>
                   <th className="px-3 py-2 text-right font-medium">Disclosed n</th>
                   <th className="px-3 py-2 text-right font-medium">Median ({currency})</th>
                 </tr>
@@ -598,13 +614,20 @@ export function SkillConstellationView({
                       </button>
                     </td>
                     <td className="px-3 py-2 font-sans text-muted-foreground">{row.skill_category}</td>
-                    <td className="px-3 py-2 text-right">{row.filteredCount.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right">{formatPct(row.share_pct)}</td>
-                    <td className="px-3 py-2 text-right">{row.n_salaries.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right">{row.slice.jobs.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right">{formatPct(row.slice.sharePct)}</td>
                     <td className="px-3 py-2 text-right">
-                      {row.n_salaries >= skillDemand.min_segment_n && row.median_salary_usd != null
-                        ? formatSalary(row.median_salary_usd, currency, fxRate, row.median_salary_inr)
-                        : "Masked (<30)"}
+                      {row.slice.nSalaries.toLocaleString()}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      {!row.slice.salaryMasked && row.slice.medianUsd != null
+                        ? formatSalary(
+                            row.slice.medianUsd,
+                            currency,
+                            fxRate,
+                            row.slice.medianInr
+                          )
+                        : `Masked (<${skillDemand.min_segment_n})`}
                     </td>
                   </tr>
                 ))}

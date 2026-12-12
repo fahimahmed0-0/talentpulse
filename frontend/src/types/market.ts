@@ -6,6 +6,7 @@ export interface RoleFamilySummary {
   role_family: RoleFamily;
   open_jobs: number;
   remote_jobs: number;
+  companies_count?: number;
   n_salaries?: number;
   disclosure_rate?: number;
   median_salary_usd?: number | null;
@@ -16,6 +17,19 @@ export interface RegionSummary {
   region: MarketRegion;
   open_jobs: number;
   remote_jobs: number;
+  companies_count?: number;
+  n_salaries?: number;
+  disclosure_rate?: number;
+  median_salary_usd?: number | null;
+  median_salary_inr?: number | null;
+}
+
+export interface RoleRegionSummary {
+  role_family: RoleFamily;
+  region: MarketRegion;
+  open_jobs: number;
+  remote_jobs: number;
+  companies_count?: number;
   n_salaries?: number;
   disclosure_rate?: number;
   median_salary_usd?: number | null;
@@ -50,6 +64,7 @@ export interface MarketPulsePayload {
     median_salary_inr?: number | null;
     by_role_family: RoleFamilySummary[];
     by_region: RegionSummary[];
+    by_role_region?: RoleRegionSummary[];
   };
   daily_series: DailySeriesPoint[];
 }
@@ -99,9 +114,39 @@ export interface SkillDemandItem {
   swe_jobs: number;
   ai_ml_jobs: number;
   data_cloud_jobs: number;
+  india_swe_jobs?: number;
+  india_ai_ml_jobs?: number;
+  india_data_cloud_jobs?: number;
+  global_swe_jobs?: number;
+  global_ai_ml_jobs?: number;
+  global_data_cloud_jobs?: number;
   n_salaries: number;
   median_salary_usd: number | null;
   median_salary_inr: number | null;
+  india_n_salaries?: number;
+  india_median_salary_usd?: number | null;
+  india_median_salary_inr?: number | null;
+  global_n_salaries?: number;
+  global_median_salary_usd?: number | null;
+  global_median_salary_inr?: number | null;
+  swe_n_salaries?: number;
+  swe_median_salary_usd?: number | null;
+  swe_median_salary_inr?: number | null;
+  ai_ml_n_salaries?: number;
+  ai_ml_median_salary_usd?: number | null;
+  ai_ml_median_salary_inr?: number | null;
+  data_cloud_n_salaries?: number;
+  data_cloud_median_salary_usd?: number | null;
+  data_cloud_median_salary_inr?: number | null;
+  global_swe_n_salaries?: number;
+  global_swe_median_salary_usd?: number | null;
+  global_swe_median_salary_inr?: number | null;
+  global_ai_ml_n_salaries?: number;
+  global_ai_ml_median_salary_usd?: number | null;
+  global_ai_ml_median_salary_inr?: number | null;
+  global_data_cloud_n_salaries?: number;
+  global_data_cloud_median_salary_usd?: number | null;
+  global_data_cloud_median_salary_inr?: number | null;
   delta_30d_pct: number | null;
 }
 
@@ -109,6 +154,12 @@ export interface SkillDemandPayload {
   generated_at: string;
   min_segment_n: number;
   total_open_jobs: number;
+  segment_totals?: {
+    overall: number;
+    by_region: Record<string, number>;
+    by_role_family: Record<string, number>;
+    by_role_region: Record<string, number>;
+  };
   skill_count: number;
   skills: SkillDemandItem[];
 }
@@ -159,6 +210,33 @@ export interface CompanyVelocityItem {
   pct_missing_salary: number;
   avg_skill_count: number;
   avg_staleness_score: number;
+  by_region?: Partial<
+    Record<
+      MarketRegion,
+      {
+        open_roles: number;
+        fresh_roles: number;
+        watch_roles: number;
+        stale_roles: number;
+        avg_days_open: number;
+        max_days_open: number;
+        repost_rate: number;
+        avg_edit_count: number;
+        pct_missing_salary: number;
+        avg_skill_count: number;
+        avg_staleness_score: number;
+      }
+    >
+  >;
+}
+
+export interface VelocitySummarySlice {
+  total_open_roles: number;
+  total_companies: number;
+  fresh_roles: number;
+  watch_roles: number;
+  stale_roles: number;
+  avg_staleness_score: number;
 }
 
 export interface CompanyVelocityPayload {
@@ -166,14 +244,8 @@ export interface CompanyVelocityPayload {
   history_start_date: string | null;
   history_days: number;
   methodology_note: string;
-  summary: {
-    total_open_roles: number;
-    total_companies: number;
-    fresh_roles: number;
-    watch_roles: number;
-    stale_roles: number;
-    avg_staleness_score: number;
-  };
+  summary: VelocitySummarySlice;
+  region_summaries?: Record<string, VelocitySummarySlice>;
   companies: CompanyVelocityItem[];
 }
 
@@ -289,6 +361,8 @@ export interface SalarySimulateResponse {
   cv_rmse_log: number;
   n_training_rows: number;
   segment_n_salaries: number | null;
+  region_n_salaries?: number | null;
+  is_region_extrapolated?: boolean;
   matched_skills: string[];
   matched_skill_associations: Array<{ canonical_skill: string; association_pct: number }>;
   sample_size_note: string;

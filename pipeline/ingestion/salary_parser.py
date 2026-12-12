@@ -83,9 +83,41 @@ _SYMBOL_RANGE_RE = re.compile(
 
 _NON_COMP_CONTEXT_RE = re.compile(
     r"\b(funding|raised|valuation|revenue|arr|gmv|series\s+[a-f]|stipend|reimbursement|"
-    r"credit|budget|allowance|401\s*\(?k\)?|bonus|equity\s+grant)\b",
+    r"credit|budget|allowance|401\s*\(?k\)?|bonus|equity\s+(?:grant|award|value|package)|"
+    r"new\s+hire\s+equity|reward\s+equity|annual\s+refresh|sign[-\s]?on\s+bonus|relocation)\b"
+    r"|\bequity\s*:",
     re.IGNORECASE,
 )
+
+_TRAILING_PERIOD_RE = re.compile(
+    r"^(?:[^.!?\n]{0,20}?)\b(?P<unit>per\s+month|/\s*mo(?:nth)?|monthly|per\s+hour|/\s*hr|"
+    r"hourly|per\s+week|/\s*wk|weekly|per\s+year|per\s+annum|/\s*yr|annually|yearly)\b",
+    re.IGNORECASE,
+)
+
+_LEADING_PERIOD_RE = re.compile(
+    r"\b(?P<unit>monthly|per\s+month|hourly|per\s+hour|weekly|per\s+week|"
+    r"annual(?:ly)?|per\s+year|per\s+annum)\b(?:[^.!?\n]{0,48})$",
+    re.IGNORECASE,
+)
+
+
+def _infer_surrounding_period(pre_ctx: str, post_ctx: str) -> str | None:
+    """Detect pay period in adjacent text (e.g. 'monthly base pay: $X' or 'gross per month')."""
+    post_match = _TRAILING_PERIOD_RE.search(post_ctx)
+    raw = post_match.group("unit").lower() if post_match else None
+    if raw is None:
+        pre_match = _LEADING_PERIOD_RE.search(pre_ctx)
+        raw = pre_match.group("unit").lower() if pre_match else None
+    if raw is None:
+        return None
+    if "month" in raw or raw.endswith("mo"):
+        return "month"
+    if "hour" in raw or raw.endswith("hr"):
+        return "hour"
+    if "week" in raw or raw.endswith("wk"):
+        return "week"
+    return "year"
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,6 +249,10 @@ def _parse_text_salary(
             period = "week"
         elif period == "annum":
             period = "year"
+        if period is None:
+            pre_ctx = text[max(0, start - 55) : start]
+            post_ctx = text[end : min(len(text), end + 30)]
+            period = _infer_surrounding_period(pre_ctx, post_ctx)
 
         # Single bare small numbers without period (e.g. "$50" or "$200" mention) are risky
         if max_raw is None and period is None and (min_num / fx_rates.get(currency, 1.0)) < 10_000:
@@ -264,7 +300,21 @@ def _parse_structured_salary(
             curr = entry.get("currency_type") or "USD"
             if min_c is not None or max_c is not None:
                 title = (entry.get("title") or "").lower()
-                period = "hour" if "hour" in title else "year"
+                blurb = (entry.get("blurb") or "").lower()
+                if "hour" in title or re.search(
+                    r"\bhourly\s+(?:pay|base\s+pay|salary|wage)\s+range\b", blurb
+                ):
+                    period = "hour"
+                elif "month" in title or re.search(
+                    r"\bmonthly\s+(?:pay|base\s+pay|salary|compensation)\s+range\b", blurb
+                ):
+                    period = "month"
+                elif "week" in title or re.search(
+                    r"\bweekly\s+(?:pay|base\s+pay|salary|wage)\s+range\b", blurb
+                ):
+                    period = "week"
+                else:
+                    period = "year"
                 res = _convert_and_validate(
                     min_orig=(float(min_c) / 100.0) if min_c is not None else None,
                     max_orig=(float(max_c) / 100.0) if max_c is not None else None,

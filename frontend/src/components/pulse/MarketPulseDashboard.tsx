@@ -21,6 +21,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DEFAULT_FX_INR_PER_USD, formatPct, formatSalary } from "@/lib/formatters";
+import { getSkillSliceMetrics } from "@/lib/skillSlice";
 import type {
   MarketPulsePayload,
   RoleFamily,
@@ -116,16 +117,29 @@ export function MarketPulseDashboard({
     }
 
     const disclosureRate = totalOpen > 0 ? nSalaries / totalOpen : 0;
-    const companiesEstimate =
-      role === "All" && region === "All"
-        ? pulse.summary.companies_count
-        : latestPoints.reduce((maxVal, p) => Math.max(maxVal, p.companies_count), 0);
+    let companiesCount = latestPoints.reduce((maxVal, p) => Math.max(maxVal, p.companies_count), 0);
+    if (role === "All" && region === "All") {
+      companiesCount = pulse.summary.companies_count;
+    } else if (role !== "All" && region === "All") {
+      companiesCount =
+        pulse.summary.by_role_family.find((r) => r.role_family === role)?.companies_count ??
+        companiesCount;
+    } else if (role === "All" && region !== "All") {
+      companiesCount =
+        pulse.summary.by_region.find((r) => r.region === region)?.companies_count ?? companiesCount;
+    } else {
+      companiesCount =
+        pulse.summary.by_role_region?.find(
+          (r) => r.role_family === role && r.region === region
+        )?.companies_count ??
+        (latestPoints.length === 1 ? latestPoints[0].companies_count : companiesCount);
+    }
 
     return {
       totalOpen,
       totalRemote,
       remotePct,
-      companiesCount: companiesEstimate,
+      companiesCount,
       nSalaries,
       disclosureRate,
       medianUsd,
@@ -232,21 +246,13 @@ export function MarketPulseDashboard({
   const topSkillsForFilter = useMemo(() => {
     return skillDemand.skills
       .map((s) => {
-        const count =
-          region === "India"
-            ? s.india_jobs
-            : role === "SWE / Full-Stack"
-              ? s.swe_jobs
-              : role === "AI / ML"
-                ? s.ai_ml_jobs
-                : role === "Data / Cloud"
-                  ? s.data_cloud_jobs
-                  : s.job_count;
-        return { ...s, activeCount: count };
+        const slice = getSkillSliceMetrics(s, skillDemand, role, region);
+        return { ...s, slice };
       })
-      .sort((a, b) => b.activeCount - a.activeCount)
+      .filter((s) => s.slice.jobs > 0)
+      .sort((a, b) => b.slice.jobs - a.slice.jobs)
       .slice(0, 8);
-  }, [region, role, skillDemand.skills]);
+  }, [region, role, skillDemand]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -383,7 +389,8 @@ export function MarketPulseDashboard({
             <div>
               <CardTitle className="text-base">Top Extracted Technical Skills</CardTitle>
               <CardDescription>
-                Sample-guarded disclosed salaries alongside open job demand.
+                Sample-guarded disclosed salaries alongside open job demand
+                {currency === "INR" ? " (USD converted at nominal FX)" : ""}.
               </CardDescription>
             </div>
             <Link
@@ -406,12 +413,12 @@ export function MarketPulseDashboard({
                 </div>
                 <div className="text-right font-mono tabular-nums">
                   <div className="font-semibold text-foreground">
-                    {sk.activeCount.toLocaleString()} jobs
+                    {sk.slice.jobs.toLocaleString()} jobs
                   </div>
                   <div className="text-[11px] text-muted-foreground">
-                    {sk.n_salaries >= minSegmentN && sk.median_salary_usd != null
-                      ? formatSalary(sk.median_salary_usd, currency, fxRate, sk.median_salary_inr)
-                      : `n=${sk.n_salaries} (<${minSegmentN})`}
+                    {!sk.slice.salaryMasked && sk.slice.medianUsd != null
+                      ? formatSalary(sk.slice.medianUsd, currency, fxRate, sk.slice.medianInr)
+                      : `Masked · n=${sk.slice.nSalaries} (<${minSegmentN})`}
                   </div>
                 </div>
               </div>

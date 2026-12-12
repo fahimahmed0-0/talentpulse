@@ -56,32 +56,70 @@ def compute_skill_gaps(
     state: AppState,
     *,
     role_family: str | None = None,
+    region: str | None = None,
     limit: int = 8,
 ) -> list[dict[str, Any]]:
     """Rank high-demand market skills absent from the candidate's resume."""
     owned = {s.lower() for s in extracted_skills}
+    segment_totals = state.skill_demand.get("segment_totals") or {}
     total_open = int(state.skill_demand.get("total_open_jobs") or 0) or 1
     assoc_by_skill = {
         str(row["canonical_skill"]).lower(): row.get("association_pct")
         for row in state.salary_meta.get("skill_associations", [])
     }
 
-    role_key_map = {
-        "SWE / Full-Stack": "swe_jobs",
-        "AI / ML": "ai_ml_jobs",
-        "Data / Cloud": "data_cloud_jobs",
+    norm_role = (
+        role_family if role_family in {"SWE / Full-Stack", "AI / ML", "Data / Cloud"} else None
+    )
+    norm_region = region if region in {"India", "Global"} else None
+
+    role_slug_map = {
+        "SWE / Full-Stack": "swe",
+        "AI / ML": "ai_ml",
+        "Data / Cloud": "data_cloud",
     }
-    role_col = role_key_map.get(role_family or "")
+    if norm_region and norm_role:
+        count_col: str | None = f"{norm_region.lower()}_{role_slug_map[norm_role]}_jobs"
+        fallback_col: str | None = f"{role_slug_map[norm_role]}_jobs"
+        slice_denom = int(
+            (segment_totals.get("by_role_region") or {}).get(f"{norm_role}|{norm_region}")
+            or (segment_totals.get("by_region") or {}).get(norm_region)
+            or total_open
+        )
+    elif norm_region:
+        count_col = f"{norm_region.lower()}_jobs"
+        fallback_col = "job_count"
+        slice_denom = int((segment_totals.get("by_region") or {}).get(norm_region) or total_open)
+    elif norm_role:
+        count_col = f"{role_slug_map[norm_role]}_jobs"
+        fallback_col = "job_count"
+        slice_denom = int((segment_totals.get("by_role_family") or {}).get(norm_role) or total_open)
+    else:
+        count_col = None
+        fallback_col = None
+        slice_denom = total_open
+
+    slice_denom = slice_denom or total_open
 
     candidates: list[dict[str, Any]] = []
     for row in state.skill_demand.get("skills", []):
         skill_name = str(row["canonical_skill"])
         if skill_name.lower() in owned:
             continue
-        open_jobs = int(row.get(role_col) if role_col else row.get("job_count", 0))
+        if count_col:
+            raw_val = row.get(count_col)
+            if raw_val is None and fallback_col:
+                raw_val = row.get(fallback_col)
+            open_jobs = int(raw_val or 0)
+        else:
+            open_jobs = int(row.get("job_count", 0))
         if open_jobs <= 0:
             continue
-        share = round(open_jobs / total_open, 4) if role_col else float(row.get("share_pct") or 0.0)
+        share = (
+            round(open_jobs / slice_denom, 4)
+            if count_col
+            else float(row.get("share_pct") or 0.0)
+        )
         candidates.append(
             {
                 "canonical_skill": skill_name,

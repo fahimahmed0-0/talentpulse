@@ -172,12 +172,22 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
       false
     );
 
-    // Filter to India and switch to INR -> masks salary < 30
+    // Filter to India and switch to INR -> masks KPI salary AND top extracted skill salaries (< 30)
     await page.getByRole("button", { name: "India", exact: true }).click();
     await page.getByRole("button", { name: "INR (LPA)", exact: true }).click();
     await expect(page).toHaveURL(/region=India/);
     await expect(page).toHaveURL(/currency=INR/);
     await expect(page.getByTestId("kpi-median-salary")).toHaveText("Not enough data");
+    const topSkillsCard = page.locator("section").filter({ hasText: "Top Extracted Technical Skills" });
+    await expect(topSkillsCard).not.toContainText("LPA");
+    await expect(topSkillsCard).toContainText("Masked");
+
+    // Combined Track x Region (India + AI / ML) must filter rather than ignoring Track
+    await page.getByRole("button", { name: "AI / ML", exact: true }).click();
+    await expect(page).toHaveURL(/role=AI/);
+    await expect(topSkillsCard).toContainText("AI Agents");
+    await page.getByRole("button", { name: "All", exact: true }).first().click();
+    await page.getByRole("button", { name: "All", exact: true }).nth(1).click();
 
     // Theme toggle switches light (default) <-> dark
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
@@ -224,6 +234,12 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     await expect(page.getByTestId("offer-benchmark-output")).toContainText("Percentile");
     await expect(page.getByTestId("salary-boxplot-card")).toBeVisible();
     await expect(page.locator("canvas").first()).toBeVisible();
+
+    // Selecting India triggers sparse-sample Global FX warning cleanly
+    await page.locator("select").nth(2).selectOption("India");
+    await expect(page.getByTestId("salary-india-warning")).toBeVisible();
+    await page.locator("select").nth(6).selectOption("India");
+    await expect(page.getByTestId("offer-benchmark-output")).toContainText("vs. Global Benchmark");
     expect(errors).toEqual([]);
   });
 
@@ -245,6 +261,13 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     const searchBox = page.getByLabel("Search market skill demand");
     await searchBox.fill("PyTorch");
     await expect(page.getByRole("cell", { name: "PyTorch" })).toBeVisible();
+
+    // Switching to India + INR must mask Skill Inspector & Leaderboard median pay (<30)
+    await page.getByRole("button", { name: "India", exact: true }).click();
+    await page.getByRole("button", { name: "INR (LPA)", exact: true }).click();
+    await expect(page.getByTestId("selected-skill-inspector")).toContainText("Masked");
+    await expect(page.locator("table")).toContainText("Masked");
+    await expect(page.locator("table")).not.toContainText("LPA");
     expect(errors).toEqual([]);
   });
 
@@ -265,6 +288,16 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
     await page.getByTestId("run-ghost-analyze").click();
     await expect(page.getByTestId("ghost-analyze-output")).toContainText("14/100");
     await expect(page.getByTestId("ghost-analyze-output")).toContainText("Seen in Live History: 2");
+
+    // Switching Region to India updates Velocity summary strip & company counts cleanly
+    const allFresh = await page.getByTestId("velocity-fresh-roles").innerText();
+    await page.getByRole("button", { name: "India", exact: true }).click();
+    const indiaFresh = await page.getByTestId("velocity-fresh-roles").innerText();
+    expect(indiaFresh).not.toEqual(allFresh);
+
+    // Clearing title disables analyze button rather than allowing HTTP 422
+    await page.getByLabel("Job Title").fill("");
+    await expect(page.getByTestId("run-ghost-analyze")).toBeDisabled();
     expect(errors).toEqual([]);
   });
 

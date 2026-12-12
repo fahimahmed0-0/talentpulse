@@ -160,12 +160,22 @@ export function JobExplorerPanel({ fxRate }: JobExplorerPanelProps) {
         header: "Disclosed Mid",
         cell: (info) => {
           const item = info.row.original;
+          const origCurr = item.salary_currency_orig?.toUpperCase();
+          const showOrigTag =
+            item.salary_mid_usd != null && origCurr && origCurr !== currency;
           return (
-            <span className="font-mono text-xs tabular-nums">
-              {item.salary_mid_usd != null
-                ? formatSalary(item.salary_mid_usd, currency, resolvedFx, item.salary_mid_inr)
-                : "Undisclosed"}
-            </span>
+            <div className="flex flex-col font-mono text-xs tabular-nums">
+              <span>
+                {item.salary_mid_usd != null
+                  ? formatSalary(item.salary_mid_usd, currency, resolvedFx, item.salary_mid_inr)
+                  : "Undisclosed"}
+              </span>
+              {showOrigTag && (
+                <span className="text-[10px] text-muted-foreground">
+                  {origCurr} &rarr; FX
+                </span>
+              )}
+            </div>
           );
         },
       }),
@@ -176,10 +186,10 @@ export function JobExplorerPanel({ fxRate }: JobExplorerPanelProps) {
           const score = info.getValue();
           const tone =
             score >= 50
-              ? "text-rose-400 border-rose-500/30"
+              ? "text-rose-700 border-rose-500/40 dark:text-rose-300 dark:border-rose-500/30"
               : score >= 25
-                ? "text-amber-400 border-amber-500/30"
-                : "text-emerald-400 border-emerald-500/30";
+                ? "text-amber-700 border-amber-500/40 dark:text-amber-300 dark:border-amber-500/30"
+                : "text-teal-700 border-teal-500/40 dark:text-teal-300 dark:border-teal-500/30";
           return (
             <div className="flex items-center gap-1.5 text-xs tabular-nums">
               <Badge variant="outline" className={`font-mono text-[10px] ${tone}`}>
@@ -199,7 +209,7 @@ export function JobExplorerPanel({ fxRate }: JobExplorerPanelProps) {
               href={item.apply_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
               <span>{item.source}</span>
               <ExternalLink className="size-3" />

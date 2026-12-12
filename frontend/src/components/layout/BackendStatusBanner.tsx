@@ -67,7 +67,7 @@ export function BackendStatusBanner({ onReady }: BackendStatusBannerProps) {
     return (
       <div
         data-testid="backend-status-ready"
-        className="inline-flex w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground shadow-2xs"
+        className="inline-flex w-fit max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground shadow-2xs sm:shrink-0 sm:flex-nowrap"
       >
         <span className="size-1.5 rounded-full bg-teal-600" />
         <span className="font-medium text-foreground">Engine ready</span>

@@ -104,7 +104,38 @@ enriched AS (
         coalesce(
             lm.alias_country,
             CASE
-                WHEN regexp_matches(b.lower_loc, '\b(india|telangana|karnataka|maharashtra|tamil nadu|uttar pradesh|haryana|gujarat|kerala)\b') THEN 'India'
+                WHEN regexp_matches(b.lower_loc, '\b(india|telangana|karnataka|maharashtra|tamil nadu|uttar pradesh|haryana|gujarat|kerala)\b')
+                 AND NOT regexp_matches(b.lower_loc, '\b(united states|usa|u\.s\.|australia|canada|united kingdom|uk|germany|france|netherlands|singapore|japan)\b')
+                    THEN 'India'
+                WHEN regexp_matches(b.lower_loc, '\b(india|telangana|karnataka|maharashtra|tamil nadu|uttar pradesh|haryana|gujarat|kerala)\b')
+                 AND (
+                     SELECT MIN(pos) FROM (VALUES
+                         (NULLIF(strpos(b.lower_loc, 'india'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'telangana'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'karnataka'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'maharashtra'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'tamil nadu'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'uttar pradesh'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'haryana'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'gujarat'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'kerala'), 0))
+                     ) AS t(pos)
+                 ) < COALESCE((
+                     SELECT MIN(pos) FROM (VALUES
+                         (NULLIF(strpos(b.lower_loc, 'united states'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'usa'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'u.s.'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'australia'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'canada'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'united kingdom'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'germany'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'france'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'netherlands'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'singapore'), 0)),
+                         (NULLIF(strpos(b.lower_loc, 'japan'), 0))
+                     ) AS g(pos)
+                 ), 999999)
+                    THEN 'India'
                 WHEN regexp_matches(b.lower_loc, '\b(united states|usa|u\.s\.|us|sf|california|new york|texas|washington|massachusetts|colorado|illinois|florida|virginia|georgia|oregon|arizona|north carolina|amer)\b')
                   OR regexp_matches(b.lower_loc, ',\s*(ca|ny|wa|tx|ma|il|co|fl|ga|va|nc|or|az|nj|pa|md|oh|mn|ut|tn)\b') THEN 'United States'
                 WHEN regexp_matches(b.lower_loc, '\b(united kingdom|uk|england|scotland)\b') THEN 'United Kingdom'

@@ -100,6 +100,45 @@ def score_job_staleness(
     }
 
 
+def _summarize_velocity_slice(slice_df: pd.DataFrame) -> dict[str, Any]:
+    if slice_df.empty:
+        return {
+            "total_open_roles": 0,
+            "total_companies": 0,
+            "fresh_roles": 0,
+            "watch_roles": 0,
+            "stale_roles": 0,
+            "avg_staleness_score": 0.0,
+        }
+    n_cos = int(slice_df.groupby(["company_raw", "company_domain"], dropna=False).ngroups)
+    return {
+        "total_open_roles": int(len(slice_df)),
+        "total_companies": n_cos,
+        "fresh_roles": int((slice_df["staleness_band"] == "fresh").sum()),
+        "watch_roles": int((slice_df["staleness_band"] == "watch").sum()),
+        "stale_roles": int((slice_df["staleness_band"] == "stale").sum()),
+        "avg_staleness_score": round(float(slice_df["staleness_score"].mean()), 2),
+    }
+
+
+def _company_slice_metrics(sub: pd.DataFrame) -> dict[str, Any] | None:
+    if sub.empty:
+        return None
+    return {
+        "open_roles": int(len(sub)),
+        "fresh_roles": int((sub["staleness_band"] == "fresh").sum()),
+        "watch_roles": int((sub["staleness_band"] == "watch").sum()),
+        "stale_roles": int((sub["staleness_band"] == "stale").sum()),
+        "avg_days_open": round(float(sub["days_open"].mean()), 2),
+        "max_days_open": int(sub["days_open"].max()),
+        "repost_rate": round(float((sub["repost_count"] > 0).mean()), 4),
+        "avg_edit_count": round(float(sub["edit_count"].mean()), 2),
+        "pct_missing_salary": round(float((~sub["has_salary"]).mean() * 100.0), 1),
+        "avg_skill_count": round(float(sub["skill_count"].mean()), 2),
+        "avg_staleness_score": round(float(sub["staleness_score"].mean()), 1),
+    }
+
+
 def compute_company_velocity(
     df_jobs: pd.DataFrame,
     *,
@@ -108,18 +147,17 @@ def compute_company_velocity(
 ) -> tuple[dict[str, Any], dict[tuple[str, str], int]]:
     """Score all open jobs and aggregate company-level hiring velocity metrics."""
     if df_jobs.empty:
+        empty_summary = _summarize_velocity_slice(pd.DataFrame())
         empty_payload = {
             "generated_at": datetime.now(tz=UTC).isoformat(),
             "history_start_date": history_start_date,
             "history_days": int(history_days),
             "methodology_note": METHODOLOGY_NOTE,
-            "summary": {
-                "total_open_roles": 0,
-                "total_companies": 0,
-                "fresh_roles": 0,
-                "watch_roles": 0,
-                "stale_roles": 0,
-                "avg_staleness_score": 0.0,
+            "summary": empty_summary,
+            "region_summaries": {
+                "All": empty_summary,
+                "India": empty_summary,
+                "Global": empty_summary,
             },
             "companies": [],
         }
@@ -162,13 +200,23 @@ def compute_company_velocity(
     grouped = scored_df.groupby(["company_raw", "company_domain"], dropna=False)
     for (company_raw, company_domain), grp in grouped:
         open_roles = int(len(grp))
-        india_roles = int((grp["region"] == "India").sum())
+        india_df = grp[grp["region"] == "India"]
+        global_df = grp[grp["region"] == "Global"]
+        india_roles = int(len(india_df))
         primary_region = "India" if india_roles * 2 >= open_roles else "Global"
         fresh_roles = int((grp["staleness_band"] == "fresh").sum())
         watch_roles = int((grp["staleness_band"] == "watch").sum())
         stale_roles = int((grp["staleness_band"] == "stale").sum())
         repost_rate = float((grp["repost_count"] > 0).mean())
         pct_missing_salary = float((~grp["has_salary"]).mean() * 100.0)
+
+        by_region: dict[str, Any] = {}
+        india_m = _company_slice_metrics(india_df)
+        global_m = _company_slice_metrics(global_df)
+        if india_m is not None:
+            by_region["India"] = india_m
+        if global_m is not None:
+            by_region["Global"] = global_m
 
         companies.append(
             {
@@ -177,7 +225,7 @@ def compute_company_velocity(
                 "primary_region": primary_region,
                 "open_roles": open_roles,
                 "india_roles": india_roles,
-                "global_roles": open_roles - india_roles,
+                "global_roles": int(len(global_df)),
                 "fresh_roles": fresh_roles,
                 "watch_roles": watch_roles,
                 "stale_roles": stale_roles,
@@ -188,6 +236,7 @@ def compute_company_velocity(
                 "pct_missing_salary": round(pct_missing_salary, 1),
                 "avg_skill_count": round(float(grp["skill_count"].mean()), 2),
                 "avg_staleness_score": round(float(grp["staleness_score"].mean()), 1),
+                "by_region": by_region,
             }
         )
 
@@ -195,18 +244,25 @@ def compute_company_velocity(
         key=lambda c: (-c["open_roles"], -c["avg_staleness_score"], c["company_raw"].lower())
     )
 
+    overall_summary = {
+        "total_open_roles": int(len(scored_df)),
+        "total_companies": len(companies),
+        "fresh_roles": int((scored_df["staleness_band"] == "fresh").sum()),
+        "watch_roles": int((scored_df["staleness_band"] == "watch").sum()),
+        "stale_roles": int((scored_df["staleness_band"] == "stale").sum()),
+        "avg_staleness_score": round(float(scored_df["staleness_score"].mean()), 2),
+    }
+
     payload = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "history_start_date": history_start_date,
         "history_days": int(history_days),
         "methodology_note": METHODOLOGY_NOTE,
-        "summary": {
-            "total_open_roles": int(len(scored_df)),
-            "total_companies": len(companies),
-            "fresh_roles": int((scored_df["staleness_band"] == "fresh").sum()),
-            "watch_roles": int((scored_df["staleness_band"] == "watch").sum()),
-            "stale_roles": int((scored_df["staleness_band"] == "stale").sum()),
-            "avg_staleness_score": round(float(scored_df["staleness_score"].mean()), 2),
+        "summary": overall_summary,
+        "region_summaries": {
+            "All": overall_summary,
+            "India": _summarize_velocity_slice(scored_df[scored_df["region"] == "India"]),
+            "Global": _summarize_velocity_slice(scored_df[scored_df["region"] == "Global"]),
         },
         "companies": companies,
     }

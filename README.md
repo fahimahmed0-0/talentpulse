@@ -15,7 +15,7 @@
 ## Why TalentPulse Stands Out
 
 1. **Statistical Honesty Over Hype (`MIN_SEGMENT_N = 30` & `"Association, Not Cause"`):**
-   - Explicitly surfaces regional pay-disclosure bias (`68.15%` disclosed across `5,636` Global roles vs **`3.92%`** across `459` India roles) and **masks any slice with `n < 30`** instead of fabricating averages from sparse listings.
+   - Explicitly surfaces regional pay-disclosure bias (`67.98%` disclosed across `5,643` Global roles vs **`2.65%`** across `452` India roles) and **masks any slice with `n < 30`** instead of fabricating averages from sparse listings.
    - Evaluates salary predictors under **company-grouped cross-validation (`GroupKFold` by `company_domain`)** so tree models cannot cheat by memorizing a single employer's pay band.
 2. **Real Lakehouse Separation & `$0/mo` Budget Engineering:**
    - Git stores only lightweight aggregated JSON marts and a sanitized, text-stripped explorer table (`jobs.parquet`), with automated `500 MB` git-size archival overflow into `HF_PUBLIC_GOLD_REPO`. Copyrighted descriptions stay out of git and public bundles.
@@ -52,13 +52,13 @@ Every number below is measured directly from committed outputs (`frontend/public
 | :--- | :--- | :--- |
 | **Ingestion Volume** | **`18,350` Bronze rows** across `10` active public sources (`120/123` ATS boards healthy) | [`sync_meta.json`](frontend/public/data/sync_meta.json) |
 | **Normalized Active Roles** | **`6,095` open roles** (`1,899` remote) across `431` companies (`236` skills) | [`mart_market_pulse.json`](frontend/public/data/mart_market_pulse.json) |
-| **Compensation Disclosure** | **`3,859` salaried rows (`63.31%`)** · Global `68.15%` vs India `3.92%` (`n=18`, masked) | [`mart_market_pulse.json`](frontend/public/data/mart_market_pulse.json) |
+| **Compensation Disclosure** | **`3,848` salaried rows (`63.13%`)** · Global `67.98%` vs India `2.65%` (`n=12`, masked) | [`mart_market_pulse.json`](frontend/public/data/mart_market_pulse.json) |
 | **Disclosed Median Comp** | **`$216,104.00 USD`** (`₹19,998,264.16 INR` at `1 USD = ₹92.54` ECB/Frankfurter) | [`mart_market_pulse.json`](frontend/public/data/mart_market_pulse.json) |
-| **Salary Model (`GroupKFold`)** | **`LightGBM` selected** (`RMSE_log = 0.4632`, `MAE = $68,673.30`, `R² = 0.0745`) over `Ridge` (`RMSE_log = 0.4826`, `R² = -0.0047`) on `173` company groups | [`salary_model.json`](frontend/public/data/salary_model.json) |
+| **Salary Model (`GroupKFold`)** | **`LightGBM` selected** (`RMSE_log = 0.4171`, `MAE = $67,675.37`, `R² = 0.1051`) over `Ridge` (`RMSE_log = 0.4253`, `R² = 0.0697`) on `174` company groups | [`salary_model.json`](frontend/public/data/salary_model.json) |
 | **Skill Graph & Hype Index** | **`207` nodes · `4,598` NPMI edges · `4` communities** (`Python`: `2,796` / `45.87%`) · **`32` Hype vs. Hiring skills** (`28` plotted live) | [`mart_skill_graph.json`](frontend/public/data/mart_skill_graph.json) |
-| **Velocity & Staleness** | **`2,578` fresh · `3,489` watch · `28` stale** (`avg_staleness_score = 26.92`) | [`mart_company_velocity.json`](frontend/public/data/mart_company_velocity.json) |
+| **Velocity & Staleness** | **`2,572` fresh · `3,495` watch · `28` stale** (`avg_staleness_score = 26.93`) | [`mart_company_velocity.json`](frontend/public/data/mart_company_velocity.json) |
 | **Hybrid RAG Evaluation** | **Hybrid RRF `MRR = 1.0000`, `Recall@10 = 0.3333`** vs Dense (`0.1852`) & BM25 (`0.2963`) on `500` jobs / `27` pairs | [`tests/eval_rag.py`](tests/eval_rag.py) |
-| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`45` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
+| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`47` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
 
 ---
 
@@ -146,6 +146,6 @@ TalentPulse never commits full third-party job description text to git or public
 ## Resume-Ready Bullet Points
 
 - **Architected an end-to-end `$0/month` job market lakehouse** (`DuckDB`, `dbt-duckdb`, Python, `Next.js 16`, `FastAPI`), ingesting `18,350` multi-source ATS & community postings (`10` live feeds, `120/123` boards healthy) into `6,095` deduplicated roles with `55` automated dbt quality checks and zero copyrighted text leakage in git.
-- **Engineered a leakage-safe compensation simulator & offer benchmark** (`LightGBM` vs `Ridge` under `GroupKFold` across `173` company groups / `3,859` disclosed rows, reducing log RMSE to `0.4632` vs `0.4826`), enforcing `MIN_SEGMENT_N = 30` sample masking, USD ↔ INR/LPA offer percentile interpolation, and SHAP partial associations.
+- **Engineered a leakage-safe compensation simulator & offer benchmark** (`LightGBM` vs `Ridge` under `GroupKFold` across `174` company groups / `3,848` disclosed rows, reducing log RMSE to `0.4171` vs `0.4253`), enforcing `MIN_SEGMENT_N = 30` sample masking, USD ↔ INR/LPA offer percentile interpolation, and SHAP partial associations.
 - **Built a multi-surface Hybrid RAG & MCP Career Platform** fusing `FastEmbed` (`BAAI/bge-small-en-v1.5` ONNX CPU), `bm25s`, and O\*NET/ESCO skill-cosine via Reciprocal Rank Fusion (`MRR = 1.0000`, `Recall@10 = 0.3333`), exposed over both FastAPI SSE streaming and a 6-tool **Model Context Protocol (`mcp`)** server with in-RAM PII scrubbing.
 - **Cut initial web bundle overhead to zero DuckDB bytes** (`DUCKDB_HITS: 0` via Playwright E2E) by lazy-loading `@duckdb/duckdb-wasm` on demand while rendering interactive Apache ECharts Louvain skill networks (`207` nodes, `4,598` edges) and a live PyPI/npm/GitHub **Hype vs. Hiring** matrix.
