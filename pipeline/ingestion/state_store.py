@@ -21,6 +21,16 @@ from config.settings import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
+
+def _copy_writable(src: Path | str, dst: Path) -> None:
+    """Copy src to dst without inheriting read-only (0444) permissions from HF Hub cache."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        dst.chmod(0o644)
+        dst.unlink()
+    shutil.copyfile(src, dst)
+    dst.chmod(0o644)
+
 STATE_FILES = (
     "job_history.parquet",
     "job_descriptions.parquet",
@@ -180,7 +190,7 @@ def pull_state(
                     filename=f"state/{filename}",
                     token=cfg.HF_TOKEN,
                 )
-                shutil.copy2(downloaded, prev_dir / filename)
+                _copy_writable(downloaded, prev_dir / filename)
                 logger.info("Downloaded %s from HF state repo", filename)
             except (EntryNotFoundError, RepositoryNotFoundError, FileNotFoundError):
                 logger.info("No remote state/%s yet (first run)", filename)
@@ -223,7 +233,7 @@ def push_state(
 
     prev_dir.mkdir(parents=True, exist_ok=True)
     for filename in files_to_push:
-        shutil.copy2(next_dir / filename, prev_dir / filename)
+        _copy_writable(next_dir / filename, prev_dir / filename)
     logger.info("Copied local state next/ -> prev/ (%s)", prev_dir)
     return prev_dir
 
@@ -251,7 +261,7 @@ def pull_artifacts(
                 filename=f"artifacts/{filename}",
                 token=cfg.HF_TOKEN,
             )
-            shutil.copy2(downloaded, artifacts_dir / filename)
+            _copy_writable(downloaded, artifacts_dir / filename)
             logger.info("Downloaded artifacts/%s from HF repo", filename)
         except (EntryNotFoundError, RepositoryNotFoundError, FileNotFoundError):
             logger.info("No remote artifacts/%s yet", filename)

@@ -58,7 +58,7 @@ Every number below is measured directly from committed outputs (`frontend/public
 | **Skill Graph & Hype Index** | **`207` nodes · `4,598` NPMI edges · `4` communities** (`Python`: `2,796` / `45.87%`) · **`32` Hype vs. Hiring skills** (`28` plotted live) | [`mart_skill_graph.json`](frontend/public/data/mart_skill_graph.json) |
 | **Velocity & Staleness** | **`2,572` fresh · `3,495` watch · `28` stale** (`avg_staleness_score = 26.93`) | [`mart_company_velocity.json`](frontend/public/data/mart_company_velocity.json) |
 | **Hybrid RAG Evaluation** | **Hybrid RRF `MRR = 1.0000`, `Recall@10 = 0.3333`** vs Dense (`0.1852`) & BM25 (`0.2963`) on `500` jobs / `27` pairs | [`tests/eval_rag.py`](tests/eval_rag.py) |
-| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`47` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
+| **Test Suites & Bundle** | **`55` dbt tests PASS** · **`48` pytest PASS (incl. 6 MCP tools)** · **Lazy DuckDB-Wasm `DUCKDB_HITS: 0`** | CI + Playwright E2E |
 
 ---
 
