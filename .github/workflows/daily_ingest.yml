@@ -54,7 +54,8 @@ jobs:
             exit 0
           fi
           git commit -m "chore(data): daily market pulse refresh [skip ci]" || true
-          git push
+          git pull --rebase -X theirs origin main
+          git push origin main
 
       - name: Refresh backend service so new artifacts load into memory
         env:
