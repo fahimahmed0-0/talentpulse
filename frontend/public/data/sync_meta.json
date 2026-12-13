@@ -1,9 +1,9 @@
 {
-  "run_date": "2026-12-12",
-  "ingested_at": "2026-12-12T18:40:11.577398+00:00",
+  "run_date": "2026-12-13",
+  "ingested_at": "2026-12-13T15:08:28.563800+00:00",
   "history_start_date": "2026-12-09",
-  "total_bronze_rows": 18454,
-  "total_open_target_jobs": 6131,
+  "total_bronze_rows": 18443,
+  "total_open_target_jobs": 6088,
   "fx": {
     "source": "frankfurter",
     "date": "2026-12-11",
@@ -53,7 +53,7 @@
   "sources": {
     "greenhouse": {
       "status": "ok",
-      "row_count": 11277,
+      "row_count": 11271,
       "error_count": 0
     },
     "lever": {
@@ -63,7 +63,7 @@
     },
     "ashby": {
       "status": "ok",
-      "row_count": 3435,
+      "row_count": 3432,
       "error_count": 0
     },
     "recruitee": {
@@ -73,7 +73,7 @@
     },
     "smartrecruiters": {
       "status": "ok",
-      "row_count": 259,
+      "row_count": 256,
       "error_count": 0
     },
     "workable": {
@@ -98,7 +98,7 @@
     },
     "hn_hiring": {
       "status": "ok",
-      "row_count": 196,
+      "row_count": 197,
       "error_count": 0
     },
     "adzuna": {
