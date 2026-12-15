@@ -31,7 +31,7 @@ from pipeline.ingestion.ats_clients import (
 
 logger = logging.getLogger(__name__)
 
-BOARD_SOURCES = ("himalayas", "remotive", "arbeitnow", "hn_hiring", "adzuna")
+BOARD_SOURCES = ("himalayas", "remotive", "arbeitnow", "hn_hiring", "adzuna", "jooble")
 
 ATTRIBUTION_REQUIRED: dict[str, dict[str, str]] = {
     "himalayas": {
@@ -50,10 +50,29 @@ ATTRIBUTION_REQUIRED: dict[str, dict[str, str]] = {
         "name": "Hacker News (Algolia)",
         "url": "https://news.ycombinator.com",
     },
+    "jooble": {
+        "name": "Jooble India",
+        "url": "https://in.jooble.org",
+    },
 }
 
 DEFAULT_ADZUNA_COUNTRIES = ("in", "us")
 DEFAULT_ADZUNA_QUERIES = ("software engineer", "data engineer", "machine learning")
+DEFAULT_JOOBLE_LOCATION = "India"
+DEFAULT_JOOBLE_QUERIES = ("software engineer", "data engineer", "machine learning")
+_INDIA_LOC_TOKENS = (
+    "india",
+    "bengaluru",
+    "bangalore",
+    "hyderabad",
+    "pune",
+    "mumbai",
+    "chennai",
+    "gurugram",
+    "gurgaon",
+    "noida",
+    "delhi",
+)
 
 _HN_SALARY_HINT_RE = re.compile(
     r"(?:[$€£₹]\s*\d|\b\d{2,3}\s*k\b|\b\d+(?:\.\d+)?\s*lpa\b|\bcomp(?:ensation)?\b)",
@@ -440,6 +459,169 @@ def parse_hn_hiring_comment(html_text: str) -> dict[str, Any] | None:
         "region_hint": region_hint,
         "salary_text": salary_text,
     }
+
+
+def _normalize_jooble_host(raw_host: str | None) -> str:
+    host = (raw_host or "in.jooble.org").strip()
+    host = re.sub(r"^https?://", "", host, flags=re.IGNORECASE).strip("/")
+    return host or "in.jooble.org"
+
+
+def normalize_jooble_jobs(
+    payload: dict[str, Any],
+    country_host: str,
+    ingested_at: str,
+) -> list[dict[str, Any]]:
+    """Map a Jooble REST API search response into unified Bronze posting records."""
+    records: list[dict[str, Any]] = []
+    clean_host = _normalize_jooble_host(country_host).lower()
+    for job in payload.get("jobs") or []:
+        link = str(job.get("link") or "").strip()
+        raw_id = str(job.get("id") or "").strip()
+        source_job_id = raw_id or link[:120]
+        if not source_job_id:
+            continue
+
+        location_raw = str(job.get("location") or "India").strip()
+        title_raw = str(job.get("title") or "").strip()
+        lower_text = f"{location_raw} {title_raw}".lower()
+        remote_flag: bool | None = True if "remote" in lower_text else None
+        region_hint = (
+            "India"
+            if clean_host.startswith("in.") or any(tok in lower_text for tok in _INDIA_LOC_TOKENS)
+            else "Global"
+        )
+
+        snippet = str(job.get("snippet") or "").strip()
+        job_type = str(job.get("type") or "").strip()
+        desc_parts: list[str] = []
+        if job_type:
+            desc_parts.append(f"<p>Employment: {html.escape(job_type)}</p>")
+        if snippet:
+            desc_parts.append(snippet if "<" in snippet else f"<p>{html.escape(snippet)}</p>")
+        description_html = "\n".join(desc_parts)
+
+        sal_text = str(job.get("salary") or "").strip()
+        salary_raw = json.dumps({"text": sal_text}) if sal_text else None
+
+        records.append(
+            build_bronze_record(
+                source="jooble",
+                source_job_id=source_job_id,
+                company_raw=str(job.get("company") or "").strip(),
+                company_domain="",
+                region_hint=region_hint,
+                title_raw=title_raw,
+                location_raw=location_raw,
+                remote_flag=remote_flag,
+                description_html=description_html,
+                salary_raw=salary_raw,
+                source_posted_at=to_iso_utc(job.get("updated")),
+                apply_url=link,
+                ingested_at=ingested_at,
+            )
+        )
+    return records
+
+
+async def _post_json_with_retries(
+    client: httpx.AsyncClient,
+    url: str,
+    json_body: dict[str, Any],
+    *,
+    api_key: str,
+    max_retries: int = 3,
+    base_delay: float = 1.0,
+) -> dict[str, Any]:
+    """POST JSON with retry/backoff while redacting the Jooble key from exceptions."""
+    import asyncio
+
+    last_exc: Exception | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            resp = await client.post(
+                url,
+                json=json_body,
+                headers={"Content-Type": "application/json", "Accept": "application/json"},
+            )
+            if resp.status_code in {429, 500, 502, 503, 504} and attempt < max_retries:
+                delay = base_delay * (2**attempt)
+                await asyncio.sleep(delay)
+                continue
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.HTTPError as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                await asyncio.sleep(base_delay * (2**attempt))
+                continue
+            safe_msg = str(exc).replace(api_key, "***")
+            raise RuntimeError(f"Jooble POST failed: {safe_msg}") from None
+    raise RuntimeError(f"Jooble POST failed: {str(last_exc).replace(api_key, '***')}")
+
+
+async def fetch_jooble(
+    settings: Settings,
+    *,
+    ingested_at: str | None = None,
+    client: httpx.AsyncClient | None = None,
+    queries: tuple[str, ...] = DEFAULT_JOOBLE_QUERIES,
+    location: str = DEFAULT_JOOBLE_LOCATION,
+    max_pages_per_query: int = 2,
+    max_retries: int = 3,
+    base_delay: float = 1.0,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Fetch India engineering roles from Jooble REST API; skip cleanly when key is unset."""
+    api_key = (settings.JOOBLE_API_KEY or "").strip()
+    if not api_key:
+        logger.info("Jooble API key unset; skipping Jooble source.")
+        return [], True
+
+    host = _normalize_jooble_host(settings.JOOBLE_COUNTRY_HOST)
+    endpoint = f"https://{host}/api/{quote_plus(api_key)}"
+    run_ts = ingested_at or datetime.now(tz=UTC).isoformat()
+
+    owns_client = client is None
+    if client is None:
+        client = httpx.AsyncClient(timeout=30.0)
+
+    seen_ids: set[str] = set()
+    records: list[dict[str, Any]] = []
+    last_error: Exception | None = None
+
+    try:
+        for query in queries:
+            for page in range(1, max_pages_per_query + 1):
+                try:
+                    payload = await _post_json_with_retries(
+                        client,
+                        endpoint,
+                        {"keywords": query, "location": location, "page": page},
+                        api_key=api_key,
+                        max_retries=max_retries,
+                        base_delay=base_delay,
+                    )
+                except Exception as exc:
+                    last_error = exc
+                    logger.warning("Jooble query=%r page=%d failed: %s", query, page, exc)
+                    break
+
+                batch = normalize_jooble_jobs(payload, host, run_ts)
+                if not batch:
+                    break
+                for rec in batch:
+                    jid = rec["source_job_id"]
+                    if jid not in seen_ids:
+                        seen_ids.add(jid)
+                        records.append(rec)
+    finally:
+        if owns_client:
+            await client.aclose()
+
+    if last_error is not None and not records:
+        raise last_error
+
+    return records, False
 
 
 def normalize_arbeitnow_jobs(

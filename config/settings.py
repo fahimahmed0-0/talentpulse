@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     ADZUNA_APP_ID: str | None = Field(default=None)
     ADZUNA_APP_KEY: str | None = Field(default=None)
 
+    # Jooble API credentials (optional; Jooble source is skipped when unset)
+    JOOBLE_API_KEY: str | None = Field(default=None)
+    JOOBLE_COUNTRY_HOST: str = Field(default="in.jooble.org")
+
     # GitHub REST token for Hype vs Hiring telemetry (optional; raises rate limit to 5000/hr)
     GITHUB_TOKEN: str | None = Field(default=None)
 

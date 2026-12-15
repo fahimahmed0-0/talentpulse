@@ -32,6 +32,7 @@ from pipeline.ingestion.board_clients import (
     fetch_arbeitnow,
     fetch_himalayas,
     fetch_hn_hiring,
+    fetch_jooble,
     fetch_remotive,
 )
 from pipeline.ingestion.check_registry import summarize_board_health
@@ -171,6 +172,14 @@ def run_ingestion(
                     )
                 elif source == "adzuna":
                     records, skipped = await fetch_adzuna(
+                        cfg,
+                        ingested_at=ingested_at,
+                        client=client,
+                        max_retries=max_retries,
+                        base_delay=base_delay,
+                    )
+                elif source == "jooble":
+                    records, skipped = await fetch_jooble(
                         cfg,
                         ingested_at=ingested_at,
                         client=client,

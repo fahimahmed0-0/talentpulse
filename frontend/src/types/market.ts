@@ -474,3 +474,28 @@ export interface HypeVsHiringPayload {
   methodology_note: string;
   items: HypeVsHiringItem[];
 }
+
+export interface IndiaSurveyBucket {
+  segment: string;
+  n_responses: number;
+  masked: boolean;
+  p25_lpa: number | null;
+  p50_lpa: number | null;
+  p75_lpa: number | null;
+}
+
+export interface IndiaSurveyBenchmarkPayload {
+  generated_at: string;
+  source_name: string;
+  source_url: string;
+  archive_csv_url: string;
+  license: string;
+  license_url: string;
+  survey_year: number;
+  min_segment_n: number;
+  total_india_employed: number;
+  overall: IndiaSurveyBucket;
+  by_experience: IndiaSurveyBucket[];
+  by_track: IndiaSurveyBucket[];
+  methodology_note: string;
+}

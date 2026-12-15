@@ -1,5 +1,6 @@
 import companyVelocityData from "../../public/data/mart_company_velocity.json";
 import hypeVsHiringData from "../../public/data/mart_hype_vs_hiring.json";
+import indiaSurveyData from "../../public/data/india_survey_benchmark.json";
 import pulseData from "../../public/data/mart_market_pulse.json";
 import skillDemandData from "../../public/data/mart_skill_demand.json";
 import skillGraphData from "../../public/data/mart_skill_graph.json";
@@ -8,6 +9,7 @@ import syncMetaData from "../../public/data/sync_meta.json";
 import type {
   CompanyVelocityPayload,
   HypeVsHiringPayload,
+  IndiaSurveyBenchmarkPayload,
   MarketPulsePayload,
   SalaryModelPayload,
   SkillDemandPayload,
@@ -41,4 +43,8 @@ export async function loadSalaryModel(): Promise<SalaryModelPayload> {
 
 export async function loadHypeVsHiring(): Promise<HypeVsHiringPayload> {
   return hypeVsHiringData as HypeVsHiringPayload;
+}
+
+export async function loadIndiaSurveyBenchmark(): Promise<IndiaSurveyBenchmarkPayload> {
+  return indiaSurveyData as IndiaSurveyBenchmarkPayload;
 }

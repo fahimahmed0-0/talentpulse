@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-12-15T11:04:37.859443+00:00",
+  "source_name": "Stack Overflow Developer Survey 2026",
+  "source_url": "https://survey.stackoverflow.co/2026/",
+  "archive_csv_url": "https://github.com/StackExchange/Survey/raw/refs/heads/main/packages/archive/2026/survey_results_public.csv",
+  "license": "ODbL 1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "survey_year": 2026,
+  "min_segment_n": 30,
+  "total_india_employed": 916,
+  "overall": {
+    "segment": "All Employed India Developers",
+    "n_responses": 464,
+    "masked": false,
+    "p25_lpa": 8.0,
+    "p50_lpa": 18.0,
+    "p75_lpa": 35.0
+  },
+  "by_experience": [
+    {
+      "segment": "0-2 yrs (Entry / Junior)",
+      "n_responses": 76,
+      "masked": false,
+      "p25_lpa": 3.3,
+      "p50_lpa": 6.0,
+      "p75_lpa": 10.5
+    },
+    {
+      "segment": "3-5 yrs (Mid-level)",
+      "n_responses": 110,
+      "masked": false,
+      "p25_lpa": 6.8,
+      "p50_lpa": 12.0,
+      "p75_lpa": 20.0
+    },
+    {
+      "segment": "6-10 yrs (Senior)",
+      "n_responses": 110,
+      "masked": false,
+      "p25_lpa": 12.0,
+      "p50_lpa": 23.5,
+      "p75_lpa": 33.2
+    },
+    {
+      "segment": "11+ yrs (Staff / Lead)",
+      "n_responses": 157,
+      "masked": false,
+      "p25_lpa": 18.0,
+      "p50_lpa": 35.0,
+      "p75_lpa": 55.0
+    }
+  ],
+  "by_track": [
+    {
+      "segment": "SWE / Full-Stack",
+      "n_responses": 280,
+      "masked": false,
+      "p25_lpa": 7.0,
+      "p50_lpa": 15.0,
+      "p75_lpa": 29.0
+    },
+    {
+      "segment": "Data / Cloud",
+      "n_responses": 78,
+      "masked": false,
+      "p25_lpa": 16.0,
+      "p50_lpa": 30.0,
+      "p75_lpa": 48.0
+    },
+    {
+      "segment": "AI / ML",
+      "n_responses": 25,
+      "masked": true,
+      "p25_lpa": null,
+      "p50_lpa": null,
+      "p75_lpa": null
+    }
+  ],
+  "methodology_note": "Self-reported annual INR compensation from employed India developers reporting INR between Rs 1 LPA and Rs 500 LPA (5 Cr) to exclude monthly entries and outliers. Slices below min_segment_n=30 are masked rather than estimated."
+}

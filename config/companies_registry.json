@@ -121,5 +121,14 @@
   {"name": "Bunq", "ats": "recruitee", "token": "bunq", "company_domain": "bunq.com", "region": "Global"},
   {"name": "Personio", "ats": "recruitee", "token": "personio", "company_domain": "personio.com", "region": "Global"},
   {"name": "Channable", "ats": "recruitee", "token": "channable", "company_domain": "channable.com", "region": "Global"},
-  {"name": "Sympower", "ats": "recruitee", "token": "sympower", "company_domain": "sympower.net", "region": "Global"}
+  {"name": "Sympower", "ats": "recruitee", "token": "sympower", "company_domain": "sympower.net", "region": "Global"},
+  {"name": "PhonePe", "ats": "smartrecruiters", "token": "PhonePeLimited", "company_domain": "phonepe.com", "region": "India"},
+  {"name": "Swiggy", "ats": "smartrecruiters", "token": "Swiggy", "company_domain": "swiggy.com", "region": "India"},
+  {"name": "Freshworks", "ats": "smartrecruiters", "token": "Freshworks", "company_domain": "freshworks.com", "region": "Global"},
+  {"name": "Glean", "ats": "greenhouse", "token": "gleanwork", "company_domain": "glean.com", "region": "Global"},
+  {"name": "Tower Research Capital", "ats": "greenhouse", "token": "towerresearchcapital", "company_domain": "tower-research.com", "region": "Global"},
+  {"name": "Observe.AI", "ats": "greenhouse", "token": "observeai", "company_domain": "observe.ai", "region": "Global"},
+  {"name": "FamPay", "ats": "lever", "token": "fampay", "company_domain": "fampay.in", "region": "India"},
+  {"name": "Pocket FM", "ats": "lever", "token": "pocketfm", "company_domain": "pocketfm.com", "region": "India"},
+  {"name": "Atlan", "ats": "ashby", "token": "atlan", "company_domain": "atlan.com", "region": "India"}
 ]

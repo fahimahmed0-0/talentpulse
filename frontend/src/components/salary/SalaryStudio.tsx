@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { EChartsOption } from "echarts";
-import { Check, Copy, Loader2, Scale, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, Scale, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { EChartBox } from "@/components/charts/EChartBox";
 import { BackendStatusBanner } from "@/components/layout/BackendStatusBanner";
@@ -20,6 +20,7 @@ import {
   type OfferInputUnit,
 } from "@/lib/offerBenchmark";
 import type {
+  IndiaSurveyBenchmarkPayload,
   MarketRegion,
   RoleFamily,
   SalaryModelPayload,
@@ -30,9 +31,18 @@ import type {
 interface SalaryStudioProps {
   salaryModel: SalaryModelPayload;
   syncMeta: SyncMetaPayload;
+  indiaSurvey?: IndiaSurveyBenchmarkPayload;
 }
 
-export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
+function formatSurveyLpa(lpa: number, currency: "USD" | "INR", fxRate: number): string {
+  if (currency === "INR") {
+    return `₹${lpa.toFixed(1)} LPA`;
+  }
+  const usdApprox = Math.round((lpa * 100_000) / fxRate / 1_000);
+  return `$${usdApprox}k · ₹${lpa.toFixed(1)}L`;
+}
+
+export function SalaryStudio({ salaryModel, syncMeta, indiaSurvey }: SalaryStudioProps) {
   const searchParams = useSearchParams();
   const { role, region, currency, setCurrency, theme } = useGlobalFilters();
   const fxRate = syncMeta.fx?.inr_per_usd ?? DEFAULT_FX_INR_PER_USD;
@@ -784,6 +794,95 @@ export function SalaryStudio({ salaryModel, syncMeta }: SalaryStudioProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Empirical Domestic India Compensation Reference (Stack Overflow Survey · ODbL) */}
+      {indiaSurvey && (
+        <Card data-testid="india-survey-benchmark-card">
+          <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <CardTitle className="text-base">
+                India Domestic Pay Reference ({indiaSurvey.source_name})
+              </CardTitle>
+              <CardDescription>
+                Self-reported domestic India INR compensation (n={indiaSurvey.overall.n_responses}{" "}
+                employed respondents) kept strictly separate from live Global ATS FX disclosures.
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!indiaSurvey.overall.masked && indiaSurvey.overall.p50_lpa != null && (
+                <Badge variant="outline" className="font-mono text-xs">
+                  India Median: {formatSurveyLpa(indiaSurvey.overall.p50_lpa, currency, fxRate)}
+                </Badge>
+              )}
+              <a
+                href={indiaSurvey.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+              >
+                <span>{indiaSurvey.license}</span>
+                <ExternalLink className="size-3" />
+              </a>
+            </div>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="rounded-lg border border-border bg-muted/25 p-3.5">
+                <div className="mb-2.5 flex items-center justify-between text-xs font-medium text-foreground">
+                  <span>By Experience Level</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    P25 / Median / P75
+                  </span>
+                </div>
+                <div className="flex flex-col divide-y divide-border/60 text-xs">
+                  {indiaSurvey.by_experience.map((row) => (
+                    <div key={row.segment} className="flex items-center justify-between py-2 first:pt-0 last:pb-0">
+                      <div>
+                        <span className="font-medium text-foreground">{row.segment}</span>
+                        <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">
+                          (n={row.n_responses})
+                        </span>
+                      </div>
+                      <span className="font-mono tabular-nums text-foreground">
+                        {!row.masked && row.p25_lpa != null && row.p50_lpa != null && row.p75_lpa != null
+                          ? `${formatSurveyLpa(row.p25_lpa, currency, fxRate)} · ${formatSurveyLpa(row.p50_lpa, currency, fxRate)} · ${formatSurveyLpa(row.p75_lpa, currency, fxRate)}`
+                          : `Masked · n=${row.n_responses} (<${indiaSurvey.min_segment_n})`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted/25 p-3.5">
+                <div className="mb-2.5 flex items-center justify-between text-xs font-medium text-foreground">
+                  <span>By Engineering Track</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Min sample n={indiaSurvey.min_segment_n}
+                  </span>
+                </div>
+                <div className="flex flex-col divide-y divide-border/60 text-xs">
+                  {indiaSurvey.by_track.map((row) => (
+                    <div key={row.segment} className="flex items-center justify-between py-2 first:pt-0 last:pb-0">
+                      <div>
+                        <span className="font-medium text-foreground">{row.segment}</span>
+                        <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">
+                          (n={row.n_responses})
+                        </span>
+                      </div>
+                      <span className="font-mono tabular-nums text-foreground">
+                        {!row.masked && row.p25_lpa != null && row.p50_lpa != null && row.p75_lpa != null
+                          ? `${formatSurveyLpa(row.p25_lpa, currency, fxRate)} · ${formatSurveyLpa(row.p50_lpa, currency, fxRate)} · ${formatSurveyLpa(row.p75_lpa, currency, fxRate)}`
+                          : `Masked · n=${row.n_responses} (<${indiaSurvey.min_segment_n})`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <p className="text-[11px] text-muted-foreground">{indiaSurvey.methodology_note}</p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Salary Boxplot Across Tracks & Seniority */}
       <Card data-testid="salary-boxplot-card">

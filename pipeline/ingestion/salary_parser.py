@@ -81,6 +81,16 @@ _SYMBOL_RANGE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Trailing ISO currency ranges such as "120000 - 150000 USD" or "800,000 - 1,600,000 INR"
+_TRAILING_ISO_RANGE_RE = re.compile(
+    r"(?P<min>\d[\d,]*(?:\.\d+)?)(?P<min_k>[kK])?"
+    r"(?:\s*(?:[-–—]|to)\s*"
+    r"(?P<max>\d[\d,]*(?:\.\d+)?)(?P<max_k>[kK])?)?"
+    r"\s+(?P<curr>USD|INR|EUR|GBP|CAD|AUD|SGD)\b"
+    r"(?:\s*(?:/|per\s+)?(?P<period>year|yr|annum|annually|month|mo|week|wk|hour|hr))?",
+    re.IGNORECASE,
+)
+
 _NON_COMP_CONTEXT_RE = re.compile(
     r"\b(funding|raised|valuation|revenue|arr|gmv|series\s+[a-f]|stipend|reimbursement|"
     r"credit|budget|allowance|401\s*\(?k\)?|bonus|equity\s+(?:grant|award|value|package)|"
@@ -218,58 +228,67 @@ def _parse_text_salary(
             if res is not None:
                 return res
 
-    # 2. Scan currency-prefixed ranges, rejecting nearby funding/stipend/401k noise
-    for m in _SYMBOL_RANGE_RE.finditer(text):
-        start, end = m.span()
-        window = text[max(0, start - 35) : min(len(text), end + 35)]
-        if "401k" in m.group(0).lower() or _NON_COMP_CONTEXT_RE.search(window):
-            continue
-
-        raw_curr = m.group("curr").strip().lower()
-        currency = _CURRENCY_SYMBOL_MAP.get(raw_curr)
-        if not currency:
-            continue
-
-        min_num = float(m.group("min").replace(",", ""))
-        max_raw = m.group("max")
-        max_num = float(max_raw.replace(",", "")) if max_raw else min_num
-
-        min_has_k = bool(m.group("min_k"))
-        max_has_k = bool(m.group("max_k"))
-        if min_has_k:
-            min_num *= 1_000.0
-        if max_has_k:
-            max_num *= 1_000.0
-        # Handle shorthand "$120-150k" where k only appears on the upper bound
-        if max_has_k and not min_has_k and min_num < 1_000.0:
-            min_num *= 1_000.0
-
-        period = m.group("period")
-        if period == "wk":
-            period = "week"
-        elif period == "annum":
-            period = "year"
-        if period is None:
-            pre_ctx = text[max(0, start - 55) : start]
-            post_ctx = text[end : min(len(text), end + 30)]
-            period = _infer_surrounding_period(pre_ctx, post_ctx)
-
-        # Single bare small numbers without period (e.g. "$50" or "$200" mention) are risky
-        if max_raw is None and period is None and (min_num / fx_rates.get(currency, 1.0)) < 10_000:
-            continue
-
-        parsed = _convert_and_validate(
-            min_orig=min_num,
-            max_orig=max_num,
-            currency=currency,
-            period=period,
-            fx_rates=fx_rates,
-            salary_source=salary_source,
-        )
-        if parsed is not None:
-            return parsed
+    # 2. Scan currency-prefixed or trailing-ISO ranges, rejecting non-comp context
+    for pattern in (_SYMBOL_RANGE_RE, _TRAILING_ISO_RANGE_RE):
+        for m in pattern.finditer(text):
+            parsed = _evaluate_currency_match(text, m, fx_rates, salary_source)
+            if parsed is not None:
+                return parsed
 
     return None
+
+
+def _evaluate_currency_match(
+    text: str,
+    m: re.Match[str],
+    fx_rates: dict[str, float],
+    salary_source: str,
+) -> ParsedSalary | None:
+    start, end = m.span()
+    window = text[max(0, start - 35) : min(len(text), end + 35)]
+    if "401k" in m.group(0).lower() or _NON_COMP_CONTEXT_RE.search(window):
+        return None
+
+    raw_curr = m.group("curr").strip().lower()
+    currency = _CURRENCY_SYMBOL_MAP.get(raw_curr)
+    if not currency:
+        return None
+
+    min_num = float(m.group("min").replace(",", ""))
+    max_raw = m.group("max")
+    max_num = float(max_raw.replace(",", "")) if max_raw else min_num
+
+    min_has_k = bool(m.group("min_k"))
+    max_has_k = bool(m.group("max_k"))
+    if min_has_k:
+        min_num *= 1_000.0
+    if max_has_k:
+        max_num *= 1_000.0
+    if max_has_k and not min_has_k and min_num < 1_000.0:
+        min_num *= 1_000.0
+
+    period = m.group("period")
+    if period == "wk":
+        period = "week"
+    elif period == "annum":
+        period = "year"
+    if period is None:
+        pre_ctx = text[max(0, start - 55) : start]
+        post_ctx = text[end : min(len(text), end + 30)]
+        period = _infer_surrounding_period(pre_ctx, post_ctx)
+
+    # Single bare small numbers without period (e.g. "$50" or "2026 USD") are risky
+    if max_raw is None and period is None and (min_num / fx_rates.get(currency, 1.0)) < 10_000:
+        return None
+
+    return _convert_and_validate(
+        min_orig=min_num,
+        max_orig=max_num,
+        currency=currency,
+        period=period,
+        fx_rates=fx_rates,
+        salary_source=salary_source,
+    )
 
 
 def _parse_structured_salary(
