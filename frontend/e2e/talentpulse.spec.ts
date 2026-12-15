@@ -172,13 +172,19 @@ test.describe("TalentPulse 5-tab E2E verification", () => {
       false
     );
 
-    // Filter to India and switch to INR -> masks KPI salary AND top extracted skill salaries (< 30)
-    await page.getByRole("button", { name: "India", exact: true }).click();
+    // Switching to INR with Region=All labels Global FX explicitly and surfaces India survey reference
     await page.getByRole("button", { name: "INR (LPA)", exact: true }).click();
-    await expect(page).toHaveURL(/region=India/);
     await expect(page).toHaveURL(/currency=INR/);
-    await expect(page.getByTestId("kpi-median-salary")).toHaveText("Not enough data");
+    await expect(page.getByTestId("india-pulse-reference")).toBeVisible();
+    await expect(page.getByTestId("india-pulse-reference")).toContainText("US/Global USD salaries");
     const topSkillsCard = page.locator("section").filter({ hasText: "Top Extracted Technical Skills" });
+    await expect(topSkillsCard).toContainText("(Global FX)");
+
+    // Filter to India and INR -> masks live ATS KPI salary AND top extracted skill salaries (< 30)
+    await page.getByRole("button", { name: "India", exact: true }).click();
+    await expect(page).toHaveURL(/region=India/);
+    await expect(page.getByTestId("kpi-median-salary")).toHaveText("Not enough data");
+    await expect(page.getByTestId("india-pulse-reference")).toContainText("₹6.0L");
     await expect(topSkillsCard).not.toContainText("LPA");
     await expect(topSkillsCard).toContainText("Masked");
 

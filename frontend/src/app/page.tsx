@@ -1,11 +1,17 @@
 import { MarketPulseDashboard } from "@/components/pulse/MarketPulseDashboard";
-import { loadMarketPulse, loadSkillDemand, loadSyncMeta } from "@/lib/data";
+import {
+  loadIndiaSurveyBenchmark,
+  loadMarketPulse,
+  loadSkillDemand,
+  loadSyncMeta,
+} from "@/lib/data";
 
 export default async function HomePage() {
-  const [pulse, syncMeta, skillDemand] = await Promise.all([
+  const [pulse, syncMeta, skillDemand, indiaSurvey] = await Promise.all([
     loadMarketPulse(),
     loadSyncMeta(),
     loadSkillDemand(),
+    loadIndiaSurveyBenchmark(),
   ]);
 
   return (
@@ -13,6 +19,7 @@ export default async function HomePage() {
       pulse={pulse}
       syncMeta={syncMeta}
       skillDemand={skillDemand}
+      indiaSurvey={indiaSurvey}
     />
   );
 }

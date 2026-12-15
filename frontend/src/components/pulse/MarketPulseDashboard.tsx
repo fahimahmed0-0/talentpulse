@@ -23,6 +23,7 @@ import {
 import { DEFAULT_FX_INR_PER_USD, formatPct, formatSalary } from "@/lib/formatters";
 import { getSkillSliceMetrics } from "@/lib/skillSlice";
 import type {
+  IndiaSurveyBenchmarkPayload,
   MarketPulsePayload,
   RoleFamily,
   SkillDemandPayload,
@@ -48,6 +49,7 @@ interface MarketPulseDashboardProps {
   pulse: MarketPulsePayload;
   syncMeta: SyncMetaPayload;
   skillDemand: SkillDemandPayload;
+  indiaSurvey?: IndiaSurveyBenchmarkPayload;
 }
 
 const ROLE_COLORS_LIGHT: Record<RoleFamily, string> = {
@@ -66,6 +68,7 @@ export function MarketPulseDashboard({
   pulse,
   syncMeta,
   skillDemand,
+  indiaSurvey,
 }: MarketPulseDashboardProps) {
   const { role, region, currency, theme, buildHref } = useGlobalFilters();
   const [explorerOpen, setExplorerOpen] = useState(false);
@@ -243,6 +246,20 @@ export function MarketPulseDashboard({
     [pulse.daily_series]
   );
 
+  const sourceEntries = useMemo(() => Object.entries(syncMeta.sources), [syncMeta.sources]);
+  const activeSources = useMemo(
+    () => sourceEntries.filter(([, info]) => info.status !== "skipped" || info.row_count > 0),
+    [sourceEntries]
+  );
+  const skippedSourceNames = useMemo(
+    () =>
+      sourceEntries
+        .filter(([, info]) => info.status === "skipped" && info.row_count === 0)
+        .map(([src]) => src.replace("_", " ")),
+    [sourceEntries]
+  );
+  const isGlobalFxInr = currency === "INR" && region !== "India";
+
   const topSkillsForFilter = useMemo(() => {
     return skillDemand.skills
       .map((s) => {
@@ -318,9 +335,9 @@ export function MarketPulseDashboard({
               ? `Masked: n=${latestMetrics.nSalaries} < ${minSegmentN} (${formatPct(
                   latestMetrics.disclosureRate
                 )} disclosed)`
-              : `n=${latestMetrics.nSalaries.toLocaleString()} salaries (${formatPct(
-                  latestMetrics.disclosureRate
-                )} disclosed)`}
+              : `n=${latestMetrics.nSalaries.toLocaleString()} ${
+                  isGlobalFxInr ? "Global USD roles at FX" : "salaries"
+                } (${formatPct(latestMetrics.disclosureRate)} disclosed)`}
           </span>
         </div>
 
@@ -349,6 +366,47 @@ export function MarketPulseDashboard({
           </span>
         </div>
       </section>
+
+      {/* Clarify Global USD->INR FX conversion & surface real India domestic pay when INR or India is selected */}
+      {(isGlobalFxInr || region === "India") && indiaSurvey && (
+        <section
+          data-testid="india-pulse-reference"
+          className={`flex flex-col gap-2 rounded-lg border px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between ${
+            isGlobalFxInr
+              ? "border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+              : "border-border bg-card text-foreground"
+          }`}
+        >
+          <div className="flex flex-col gap-1">
+            {isGlobalFxInr ? (
+              <span>
+                <strong>Why INR shows ~₹190–220 LPA above:</strong> <strong>Region</strong> is set
+                to <strong>{region}</strong>, so live pay cards convert US/Global USD salaries (
+                <code>$200k+ × ₹{fxRate}</code>).
+              </span>
+            ) : (
+              <span>
+                <strong>Live India ATS salaries ({latestMetrics.nSalaries} &lt; {minSegmentN}) are masked above</strong>{" "}
+                because Indian ATS boards rarely publish CTC.
+              </span>
+            )}
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Domestic India Reference ({indiaSurvey.source_name}, n={indiaSurvey.overall.n_responses}):{" "}
+              {indiaSurvey.by_experience
+                .filter((row) => !row.masked && row.p50_lpa != null)
+                .map((row) => `${row.segment.split(" (")[0]} ₹${row.p50_lpa!.toFixed(1)}L`)
+                .join(" · ")}
+            </span>
+          </div>
+          <Link
+            href={buildHref("/salary")}
+            className="inline-flex shrink-0 items-center gap-1 font-medium text-primary hover:underline"
+          >
+            <span>India Pay Breakdown</span>
+            <ArrowRight className="size-3.5" />
+          </Link>
+        </section>
+      )}
 
       {/* Lazy DuckDB-Wasm Job Table */}
       {explorerOpen && <LazyJobExplorerPanel fxRate={fxRate} />}
@@ -417,7 +475,9 @@ export function MarketPulseDashboard({
                   </div>
                   <div className="text-[11px] text-muted-foreground">
                     {!sk.slice.salaryMasked && sk.slice.medianUsd != null
-                      ? formatSalary(sk.slice.medianUsd, currency, fxRate, sk.slice.medianInr)
+                      ? `${formatSalary(sk.slice.medianUsd, currency, fxRate, sk.slice.medianInr)}${
+                          isGlobalFxInr ? " (Global FX)" : ""
+                        }`
                       : `Masked · n=${sk.slice.nSalaries} (<${minSegmentN})`}
                   </div>
                 </div>
@@ -432,7 +492,7 @@ export function MarketPulseDashboard({
             <CardDescription>Direct ATS boards &amp; attributed feeds</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col divide-y divide-border/70">
-            {Object.entries(syncMeta.sources).map(([src, info]) => (
+            {activeSources.map(([src, info]) => (
               <div
                 key={src}
                 className="flex items-center justify-between py-2 text-xs first:pt-0 last:pb-0"
@@ -450,6 +510,11 @@ export function MarketPulseDashboard({
                 </span>
               </div>
             ))}
+            {skippedSourceNames.length > 0 && (
+              <p className="pt-2.5 text-[11px] capitalize text-muted-foreground">
+                Optional API feeds inactive (keys unset): {skippedSourceNames.join(", ")}
+              </p>
+            )}
           </CardContent>
         </Card>
       </section>
