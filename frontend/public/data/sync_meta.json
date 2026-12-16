@@ -1,9 +1,9 @@
 {
-  "run_date": "2026-12-15",
-  "ingested_at": "2026-12-15T20:56:10.780812+00:00",
+  "run_date": "2026-12-16",
+  "ingested_at": "2026-12-16T12:56:50.443317+00:00",
   "history_start_date": "2026-12-09",
-  "total_bronze_rows": 18661,
-  "total_open_target_jobs": 6152,
+  "total_bronze_rows": 18643,
+  "total_open_target_jobs": 6150,
   "fx": {
     "source": "frankfurter",
     "date": "2026-12-15",
@@ -53,17 +53,17 @@
   "sources": {
     "greenhouse": {
       "status": "ok",
-      "row_count": 11398,
+      "row_count": 11377,
       "error_count": 0
     },
     "lever": {
       "status": "ok",
-      "row_count": 1865,
+      "row_count": 1861,
       "error_count": 0
     },
     "ashby": {
       "status": "ok",
-      "row_count": 3430,
+      "row_count": 3432,
       "error_count": 0
     },
     "recruitee": {
@@ -73,7 +73,7 @@
     },
     "smartrecruiters": {
       "status": "ok",
-      "row_count": 315,
+      "row_count": 318,
       "error_count": 0
     },
     "workable": {
@@ -88,7 +88,7 @@
     },
     "remotive": {
       "status": "ok",
-      "row_count": 11,
+      "row_count": 12,
       "error_count": 0
     },
     "arbeitnow": {
@@ -98,7 +98,7 @@
     },
     "hn_hiring": {
       "status": "ok",
-      "row_count": 203,
+      "row_count": 204,
       "error_count": 0
     },
     "adzuna": {
