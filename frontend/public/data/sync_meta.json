@@ -1,19 +1,24 @@
 {
-  "run_date": "2026-12-17",
-  "ingested_at": "2026-12-17T07:51:20.709224+00:00",
+  "run_date": "2026-12-18",
+  "ingested_at": "2026-12-18T07:26:00.481315+00:00",
   "history_start_date": "2026-12-09",
-  "total_bronze_rows": 18596,
-  "total_open_target_jobs": 6184,
+  "total_bronze_rows": 18463,
+  "total_open_target_jobs": 6061,
   "fx": {
     "source": "frankfurter",
-    "date": "2026-12-16",
-    "inr_per_usd": 92.1
+    "date": "2026-12-17",
+    "inr_per_usd": 92.3
   },
   "registry_health": {
     "total_boards": 132,
-    "ok_boards": 129,
+    "ok_boards": 128,
     "dead_tokens": [],
     "zero_job_tokens": [
+      {
+        "name": "Coursera",
+        "ats": "greenhouse",
+        "token": "coursera"
+      },
       {
         "name": "Skroutz",
         "ats": "workable",
@@ -53,27 +58,27 @@
   "sources": {
     "greenhouse": {
       "status": "ok",
-      "row_count": 11343,
+      "row_count": 11302,
       "error_count": 0
     },
     "lever": {
       "status": "ok",
-      "row_count": 1864,
+      "row_count": 1882,
       "error_count": 0
     },
     "ashby": {
       "status": "ok",
-      "row_count": 3417,
+      "row_count": 3387,
       "error_count": 0
     },
     "recruitee": {
       "status": "ok",
-      "row_count": 32,
+      "row_count": 31,
       "error_count": 0
     },
     "smartrecruiters": {
       "status": "ok",
-      "row_count": 315,
+      "row_count": 314,
       "error_count": 0
     },
     "workable": {
@@ -93,7 +98,7 @@
     },
     "arbeitnow": {
       "status": "ok",
-      "row_count": 900,
+      "row_count": 822,
       "error_count": 0
     },
     "hn_hiring": {
