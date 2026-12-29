@@ -1,13 +1,13 @@
 {
-  "run_date": "2026-12-28",
-  "ingested_at": "2026-12-28T08:55:57.633737+00:00",
+  "run_date": "2026-12-29",
+  "ingested_at": "2026-12-29T08:53:34.715759+00:00",
   "history_start_date": "2026-12-09",
-  "total_bronze_rows": 18294,
-  "total_open_target_jobs": 5997,
+  "total_bronze_rows": 18197,
+  "total_open_target_jobs": 5996,
   "fx": {
     "source": "frankfurter",
-    "date": "2026-12-24",
-    "inr_per_usd": 92.89
+    "date": "2026-12-28",
+    "inr_per_usd": 93.5
   },
   "registry_health": {
     "total_boards": 132,
@@ -59,17 +59,17 @@
   "sources": {
     "greenhouse": {
       "status": "partial",
-      "row_count": 11098,
+      "row_count": 11019,
       "error_count": 1
     },
     "lever": {
       "status": "ok",
-      "row_count": 1887,
+      "row_count": 1884,
       "error_count": 0
     },
     "ashby": {
       "status": "ok",
-      "row_count": 3342,
+      "row_count": 3332,
       "error_count": 0
     },
     "recruitee": {
@@ -79,7 +79,7 @@
     },
     "smartrecruiters": {
       "status": "ok",
-      "row_count": 317,
+      "row_count": 314,
       "error_count": 0
     },
     "workable": {
@@ -94,7 +94,7 @@
     },
     "remotive": {
       "status": "ok",
-      "row_count": 11,
+      "row_count": 10,
       "error_count": 0
     },
     "arbeitnow": {
@@ -104,7 +104,7 @@
     },
     "hn_hiring": {
       "status": "ok",
-      "row_count": 201,
+      "row_count": 200,
       "error_count": 0
     },
     "adzuna": {
